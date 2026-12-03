@@ -9,10 +9,23 @@
 
 .code
 
-    Function 0 8
+    Function 0 11
+    Push -1
+    Push 8
+    GetLocalPs
+    pSet
+    Push 0
+    Push 9
+    GetLocalPs
+    pSet
 L_000004:
     Push 100
     CallNative WAIT 1 0
+    Push 8
+    GetLocalPs
+    Push 9
+    GetLocalPs
+    Call @VCW_tick
     Call @L_000646
     Push 6
     GetLocalPs
@@ -639,6 +652,349 @@ L_000646:
     GetLocalPs
     pGet
     Return 0 1
+
+
+; 2002 wanted rules (local/wanted-2026-11-21/patch_wanted.py): params 0 outfit ptr, 1 flash count ptr
+VCW_tick:
+    Function 2 8
+    CallNative GET_PLAYER_ID 0 1
+    Push 4
+    GetLocalPs
+    pSet
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative IS_PLAYER_PLAYING 1 1
+    JumpFalse @VCW_ret
+    Push 0
+    CallNative SET_POLICE_RADAR_BLIPS 1 0
+    Push 4
+    GetLocalPs
+    pGet
+    Push 5
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 4
+    GetLocalPs
+    pGet
+    Push 6
+    GetLocalPs
+    CallNative STORE_WANTED_LEVEL 2 0
+    Push 6
+    GetLocalPs
+    pGet
+    Push 2
+    CmpGE
+    JumpFalse @VCW_noflash
+    Push 5
+    GetLocalPs
+    pGet
+    PushF -501.8
+    PushF -753.9
+    PushF -441.8
+    PushF -693.9
+    Push 0
+    CallNative IS_CHAR_IN_AREA_2D 6 1
+    JumpTrue @VCW_noflash
+    Push 5
+    GetLocalPs
+    pGet
+    PushF -476.1
+    PushF 388.8
+    PushF -416.1
+    PushF 448.8
+    Push 0
+    CallNative IS_CHAR_IN_AREA_2D 6 1
+    JumpTrue @VCW_noflash
+    Push 5
+    GetLocalPs
+    pGet
+    PushF -604.8
+    PushF -346.6
+    PushF -544.8
+    PushF -286.6
+    Push 0
+    CallNative IS_CHAR_IN_AREA_2D 6 1
+    JumpTrue @VCW_noflash
+    Push 5
+    GetLocalPs
+    pGet
+    PushF 723.4
+    PushF 935.8
+    PushF 783.4
+    PushF 995.8
+    Push 0
+    CallNative IS_CHAR_IN_AREA_2D 6 1
+    JumpTrue @VCW_noflash
+    Push 5
+    GetLocalPs
+    pGet
+    PushF 400.3
+    PushF -754.6
+    PushF 460.3
+    PushF -694.6
+    Push 0
+    CallNative IS_CHAR_IN_AREA_2D 6 1
+    JumpTrue @VCW_noflash
+    ; The chase used to write the wanted level back while the stars flashed, so it could not end.
+    ; Leave the flashing stars alone. The game drops them once the police lose sight.
+    Jump @VCW_clothes
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+    Nop
+VCW_noflash:
+    Push 0
+    Push 1
+    GetLocalPs
+    pGet
+    pSet
+VCW_clothes:
+    Push 5
+    GetLocalPs
+    pGet
+    Push 1
+    CallNative GET_CHAR_DRAWABLE_VARIATION 2 1
+    Push 32
+    Mult
+    Push 5
+    GetLocalPs
+    pGet
+    Push 1
+    CallNative GET_CHAR_TEXTURE_VARIATION 2 1
+    Add
+    Push 32
+    Mult
+    Push 5
+    GetLocalPs
+    pGet
+    Push 2
+    CallNative GET_CHAR_DRAWABLE_VARIATION 2 1
+    Add
+    Push 32
+    Mult
+    Push 5
+    GetLocalPs
+    pGet
+    Push 2
+    CallNative GET_CHAR_TEXTURE_VARIATION 2 1
+    Add
+    Push 7
+    GetLocalPs
+    pSet
+    Push 0
+    GetLocalPs
+    pGet
+    pGet
+    Push -1
+    CmpEQ
+    JumpTrue @VCW_store
+    Push 0
+    GetLocalPs
+    pGet
+    pGet
+    Push 7
+    GetLocalPs
+    pGet
+    CmpEQ
+    JumpTrue @VCW_store
+    Push 6
+    GetLocalPs
+    pGet
+    Push 0
+    CmpGT
+    JumpFalse @VCW_store
+    Push 33
+    GetGlobalPs
+    pGet
+    Push 0
+    CmpNE
+    JumpTrue @VCW_store
+    Push 94
+    GetGlobalPs
+    pGet
+    Push 0
+    CmpNE
+    JumpTrue @VCW_store
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative CLEAR_WANTED_LEVEL 1 0
+VCW_store:
+    Push 7
+    GetLocalPs
+    pGet
+    Push 0
+    GetLocalPs
+    pGet
+    pSet
+VCW_ret:
+    Return 2 0
 
 .data   ; statics + globals and any trailing bytes, verbatim
     636f6d70696c6564207573696e672073636f636c20627920416c6578616e6465

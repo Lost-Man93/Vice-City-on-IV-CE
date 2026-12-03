@@ -37424,11 +37424,11 @@ L_01b0c3:
     Push 18
     GetLocalPs
     pSet
-    Push -503930010
+    Push 721772991
     Push 19
     GetLocalPs
     pSet
-    Push -235584669
+    Push 490587696
     Push 20
     GetLocalPs
     pSet
@@ -51913,7 +51913,7 @@ L_024f9d:
     Push 11
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 12
     GetStaticPs
     pSet
@@ -54583,7 +54583,7 @@ L_02700d:
     Push 59
     GetLocalPs
     pSet
-    Push -503930010
+    Push 721772991
     Push 60
     GetLocalPs
     pSet

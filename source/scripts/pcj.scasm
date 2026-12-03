@@ -2161,7 +2161,7 @@ L_0016f3:
     Push 2
     GetLocalPs
     pGet
-    Push 130000
+    Push 155000
     Add
     Push 2
     GetLocalPs
@@ -2611,7 +2611,7 @@ L_001ba1:
     Push 58
     GetStaticPs
     pSet
-    Push 130000
+    Push 155000
     Push 54
     GetStaticPs
     pSet
@@ -2635,7 +2635,7 @@ L_001ba1:
     Push 63
     GetStaticPs
     pSet
-    Push 130
+    Push 155
     Push 64
     GetStaticPs
     pSet

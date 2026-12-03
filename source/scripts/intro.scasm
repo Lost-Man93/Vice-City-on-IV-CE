@@ -41541,12 +41541,12 @@ L_01e71a:
     CallNative CLEAR_HELP 0 0
     PushString "VCANGE\0"
     CallNative PRINT_HELP 1 0
-    Push 3500
+    Push 7000
     Call @L_01a287
     CallNative CLEAR_HELP 0 0
     PushString "VCANGE1\0"
     CallNative PRINT_HELP 1 0
-    Push 5000
+    Push 9000
     Call @L_01a287
     Push 33
     GetGlobalPs

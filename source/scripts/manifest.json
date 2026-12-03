@@ -40218,23 +40218,23 @@
   "source_files": [
     {
       "path": "scripts/AVERY.scasm",
-      "sha256": "ec6093bbadb7df02fd323f0b0107ee7659695226eb2c966a40d6cc3ae2ad7739"
+      "sha256": "e80d7df5e51b9bb63c833a72d143840b66fdf52923da0ece0018867eccea343c"
     },
     {
       "path": "scripts/Adrenaline.scasm",
-      "sha256": "a2fce1018b93b78c6accd8b739dc38e328114b0e7ae4253ea50c0ea7474507cc"
+      "sha256": "b0b78e1f8c42fcd6ba995b0fc2c7347430579e1a7ffd78952830e638e66fe5d2"
     },
     {
       "path": "scripts/BIKE.scasm",
-      "sha256": "d842eb0ffdd1898a34da0d3f9625daeefab53d389dafa741a208cecb75164ab7"
+      "sha256": "503460021b1c6ab643e604309e45a8c378bb9f9d83661e91f9ac33a274f52dad"
     },
     {
       "path": "scripts/COKERUN.scasm",
-      "sha256": "fd6e28689a251e83ecbf7cc7ce05c1b23e29f43bb65f92c0d3317f5e291ef4c4"
+      "sha256": "da5f2a7e376d5780ddbd39d3574d7a843099dfd2ac5d8b6ee6c920f93940c2e3"
     },
     {
       "path": "scripts/CORTEZ.scasm",
-      "sha256": "23178658c89ef7e70b51842549dd96e59c32eece15b6d0c7789d4b76a8661719"
+      "sha256": "ab3240d5742ec0b858366458dbe6e3dec22f718dfd6534fd5b8504937da33a66"
     },
     {
       "path": "scripts/COUNT.scasm",
@@ -40242,7 +40242,7 @@
     },
     {
       "path": "scripts/CUBAN.scasm",
-      "sha256": "eb94b1e457f77b045b1102ffe180005a40cac32dbed4660f1034854fec9915ab"
+      "sha256": "3271ffb661965a0245502b0b373acd29f08d67294d55409c16eb1e18c001faaa"
     },
     {
       "path": "scripts/DIAZ.scasm",
@@ -40250,7 +40250,7 @@
     },
     {
       "path": "scripts/HAITI.scasm",
-      "sha256": "0cb7e0d3e9574b83097b7d7df9305c4add0c649bf22fdb98d7fe543c0e2e4b03"
+      "sha256": "42d4db44cd66c07d89cb49ba68a875ba984027c9a4bd8886db24132b29dcafac"
     },
     {
       "path": "scripts/ICECREAM.scasm",
@@ -40258,7 +40258,7 @@
     },
     {
       "path": "scripts/KAUFMAN.scasm",
-      "sha256": "b0e825c74959bdb744ef97a30049238c7b1ed1169e0d8bc312e86a9c2c3789ae"
+      "sha256": "c89c74149fdf81b882c14202a55aa899afc0c00f5b55091a609f063cc3836fee"
     },
     {
       "path": "scripts/LAWYER.scasm",
@@ -40266,7 +40266,7 @@
     },
     {
       "path": "scripts/MALIBU.scasm",
-      "sha256": "3b30dc94bce8ebf0c702f2cac84e5a48d3323832272b328b571b8e4459ebcca3"
+      "sha256": "2fbcf4bbfd69afa0e4f4cf0826e031b0c26cf28a2bd2d19f1570c3726b0d3175"
     },
     {
       "path": "scripts/PHIL.scasm",
@@ -40278,11 +40278,11 @@
     },
     {
       "path": "scripts/PROTECT.scasm",
-      "sha256": "8c936ab65997a4107c146789a2b2c8ad5503ace5d6a1b0c49f0b7c693d50d967"
+      "sha256": "cba64f90a60db6297e9979aa908d3d1e7e29fab29bc60fb3a8197b980efe36a6"
     },
     {
       "path": "scripts/ROCK.scasm",
-      "sha256": "dada21253a1451fd19eccd51bb685efb1aac2fbe591404f6a9364e961ad5d049"
+      "sha256": "b2c55544be1ea7cab1a2fad98bd41de38a1152ad223ad151afb20b17f179807f"
     },
     {
       "path": "scripts/STRIP.scasm",
@@ -40294,19 +40294,19 @@
     },
     {
       "path": "scripts/ambstreams.scasm",
-      "sha256": "a8eaa225e6561e9ec228e0809fcac14153ea89a9a2f48f0e4f22a08615720d9d"
+      "sha256": "c4c421c5f65ac811b110e0512d3e8e108541d38f84f1fd9639c2aab4e200005d"
     },
     {
       "path": "scripts/ambulance.scasm",
-      "sha256": "bee1480e4877500deeafbf1e67ca2388e3ec91caf29cd2899c45a216e45cae4d"
+      "sha256": "9799c12f38c00b91b1453bcfadfbc4cd1a4f11a3a9567eed7732a9a8846ee9d1"
     },
     {
       "path": "scripts/bloodring.scasm",
-      "sha256": "73c430e5df17a68126e0327bf5030e56632dc5ea2b2f94303db436631b251a8b"
+      "sha256": "b4139eaf2124464834ef5b0e2171c65f74821934e67ec9dcb818159c77b1b734"
     },
     {
       "path": "scripts/bmx.scasm",
-      "sha256": "f70001b4783763abdd9b69e294edf90f3d3d50a7f618f52ea7d7272038d4374f"
+      "sha256": "3e474ce32f2c03e4975080575f5b2953d199e3aefba65a66ab5193b5b027d90e"
     },
     {
       "path": "scripts/bribestar_wanted.scasm",
@@ -40330,7 +40330,7 @@
     },
     {
       "path": "scripts/firetruck.scasm",
-      "sha256": "760846d3a8800c5827329b6168db42ba0bd33467fdc9a42ed6765b7cb1966f0a"
+      "sha256": "988d52047130639f5582c531b2c1ffeff53b7e7732d2f53e8a4b1f78ebf489cc"
     },
     {
       "path": "scripts/flash_radar.scasm",
@@ -40342,11 +40342,11 @@
     },
     {
       "path": "scripts/intro.scasm",
-      "sha256": "09124727c0485ce7f7e4517c0e28d6828f5b0875d940505aea0fb17a177defd0"
+      "sha256": "be91e2f0e01b728f58e221f619f8e5cd87dc5e8f6f549ff1d4f48475325c7b4d"
     },
     {
       "path": "scripts/kickstart.scasm",
-      "sha256": "488d41fee822e0820a940aaba20c433f14ae8215fd8ea31846ac50bbd453d2b8"
+      "sha256": "8143de9e9570a2a8e15457518861b2801386a56d467b71c1bb4bbf672acd75f1"
     },
     {
       "path": "scripts/loader_script.scasm",
@@ -40390,7 +40390,7 @@
     },
     {
       "path": "scripts/pcj.scasm",
-      "sha256": "fecb29cf74d2ce8794513d135ff3e29ad52a3f1b1af529da46f899b28d284e0b"
+      "sha256": "71dad66c4e0a4c53b9f1c7ce55b37b566bacfd22e26905df04ca646c2163943e"
     },
     {
       "path": "scripts/pickups.scasm",
@@ -40398,7 +40398,7 @@
     },
     {
       "path": "scripts/pizza.scasm",
-      "sha256": "57795d8fc6530bc8f971936d3262bf5eb393b72e2d78e1efde68062d2fb9cb75"
+      "sha256": "7c517dabc01670ac7b6af1a3d0c1d2f7dccc2c2fa39c50f1f152ee7716bdfa25"
     },
     {
       "path": "scripts/print_big.scasm",
@@ -40418,11 +40418,11 @@
     },
     {
       "path": "scripts/rcplne.scasm",
-      "sha256": "02a3083c1c6e7404c89b05a69bb965ba703f2c67a2b39ae053027af518780451"
+      "sha256": "14fba7295afcedda02de07f18c9027a9bc6c3ef425615a99d4a44d05709f6f97"
     },
     {
       "path": "scripts/rcrace.scasm",
-      "sha256": "7a24f1b9adda43c5fbcda25506b9632de6cbdfede46384496a85e15cc0e4df61"
+      "sha256": "8f4c8b1b77a51798d6135c91f46312c29c6df63af54e3efa8e9f3222b34886ca"
     },
     {
       "path": "scripts/sa_race1.scasm",
@@ -40466,7 +40466,7 @@
     },
     {
       "path": "scripts/street_phone.scasm",
-      "sha256": "1c7b8f0c3f8cba318e5fd95caa44bda4d2b962a1d9e5a336a5ce6131b186c148"
+      "sha256": "cc50c7215508aa72664275944317bd6edcbcc25818e9f86212733339d1174d59"
     },
     {
       "path": "scripts/sunshine_garages.scasm",
@@ -40478,7 +40478,7 @@
     },
     {
       "path": "scripts/taxi.scasm",
-      "sha256": "1f1207706a1ddf2373452f46ca46ad8fea97cd158a4025092d8f64de43510156"
+      "sha256": "56ce48bab88beea0cb2362c9e61e1e4d2c9470345149020b328f2f0f875883ac"
     },
     {
       "path": "scripts/traffic.scasm",
@@ -40490,7 +40490,7 @@
     },
     {
       "path": "scripts/vc_army.scasm",
-      "sha256": "10098243bb5a4db7d3effca94b2ff6d1774733912fd1cac3deb991307cdc2d30"
+      "sha256": "e162cd17704a47cdf2e7201d369b3619c101102102e139f869b183db6333b27b"
     },
     {
       "path": "scripts/vc_classichud.scasm",
@@ -40526,7 +40526,7 @@
     },
     {
       "path": "scripts/vc_menu.scasm",
-      "sha256": "b336689fb5bee486c211ffbdd0024862a2706707b603d95fc06ee437215ff9bf"
+      "sha256": "f3ad316b564b07fb4b25e2eedefc7579bbea0eafe0ad9455b3d023614b51d264"
     },
     {
       "path": "scripts/vc_mvoice.scasm",
@@ -40542,7 +40542,7 @@
     },
     {
       "path": "scripts/vc_rampage.scasm",
-      "sha256": "56bd203e5e3dce48d6c7345acc54b1db756a3189a64628d35ae1f9c40a89116b"
+      "sha256": "86b8373ada4f98df8884c1f1c5562b2a6e22defe9926ea577888dadcf03b9732"
     },
     {
       "path": "scripts/vc_range.scasm",
@@ -40554,7 +40554,7 @@
     },
     {
       "path": "scripts/vc_revenue.scasm",
-      "sha256": "60456d7108532092a69268b9bd48e790a7277a10d4225a5ab47c2ec6c28c8767"
+      "sha256": "d76e8a703cdc232ceed77755a5acc79a4d86a47b0b88e16a12dbdc20fd9b3a75"
     },
     {
       "path": "scripts/vc_robbery.scasm",
@@ -40590,11 +40590,11 @@
     },
     {
       "path": "scripts/vigilante.scasm",
-      "sha256": "ad536a86873ffc5f0f79241e7a0401017593c95c3fc12040df6acc83d2bbaf1c"
+      "sha256": "b3b4e89adbae3d3fb52e45f8882d7066ecc65d364db23dc6d2c06ab417b3c2d7"
     },
     {
       "path": "scripts/wanted_progression.scasm",
-      "sha256": "6e76b286c27a89a5760e9914b448e1973ff7d83f7a34e681980800ece43a20e6"
+      "sha256": "7d647d4097e62b1af262bbf920634615c160ffac9076711c55e09a35c5a2168b"
     },
     {
       "path": "scripts/weap_sounds.scasm",

@@ -211,7 +211,7 @@ L_00026d:
     pGet
     CmpEQ
     JumpFalse @L_000261
-    Push 720000
+    Push 745000
     Call @L_001b40
     Call @L_001aaf
 L_00030a:
@@ -1660,7 +1660,7 @@ L_001111:
     Push 10
     GetLocalPs
     pGet
-    Push 720000
+    Push 745000
     Add
     Push 10
     GetLocalPs

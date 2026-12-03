@@ -8660,7 +8660,7 @@ L_006350:
     Push 13
     GetStaticPs
     pSet
-    PushF 30.0
+    PushF 55.0
     Push 14
     GetStaticPs
     pSet
@@ -8694,7 +8694,7 @@ L_0063b2:
     Push 13
     GetStaticPs
     pSet
-    PushF 25.0
+    PushF 50.0
     Push 14
     GetStaticPs
     pSet
@@ -8728,7 +8728,7 @@ L_006414:
     Push 13
     GetStaticPs
     pSet
-    PushF 20.0
+    PushF 45.0
     Push 14
     GetStaticPs
     pSet
@@ -8762,7 +8762,7 @@ L_006476:
     Push 13
     GetStaticPs
     pSet
-    PushF 15.0
+    PushF 40.0
     Push 14
     GetStaticPs
     pSet
@@ -8796,7 +8796,7 @@ L_0064d8:
     Push 13
     GetStaticPs
     pSet
-    PushF 10.0
+    PushF 35.0
     Push 14
     GetStaticPs
     pSet
@@ -8830,7 +8830,7 @@ L_00653a:
     Push 13
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 14
     GetStaticPs
     pSet

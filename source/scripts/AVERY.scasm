@@ -43157,7 +43157,7 @@ L_01f4c9:
     Push 34
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 35
     GetStaticPs
     pSet

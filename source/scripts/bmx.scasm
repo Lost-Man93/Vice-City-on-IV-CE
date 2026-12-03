@@ -9904,7 +9904,7 @@ L_006d41:
     Push 10
     GetLocalPs
     pSet
-    Push 15000
+    Push 40000
     Push 10
     GetLocalPs
     pGet

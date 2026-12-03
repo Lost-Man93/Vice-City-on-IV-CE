@@ -44984,7 +44984,7 @@ L_02104c:
     Push 64
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 65
     GetStaticPs
     pSet
@@ -54285,7 +54285,7 @@ L_027fa0:
     Push 64
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 65
     GetStaticPs
     pSet
@@ -58295,7 +58295,7 @@ L_02af05:
     Push 64
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 65
     GetStaticPs
     pSet

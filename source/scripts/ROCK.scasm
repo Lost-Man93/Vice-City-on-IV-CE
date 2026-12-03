@@ -37290,7 +37290,7 @@ L_01b151:
     Push 8
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 9
     GetStaticPs
     pSet
@@ -42943,11 +42943,11 @@ L_01f68f:
     Push 47
     GetLocalPs
     pSet
-    Push -503930010
+    Push 721772991
     Push 48
     GetLocalPs
     pSet
-    Push -235584669
+    Push 490587696
     Push 49
     GetLocalPs
     pSet

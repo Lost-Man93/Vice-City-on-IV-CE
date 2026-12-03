@@ -23473,7 +23473,7 @@ L_010165:
     GetStaticPs
     pSet
 L_010189:
-    Push 34200
+    Push 59200
     Push 71
     GetStaticPs
     pSet

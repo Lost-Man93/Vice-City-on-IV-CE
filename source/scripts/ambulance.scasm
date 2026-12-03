@@ -5699,7 +5699,7 @@ L_002cb6:
     Push 2
     GetLocalPs
     pSet
-    Push -235584669
+    Push 490587696
     Push 2
     GetLocalPs
     pGet
@@ -5716,7 +5716,7 @@ L_002cb6:
     Push 2
     GetLocalPs
     pSet
-    Push 207714363
+    Push 721772991
     Push 2
     GetLocalPs
     pGet

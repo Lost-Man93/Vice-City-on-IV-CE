@@ -17925,7 +17925,7 @@ L_00cbfd:
     Push 28
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 29
     GetStaticPs
     pSet

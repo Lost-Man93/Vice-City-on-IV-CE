@@ -58085,7 +58085,7 @@ L_02b16a:
     Push 0
     CallNative DO_SCREEN_FADE_IN 1 0
 L_02b176:
-    Push -1953289472
+    Push 43005364
     Push 110
     GetLocalPs
     pSet
@@ -83424,7 +83424,7 @@ L_03cf62:
     Push 175
     GetLocalPs
     pGet
-    Push 120000
+    Push 145000
     CmpGT
     Push 175
     GetLocalPs

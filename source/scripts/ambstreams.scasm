@@ -130,11 +130,11 @@ L_000070:
     Push 9
     GetLocalPs
     pSet
-    Push -503930010
+    Push 721772991
     Push 10
     GetLocalPs
     pSet
-    Push -235584669
+    Push 490587696
     Push 11
     GetLocalPs
     pSet
@@ -3252,6 +3252,10 @@ L_001fb9:
     Push 14
     GetLocalPs
     pSet
+    Push 983300676
+    Push 15
+    GetLocalPs
+    pSet
     Push 2
     GetLocalPs
     pGet
@@ -3373,6 +3377,16 @@ L_001fb9:
     pGet
     CallNative REQUEST_MODEL 1 0
     Push 14
+    GetLocalPs
+    pGet
+    Push 59
+    GetLocalPs
+    pSet
+    Push 59
+    GetLocalPs
+    pGet
+    CallNative REQUEST_MODEL 1 0
+    Push 15
     GetLocalPs
     pGet
     Push 59
@@ -3748,6 +3762,33 @@ L_0024b6:
     pGet
     CmpEQ
     JumpFalse @L_0024aa
+    Push 15
+    GetLocalPs
+    pGet
+    Push 59
+    GetLocalPs
+    pSet
+    Push 59
+    GetLocalPs
+    pGet
+    CallNative HAS_MODEL_LOADED 1 1
+    Push 59
+    GetLocalPs
+    pSet
+    Push 59
+    GetLocalPs
+    pGet
+    Push 0
+    CmpEQ
+    Push 59
+    GetLocalPs
+    pSet
+    Push 0
+    Push 59
+    GetLocalPs
+    pGet
+    CmpEQ
+    JumpFalse @L_0024aa
     PushString "vcne_dance\0"
     CallNative REQUEST_ANIMS 1 0
     Jump @L_0025b6
@@ -3800,7 +3841,7 @@ L_00261f:
     pGet
     CmpEQ
     JumpFalse @L_002613
-    Push 2
+    Push 15
     GetLocalPs
     pGet
     Push 59
@@ -3817,7 +3858,7 @@ L_00261f:
     GetLocalPs
     Push 1
     CallNative CREATE_CHAR 7 0
-    Push 4
+    Push 15
     GetLocalPs
     pGet
     Push 59
@@ -3834,7 +3875,7 @@ L_00261f:
     GetLocalPs
     Push 1
     CallNative CREATE_CHAR 7 0
-    Push 5
+    Push 15
     GetLocalPs
     pGet
     Push 59
@@ -3851,7 +3892,7 @@ L_00261f:
     GetLocalPs
     Push 1
     CallNative CREATE_CHAR 7 0
-    Push 3
+    Push 15
     GetLocalPs
     pGet
     Push 59
@@ -6635,6 +6676,16 @@ L_004bab:
     pGet
     CallNative MARK_MODEL_AS_NO_LONGER_NEEDED 1 0
     Push 14
+    GetLocalPs
+    pGet
+    Push 59
+    GetLocalPs
+    pSet
+    Push 59
+    GetLocalPs
+    pGet
+    CallNative MARK_MODEL_AS_NO_LONGER_NEEDED 1 0
+    Push 15
     GetLocalPs
     pGet
     Push 59

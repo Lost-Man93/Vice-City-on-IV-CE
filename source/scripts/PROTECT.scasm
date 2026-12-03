@@ -36847,7 +36847,7 @@ L_01add2:
     Push 13
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 14
     GetStaticPs
     pSet
@@ -44644,7 +44644,7 @@ L_020eb4:
     Push 13
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 14
     GetStaticPs
     pSet

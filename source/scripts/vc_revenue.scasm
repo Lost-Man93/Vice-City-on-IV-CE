@@ -9,7 +9,11 @@
 
 .code
 
-    Function 0 23
+    Function 0 24
+    Push -1
+    Push 23
+    GetLocalPs
+    pSet
     Call @L_0012fe
     Push 0
     Push 2
@@ -206,6 +210,9 @@ L_0001f8:
     Push 250
     CallNative WAIT 1 0
 L_000204:
+    Push 23
+    GetLocalPs
+    Call @VCZ_watch
     Push 0
     Push 3
     GetLocalPs
@@ -5239,6 +5246,2218 @@ L_003485:
     GetLocalPs
     pGet
     Return 0 1
+
+
+VCZ_watch:
+    Function 1 6
+    Push 0
+    Push 3
+    GetLocalPs
+    pSet
+    Push 81
+    GetGlobalPs
+    pGet
+    Push 9
+    CmpGE
+    JumpFalse @VCZ_f0
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f0:
+    Push 63
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f1:
+    Push 61
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f2:
+    Push 87
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f3
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f3:
+    Push 42
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f4
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f4:
+    Push 109
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f5
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f5:
+    Push 95
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f6
+    Push 3
+    GetLocalPs
+    pGet
+    Push 64
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f6:
+    Push 43
+    GetGlobalPs
+    pGet
+    Push 5
+    CmpGE
+    JumpFalse @VCZ_f7
+    Push 3
+    GetLocalPs
+    pGet
+    Push 128
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f7:
+    Push 23
+    GetGlobalPs
+    pGet
+    Push 6
+    CmpGE
+    JumpFalse @VCZ_f8
+    Push 3
+    GetLocalPs
+    pGet
+    Push 256
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f8:
+    Push 79
+    GetGlobalPs
+    pGet
+    Push 4
+    CmpGE
+    JumpFalse @VCZ_f9
+    Push 3
+    GetLocalPs
+    pGet
+    Push 512
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f9:
+    Push 81
+    GetGlobalPs
+    pGet
+    Push 3
+    CmpGE
+    JumpFalse @VCZ_f10
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f10:
+    Push 61
+    GetGlobalPs
+    pGet
+    Push 3
+    CmpGE
+    JumpFalse @VCZ_f11
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2048
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f11:
+    Push 0
+    GetGlobalPs
+    pGet
+    Push 5
+    CmpGE
+    JumpFalse @VCZ_f12
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4096
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f12:
+    Push 42
+    GetGlobalPs
+    pGet
+    Push 4
+    CmpGE
+    JumpFalse @VCZ_f13
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8192
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f13:
+    Push 37
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f14
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16384
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f14:
+    Push 40
+    GetGlobalPs
+    pGet
+    Push 8
+    CmpGE
+    JumpFalse @VCZ_f15
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32768
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f15:
+    Push 60
+    GetGlobalPs
+    pGet
+    Push 1
+    CmpGE
+    JumpFalse @VCZ_f16
+    Push 3
+    GetLocalPs
+    pGet
+    Push 65536
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f16:
+    Push 63
+    GetGlobalPs
+    pGet
+    Push 7
+    CmpGE
+    JumpFalse @VCZ_f17
+    Push 3
+    GetLocalPs
+    pGet
+    Push 131072
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f17:
+    Push 95
+    GetGlobalPs
+    pGet
+    Push 2
+    CmpGE
+    JumpFalse @VCZ_f18
+    Push 3
+    GetLocalPs
+    pGet
+    Push 262144
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f18:
+    Push 95
+    GetGlobalPs
+    pGet
+    Push 3
+    CmpGE
+    JumpFalse @VCZ_f19
+    Push 3
+    GetLocalPs
+    pGet
+    Push 524288
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f19:
+    Push 95
+    GetGlobalPs
+    pGet
+    Push 4
+    CmpGE
+    JumpFalse @VCZ_f20
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1048576
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f20:
+    Push 95
+    GetGlobalPs
+    pGet
+    Push 5
+    CmpGE
+    JumpFalse @VCZ_f21
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2097152
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_f21:
+    Push 321
+    CallNative GET_INT_STAT 1 1
+    Push 80
+    CmpGE
+    JumpFalse @VCZ_s0
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4194304
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_s0:
+    Push 321
+    CallNative GET_INT_STAT 1 1
+    Push 90
+    CmpGE
+    JumpFalse @VCZ_s1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8388608
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_s1:
+    Push 321
+    CallNative GET_INT_STAT 1 1
+    Push 100
+    CmpGE
+    JumpFalse @VCZ_s2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16777216
+    Add
+    Push 3
+    GetLocalPs
+    pSet
+VCZ_s2:
+    CallNative TIMERB 0 1
+    Push 3000
+    CmpGE
+    JumpFalse @VCZ_nooff
+    Push 0
+    CallNative SETTIMERB 1 0
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    And
+    Push 1024
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o0
+    PushF 835.032
+    PushF 353.419
+    PushF -0.8
+    PushF 837.032
+    PushF 355.419
+    PushF 2.2
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o0:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    And
+    Push 1024
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o1
+    PushF 362.702
+    PushF 604.616
+    PushF -0.8
+    PushF 364.702
+    PushF 606.616
+    PushF 2.2
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o1:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    And
+    Push 1024
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o2
+    PushF 669.478
+    PushF 834.236
+    PushF -0.8
+    PushF 671.478
+    PushF 836.236
+    PushF 2.2
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o2:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1
+    And
+    Push 1
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o3
+    PushF 41.0
+    PushF -41.0
+    PushF 33.5
+    PushF 43.0
+    PushF -39.0
+    PushF 36.5
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o3:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32769
+    And
+    Push 32769
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o4
+    PushF 53.5
+    PushF -128.0
+    PushF -0.9
+    PushF 55.5
+    PushF -126.0
+    PushF 2.1
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o4:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 65537
+    And
+    Push 65537
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o5
+    PushF 81.2
+    PushF -2.9
+    PushF 5.9
+    PushF 83.2
+    PushF -0.9
+    PushF 8.9
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o5:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2048
+    And
+    Push 2048
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o6
+    PushF 290.9
+    PushF 1562.4
+    PushF -1.0
+    PushF 292.9
+    PushF 1564.4
+    PushF 2.0
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o6:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4096
+    And
+    Push 4096
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o7
+    PushF -433.294
+    PushF 1690.359
+    PushF 3.942
+    PushF -431.294
+    PushF 1692.359
+    PushF 6.942
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o7:
+    Push 1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8192
+    And
+    Push 0
+    CmpEQ
+    And
+    Not
+    JumpFalse @VCZ_o8
+    PushF -570.9
+    PushF 739.6
+    PushF 5.7
+    PushF -569.3
+    PushF 741.2
+    PushF 6.3
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o8:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8192
+    And
+    Push 8192
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o9
+    PushF -570.9
+    PushF 739.6
+    PushF 6.3
+    PushF -569.3
+    PushF 741.2
+    PushF 6.9
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o9:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32
+    And
+    Push 32
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o10
+    PushF -160.3
+    PushF -978.3
+    PushF -1.5
+    PushF -158.3
+    PushF -976.3
+    PushF 1.5
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o10:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32
+    And
+    Push 32
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o11
+    PushF -147.548
+    PushF -971.472
+    PushF 0.185
+    PushF -145.548
+    PushF -969.472
+    PushF 3.185
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o11:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8
+    And
+    Push 8
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o12
+    PushF -431.068
+    PushF -37.681
+    PushF 4.078
+    PushF -429.068
+    PushF -35.681
+    PushF 7.078
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o12:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16384
+    And
+    Push 16384
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o13
+    PushF -699.4
+    PushF 1768.6
+    PushF 1.9
+    PushF -697.4
+    PushF 1770.6
+    PushF 4.9
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o13:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16384
+    And
+    Push 16384
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o14
+    PushF -683.4
+    PushF 1797.1
+    PushF 1.9
+    PushF -681.4
+    PushF 1799.1
+    PushF 4.9
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o14:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 262144
+    And
+    Push 262144
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o15
+    PushF -590.6
+    PushF -336.6
+    PushF 6.2
+    PushF -588.6
+    PushF -334.6
+    PushF 9.2
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o15:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 524288
+    And
+    Push 524288
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o16
+    PushF -582.1
+    PushF -337.4
+    PushF 6.2
+    PushF -580.1
+    PushF -335.4
+    PushF 9.2
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o16:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1048576
+    And
+    Push 1048576
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o17
+    PushF -582.3
+    PushF -336.8
+    PushF 11.4
+    PushF -580.3
+    PushF -334.8
+    PushF 14.4
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o17:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2097152
+    And
+    Push 2097152
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o18
+    PushF -591.2
+    PushF -336.1
+    PushF 11.4
+    PushF -589.2
+    PushF -334.1
+    PushF 14.4
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o18:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4194304
+    And
+    Push 4194304
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o19
+    PushF 53.0
+    PushF -100.1
+    PushF 3.7
+    PushF 55.0
+    PushF -98.1
+    PushF 6.7
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o19:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8388608
+    And
+    Push 8388608
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o20
+    PushF -1288.3
+    PushF 292.4
+    PushF 8.3
+    PushF -1286.3
+    PushF 294.4
+    PushF 11.3
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o20:
+    Push 1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16908288
+    And
+    Push 0
+    CmpNE
+    And
+    Not
+    JumpFalse @VCZ_o21
+    PushF -1249.2
+    PushF 428.3
+    PushF 8.2
+    PushF -1247.2
+    PushF 430.3
+    PushF 11.2
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o21:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16908288
+    And
+    Push 16908288
+    CmpEQ
+    Not
+    JumpFalse @VCZ_o22
+    PushF 361.7
+    PushF -1075.0
+    PushF 5.3
+    PushF 363.7
+    PushF -1073.0
+    PushF 8.3
+    Push 0
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+VCZ_o22:
+VCZ_nooff:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 0
+    GetLocalPs
+    pGet
+    pGet
+    CmpEQ
+    JumpFalse @VCZ_apply
+    Return 1 0
+VCZ_apply:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 0
+    GetLocalPs
+    pGet
+    pSet
+    PushString "ZQ001\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ001\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ002\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ002\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ003\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ003\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ004\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ004\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ005\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ005\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ006\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ006\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ007\0"
+    Push 6
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ007\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ008\0"
+    Push 43
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ008\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ009\0"
+    Push 43
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ009\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ010\0"
+    Push 43
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ010\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ011\0"
+    Push 43
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ011\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ012\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ012\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ013\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ013\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ014\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ014\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ015\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ015\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ016\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ016\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ017\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ017\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ018\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ018\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ019\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ019\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ020\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ020\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ021\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ021\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ022\0"
+    Push 57
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ022\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ023\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ023\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ024\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ024\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ025\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ025\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ026\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ026\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ027\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ027\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ028\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ028\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ029\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ029\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ030\0"
+    Push 63
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ030\0"
+    Push 0
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ031\0"
+    Push 63
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ031\0"
+    Push 0
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ032\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ032\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ033\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ033\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ034\0"
+    Push 60
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ034\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ035\0"
+    Push 39
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ035\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ036\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ037\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ038\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ039\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ040\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ041\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ042\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ043\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ044\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ044\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ045\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ045\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ046\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ046\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ047\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ047\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ048\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ048\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ049\0"
+    Push 50
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ049\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ050\0"
+    Push 50
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ050\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ051\0"
+    Push 50
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ051\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ052\0"
+    Push 50
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ052\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ053\0"
+    Push 50
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ053\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ054\0"
+    Push 50
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ054\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ055\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ055\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ056\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ056\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ057\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ057\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ058\0"
+    Push 66
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ058\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ059\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ059\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ060\0"
+    Push 66
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ060\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ061\0"
+    Push 66
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ061\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ062\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ062\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ063\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ063\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ064\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ064\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ065\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ065\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ066\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ066\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ067\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ067\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ068\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ068\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ069\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ069\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ070\0"
+    Push 2
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ070\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ071\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ071\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ072\0"
+    Push 54
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ072\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ073\0"
+    Push 58
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ073\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ074\0"
+    Push 58
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ074\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ075\0"
+    Push 36
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ075\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ076\0"
+    Push 36
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ076\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ077\0"
+    Push 36
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ077\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ078\0"
+    Push 36
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ078\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ079\0"
+    Push 58
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ079\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ080\0"
+    Push 33
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ080\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ081\0"
+    Push 33
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ081\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ082\0"
+    Push 33
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ082\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ083\0"
+    Push 33
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ083\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ084\0"
+    Push 33
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ084\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ085\0"
+    Push 7
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ085\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ086\0"
+    Push 7
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ086\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ087\0"
+    Push 7
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ087\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ088\0"
+    Push 7
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ088\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ089\0"
+    Push 23
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ089\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ090\0"
+    Push 23
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ090\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ091\0"
+    Push 23
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ091\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ092\0"
+    Push 23
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ092\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ093\0"
+    Push 23
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ093\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ094\0"
+    Push 23
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ094\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ095\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ095\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ096\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ096\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ097\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ097\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ098\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ098\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ099\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ099\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ100\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ100\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ101\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ101\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ102\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ102\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZQ103\0"
+    Push 65
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZQ103\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 1
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r0
+    Push 3
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r0:
+    PushString "ZVMANS\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVMANS\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 5
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r1
+    Push 4
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r1:
+    PushString "ZVPRNT\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVPRNT\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 8
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r2
+    Push 4
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r2:
+    PushString "ZVPORN\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVPORN\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 9
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r3
+    Push 4
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r3:
+    PushString "ZVICE\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVICE2\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    Push 10
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r4
+    Push 4
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r4:
+    PushString "ZVKAUF\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVKAUF\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVKAUF2\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVKAUF2\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 11
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r5
+    Push 4
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r5:
+    PushString "ZVBOAT\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVBOAT\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVBOAT2\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVBOAT2\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVBOAT3\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVBOAT3\0"
+    Push 4
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 12
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 64
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r6
+    Push 4
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r6:
+    PushString "ZVCARS\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVCARS\0"
+    Push 5
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 15
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 128
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r7
+    Push 16
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r7:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 256
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r8
+    Push 17
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r8:
+    PushString "ZVHAI2\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI2\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI22\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI22\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI23\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI23\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI24\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI24\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI25\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI25\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI26\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI26\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI27\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI27\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI28\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI28\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 18
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 128
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r9
+    Push 19
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r9:
+    Push 3
+    GetLocalPs
+    pGet
+    Push 256
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r10
+    Push 18
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r10:
+    PushString "ZVCUB\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVCUB2\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVCUB3\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVCUB4\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVCUB5\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVCUB6\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    Push 20
+    Push 4
+    GetLocalPs
+    pSet
+    Push 3
+    GetLocalPs
+    pGet
+    Push 512
+    And
+    Push 0
+    CmpNE
+    JumpFalse @VCZ_r11
+    Push 21
+    Push 4
+    GetLocalPs
+    pSet
+VCZ_r11:
+    PushString "ZVMALL\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVMALL\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVMALL2\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVMALL2\0"
+    Push 1
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 13
+    Push 4
+    GetLocalPs
+    pSet
+    PushString "ZVST5\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVST5\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVST52\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVST52\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVST53\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVST53\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 14
+    Push 4
+    GetLocalPs
+    pSet
+    PushString "ZVHAI1\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI1\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI12\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI12\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushString "ZVHAI13\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVHAI13\0"
+    Push 2
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 22
+    Push 4
+    GetLocalPs
+    pSet
+    PushString "ZVBAGG\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVBAGG\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    Push 7
+    Push 4
+    GetLocalPs
+    pSet
+    PushString "ZVARMY\0"
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative SET_ZONE_POPULATION_TYPE 2 0
+    PushString "ZVARMY\0"
+    Push 3
+    CallNative SET_ZONE_SCUMMINESS 2 0
+    PushF 835.032
+    PushF 353.419
+    PushF -0.8
+    PushF 837.032
+    PushF 355.419
+    PushF 2.2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    And
+    Push 1024
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 362.702
+    PushF 604.616
+    PushF -0.8
+    PushF 364.702
+    PushF 606.616
+    PushF 2.2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    And
+    Push 1024
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 669.478
+    PushF 834.236
+    PushF -0.8
+    PushF 671.478
+    PushF 836.236
+    PushF 2.2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1024
+    And
+    Push 1024
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 41.0
+    PushF -41.0
+    PushF 33.5
+    PushF 43.0
+    PushF -39.0
+    PushF 36.5
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1
+    And
+    Push 1
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 53.5
+    PushF -128.0
+    PushF -0.9
+    PushF 55.5
+    PushF -126.0
+    PushF 2.1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32769
+    And
+    Push 32769
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 81.2
+    PushF -2.9
+    PushF 5.9
+    PushF 83.2
+    PushF -0.9
+    PushF 8.9
+    Push 3
+    GetLocalPs
+    pGet
+    Push 65537
+    And
+    Push 65537
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 290.9
+    PushF 1562.4
+    PushF -1.0
+    PushF 292.9
+    PushF 1564.4
+    PushF 2.0
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2048
+    And
+    Push 2048
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -433.294
+    PushF 1690.359
+    PushF 3.942
+    PushF -431.294
+    PushF 1692.359
+    PushF 6.942
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4096
+    And
+    Push 4096
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -570.9
+    PushF 739.6
+    PushF 5.7
+    PushF -569.3
+    PushF 741.2
+    PushF 6.3
+    Push 1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8192
+    And
+    Push 0
+    CmpEQ
+    And
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -570.9
+    PushF 739.6
+    PushF 6.3
+    PushF -569.3
+    PushF 741.2
+    PushF 6.9
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8192
+    And
+    Push 8192
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -160.3
+    PushF -978.3
+    PushF -1.5
+    PushF -158.3
+    PushF -976.3
+    PushF 1.5
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32
+    And
+    Push 32
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -147.548
+    PushF -971.472
+    PushF 0.185
+    PushF -145.548
+    PushF -969.472
+    PushF 3.185
+    Push 3
+    GetLocalPs
+    pGet
+    Push 32
+    And
+    Push 32
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -431.068
+    PushF -37.681
+    PushF 4.078
+    PushF -429.068
+    PushF -35.681
+    PushF 7.078
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8
+    And
+    Push 8
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -699.4
+    PushF 1768.6
+    PushF 1.9
+    PushF -697.4
+    PushF 1770.6
+    PushF 4.9
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16384
+    And
+    Push 16384
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -683.4
+    PushF 1797.1
+    PushF 1.9
+    PushF -681.4
+    PushF 1799.1
+    PushF 4.9
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16384
+    And
+    Push 16384
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -590.6
+    PushF -336.6
+    PushF 6.2
+    PushF -588.6
+    PushF -334.6
+    PushF 9.2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 262144
+    And
+    Push 262144
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -582.1
+    PushF -337.4
+    PushF 6.2
+    PushF -580.1
+    PushF -335.4
+    PushF 9.2
+    Push 3
+    GetLocalPs
+    pGet
+    Push 524288
+    And
+    Push 524288
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -582.3
+    PushF -336.8
+    PushF 11.4
+    PushF -580.3
+    PushF -334.8
+    PushF 14.4
+    Push 3
+    GetLocalPs
+    pGet
+    Push 1048576
+    And
+    Push 1048576
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -591.2
+    PushF -336.1
+    PushF 11.4
+    PushF -589.2
+    PushF -334.1
+    PushF 14.4
+    Push 3
+    GetLocalPs
+    pGet
+    Push 2097152
+    And
+    Push 2097152
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 53.0
+    PushF -100.1
+    PushF 3.7
+    PushF 55.0
+    PushF -98.1
+    PushF 6.7
+    Push 3
+    GetLocalPs
+    pGet
+    Push 4194304
+    And
+    Push 4194304
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -1288.3
+    PushF 292.4
+    PushF 8.3
+    PushF -1286.3
+    PushF 294.4
+    PushF 11.3
+    Push 3
+    GetLocalPs
+    pGet
+    Push 8388608
+    And
+    Push 8388608
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF -1249.2
+    PushF 428.3
+    PushF 8.2
+    PushF -1247.2
+    PushF 430.3
+    PushF 11.2
+    Push 1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16908288
+    And
+    Push 0
+    CmpNE
+    And
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    PushF 361.7
+    PushF -1075.0
+    PushF 5.3
+    PushF 363.7
+    PushF -1073.0
+    PushF 8.3
+    Push 3
+    GetLocalPs
+    pGet
+    Push 16908288
+    And
+    Push 16908288
+    CmpEQ
+    CallNative SET_CAR_GENERATORS_ACTIVE_IN_AREA 7 0
+    Return 1 0
 
 .data   ; statics + globals and any trailing bytes, verbatim
     20094b5d897cd228d6395cc4b89feb9720094b5d897cd228d6395cc4b89feb97

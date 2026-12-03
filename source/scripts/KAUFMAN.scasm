@@ -9419,7 +9419,7 @@ L_0067d3:
     Push 9
     GetStaticPs
     pSet
-    PushF 30.0
+    PushF 55.0
     Push 10
     GetStaticPs
     pSet
@@ -15986,7 +15986,7 @@ L_00b864:
     Push 9
     GetStaticPs
     pSet
-    PushF 0.0
+    PushF 25.0
     Push 10
     GetStaticPs
     pSet

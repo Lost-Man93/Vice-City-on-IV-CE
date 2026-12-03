@@ -1323,7 +1323,7 @@ L_000ecd:
     Push 2
     GetLocalPs
     pGet
-    Push 60000
+    Push 85000
     CmpGT
     Push 2
     GetLocalPs
@@ -1336,7 +1336,7 @@ L_000ecd:
     JumpFalse @L_000f13
     Jump @L_000f24
 L_000f13:
-    Push 60000
+    Push 85000
     Push 3
     GetStaticPs
     pSet
@@ -3097,7 +3097,7 @@ L_002322:
     Push 2
     GetLocalPs
     pGet
-    Push 60000
+    Push 85000
     CmpGT
     Push 2
     GetLocalPs
@@ -3110,7 +3110,7 @@ L_002322:
     JumpFalse @L_002368
     Jump @L_002379
 L_002368:
-    Push 60000
+    Push 85000
     Push 3
     GetStaticPs
     pSet
@@ -22146,7 +22146,7 @@ L_00e6c2:
     Push 26
     GetLocalPs
     pGet
-    Push 33600
+    Push 58600
     Add
     Push 26
     GetLocalPs

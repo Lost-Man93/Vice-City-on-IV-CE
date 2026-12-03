@@ -6798,7 +6798,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAlb_Lo_01\0"
+    PushString "VC_BKA\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -6822,7 +6822,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAlb_Lo_02\0"
+    PushString "VC_BKB\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -6846,7 +6846,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAlb_Lo_03\0"
+    PushString "VC_BKA\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -6870,7 +6870,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAlb_Lo_04\0"
+    PushString "VC_BKB\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -6906,7 +6906,7 @@ L_001c7f:
     Push 4
     GetLocalPs
     pSet
-    Push 12
+    Push 10
     Push 4
     GetLocalPs
     pGet
@@ -6928,7 +6928,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAfr_Lo_01\0"
+    PushString "M_Y_GIRI_Lo_01\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -6952,7 +6952,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAfr_Lo_02\0"
+    PushString "M_Y_GIRI_Lo_02\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -6976,7 +6976,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAfr_Hi_01\0"
+    PushString "M_Y_GIRI_Lo_03\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -7000,7 +7000,7 @@ L_001c7f:
     GetLocalPs
     pGet
     pSet
-    PushString "M_Y_GAfr_Hi_02\0"
+    PushString "M_Y_GIRI_Lo_01\0"
     CallNative GET_HASH_KEY 1 1
     Push 3
     GetLocalPs
@@ -14944,7 +14944,7 @@ L_009d01:
     Push 22
     GetLocalPs
     pGet
-    Push 150000
+    Push 175000
     CmpGT
     Push 22
     GetLocalPs
@@ -15525,7 +15525,7 @@ L_00a271:
     Push 24
     GetLocalPs
     pSet
-    Push 150000
+    Push 175000
     Push 24
     GetLocalPs
     pGet

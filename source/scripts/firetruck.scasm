@@ -8361,7 +8361,7 @@ L_005746:
     JumpFalse @L_00577f
     Jump @L_00578b
 L_00577f:
-    Push 62500
+    Push 87500
     Push 90
     GetStaticPs
     pSet
@@ -8403,7 +8403,7 @@ L_00578b:
     Push 26
     GetLocalPs
     pGet
-    Push 300000
+    Push 325000
     CmpGT
     Push 26
     GetLocalPs
@@ -8416,7 +8416,7 @@ L_00578b:
     JumpFalse @L_005804
     Jump @L_005810
 L_005804:
-    Push 300000
+    Push 325000
     Push 90
     GetStaticPs
     pSet
