@@ -1,0 +1,11 @@
+{
+ "name": "minimp3",
+ "repository": "https://github.com/lieff/minimp3",
+ "commit": "48e3a085f0e1a99446b34614e1e7f17f09dc2e82",
+ "licence": "CC0 1.0 (public domain)",
+ "use": "MP3 decoding in VCCore's audio player (native/vcaudio): minimp3.h, and minimp3_ex.h for its LAME/Xing gapless tag parser; both unchanged",
+ "sha256": {
+  "minimp3.h": "eb4b44812cfe77a358aa1820462cc877473a8d97206009ebecd18b60a123875a",
+  "minimp3_ex.h": "ec1240ad4f29961ed83a9da160fcb190ce2253b618aaae36dfbd7bab4d5eedcf"
+ }
+}

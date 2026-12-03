@@ -1,0 +1,21 @@
+{
+  "source_sha256": "a66a90c1dbcddfcfcf68e26d0c3e87c8b8f1e6b720a7ff21b971eaceee0b4870",
+  "textures": [
+    {
+      "name": "newspaper01_64",
+      "png_sha256": "b63253c6140991ffb7e30ecbbcc3e5dde8921b54562708e0f3037ce211828488"
+    },
+    {
+      "name": "newspaper02_64",
+      "png_sha256": "c67daac4aa6cb96dc23c525c4f40f864ff31fdbea8b88915a3a3dde2532afde4"
+    },
+    {
+      "name": "gameleaf01_64",
+      "png_sha256": "183dbbf9fc614174a3676fade2b92d8fc6e297b702d2797c2a71ec7157900606"
+    },
+    {
+      "name": "gameleaf02_64",
+      "png_sha256": "18eb7c38f80c7d5dc02861a8379c242575008ebf8da17d24a428295426e1b634"
+    }
+  ]
+}

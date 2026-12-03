@@ -1,0 +1,242 @@
+{
+  "step": "279-cutscene-animation-pages",
+  "date_pacific": "2026-11-15",
+  "status": "SHIPPED279; owner reports consistent Demolition Man fix",
+  "authorized_scope": [
+    "destr1.wad",
+    "destr2.wad"
+  ],
+  "user_original_replay": "Explosion played after restarting; no patch installed",
+  "gameplay_of_this_change": "Owner: \"its a consistent fix\" after installed279 play test; separate Trojan Voodoo coverage not specified.",
+  "runtime_path": "update/common/data/cdimages/script.img",
+  "before_sha256": "e4db2bde6c8ce1a261634b7426daa0dec993788b2388a13f22ab43d5152e03fd",
+  "after_sha256": "69b55542bcd25366415166441065ffb086ab23c88cb63c4c4fa3105a0888a421",
+  "before_bytes": 859693056,
+  "after_bytes": 863561728,
+  "resources": [
+    {
+      "name": "destr1.wad",
+      "before_sha256": "bfdcc21e89c81ad457f9e6656518c371d672bed405765bc88b180285f0a4942a",
+      "after_sha256": "aed7ea586a1764ad47a26a1e6c5527c547c77eb354a289b6725a1ee603de5694",
+      "before_bytes": 3101614,
+      "after_bytes": 3109128,
+      "before_flags": "0xc0006012",
+      "after_flags": "0xc0004890",
+      "virtual_bytes": 18874368,
+      "physical_bytes": 0,
+      "before_virtual_pages": [
+        16777216,
+        2097152
+      ],
+      "after_virtual_pages": [
+        2097152,
+        2097152,
+        2097152,
+        2097152,
+        2097152,
+        2097152,
+        2097152,
+        2097152,
+        2097152
+      ],
+      "relocated": [
+        {
+          "old_offset": 2096952,
+          "new_offset": 10751104,
+          "bytes": 2704,
+          "label": "raw channel payload",
+          "payload_sha256": "9a4ac3700c989e794e365e3c50d82d1467ac54e17c627a379465a037d6086e3d",
+          "owning_pointer_fields": [
+            2096944
+          ]
+        },
+        {
+          "old_offset": 4192056,
+          "new_offset": 10753808,
+          "bytes": 2704,
+          "label": "raw channel payload",
+          "payload_sha256": "4dc55882857eac6b53d173de0b3e28758dea65fc10412af8a302eabdf9e51112",
+          "owning_pointer_fields": [
+            4192048
+          ]
+        },
+        {
+          "old_offset": 6291400,
+          "new_offset": 10756512,
+          "bytes": 2704,
+          "label": "raw channel payload",
+          "payload_sha256": "4ecbc3b51cc10c8cfd59beac776231d9e88b1c856653577ba06481aed97a8a97",
+          "owning_pointer_fields": [
+            6291392
+          ]
+        },
+        {
+          "old_offset": 8387688,
+          "new_offset": 10759216,
+          "bytes": 2704,
+          "label": "raw channel payload",
+          "payload_sha256": "6dd02c64ed01c51195a12f6b0f2d06515c25dfb4540f58232d26671ede9324b6",
+          "owning_pointer_fields": [
+            8387680
+          ]
+        },
+        {
+          "old_offset": 10483976,
+          "new_offset": 10761920,
+          "bytes": 2704,
+          "label": "raw channel payload",
+          "payload_sha256": "edce7d1573d24add3f71224cf902c58f3a553d17903f74da1133e9084472db6b",
+          "owning_pointer_fields": [
+            10483968
+          ]
+        }
+      ],
+      "changed_pointer_fields": [
+        {
+          "field": 2096944,
+          "new_field": 2096944,
+          "before": "0x501fff38",
+          "after": "0x50a40c80"
+        },
+        {
+          "field": 4192048,
+          "new_field": 4192048,
+          "before": "0x503ff738",
+          "after": "0x50a41710"
+        },
+        {
+          "field": 6291392,
+          "new_field": 6291392,
+          "before": "0x505fffc8",
+          "after": "0x50a421a0"
+        },
+        {
+          "field": 8387680,
+          "new_field": 8387680,
+          "before": "0x507ffc68",
+          "after": "0x50a42c30"
+        },
+        {
+          "field": 10483968,
+          "new_field": 10483968,
+          "before": "0x509ff908",
+          "after": "0x50a436c0"
+        }
+      ],
+      "spans": 10670,
+      "remaining_page_crossings": 0,
+      "parsed_animations_exact": true,
+      "raw_channel_data_bit_exact": true,
+      "native_composite_regions_exact": [],
+      "validation_errors": 0,
+      "preserved_unsupported_channel_warnings": 0,
+      "animation_count": 3,
+      "channels": 4659,
+      "scope": "Serialized structures and payloads preserved; playback remains a user test."
+    },
+    {
+      "name": "destr2.wad",
+      "before_sha256": "eea535dd3a624dae88ec012c909c395269db7e4273ebcb18935d168a30c574b7",
+      "after_sha256": "796644e8d8d3a2a04a2b295dd6035c60fc7c7b366c27289e8e6874301b06682f",
+      "before_bytes": 753413,
+      "after_bytes": 755996,
+      "before_flags": "0xc0005810",
+      "after_flags": "0xc0004840",
+      "virtual_bytes": 8388608,
+      "physical_bytes": 0,
+      "before_virtual_pages": [
+        8388608
+      ],
+      "after_virtual_pages": [
+        2097152,
+        2097152,
+        2097152,
+        2097152
+      ],
+      "relocated": [
+        {
+          "old_offset": 2094880,
+          "new_offset": 5166816,
+          "bytes": 2804,
+          "label": "raw channel payload",
+          "payload_sha256": "52cf09c3b9c0690cd770b97762ad39d10c5a76bd235ef1637da60514c4fd3229",
+          "owning_pointer_fields": [
+            2094872
+          ]
+        },
+        {
+          "old_offset": 4191856,
+          "new_offset": 5169632,
+          "bytes": 2804,
+          "label": "raw channel payload",
+          "payload_sha256": "7b484c4917952f7e20ca8cb6ca2ff02a8ab7a824918e2403900a5a8a523ffe55",
+          "owning_pointer_fields": [
+            4191848
+          ]
+        },
+        {
+          "old_offset": 6291452,
+          "new_offset": 5172448,
+          "bytes": 24,
+          "label": "chunk record",
+          "payload_sha256": "bd5fcef84d2539c97e6c40c3ae0aa8818b0cb2ee313ff501f8e035ada901c744",
+          "owning_pointer_fields": [
+            6254688
+          ]
+        }
+      ],
+      "changed_pointer_fields": [
+        {
+          "field": 2094872,
+          "new_field": 2094872,
+          "before": "0x501ff720",
+          "after": "0x504ed6e0"
+        },
+        {
+          "field": 4191848,
+          "new_field": 4191848,
+          "before": "0x503ff670",
+          "after": "0x504ee1e0"
+        },
+        {
+          "field": 6254688,
+          "new_field": 6254688,
+          "before": "0x505ffffc",
+          "after": "0x504eece0"
+        }
+      ],
+      "spans": 4855,
+      "remaining_page_crossings": 0,
+      "parsed_animations_exact": true,
+      "raw_channel_data_bit_exact": true,
+      "native_composite_regions_exact": [
+        [
+          6291456,
+          8388608
+        ]
+      ],
+      "validation_errors": 0,
+      "preserved_unsupported_channel_warnings": 78,
+      "animation_count": 5,
+      "channels": 2053,
+      "scope": "Serialized structures and payloads preserved; playback remains a user test."
+    }
+  ],
+  "checks": {
+    "all4294_other_members_exact": true,
+    "old_archive_except_two_rows_exact": true,
+    "all96_script_sources_reassemble_complete_image_exact": true,
+    "canonical96_projection_unchanged": true,
+    "signed_script_contracts": "PASS",
+    "img_contract": "PASS; 4296 entries, zero issues",
+    "native_map_checks": 49,
+    "repeat_resource_builds_exact": true,
+    "public_export_reproduction": "PASS: fresh portable build exactly reproduces both WADs and complete279 IMG."
+  },
+  "main_resource_scan": {
+    "resources": 10759,
+    "effective_loose_headers": 5371,
+    "rpf_containers": 63,
+    "other_virtual_pages_above_2MiB": 0
+  }
+}

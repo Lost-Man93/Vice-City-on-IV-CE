@@ -1,0 +1,9 @@
+/* <stacktrace> stand-in (VCCore build): the toolchain's libc++ has no <stacktrace>. Upstream uses it only in
+ * IsUALPresent(), which the GTA IV path of VCCore never calls (vcrain.cpp starts the plugin itself). */
+#pragma once
+#include <cstddef>
+#include <vector>
+namespace std {
+struct stacktrace_entry { void *native_handle() const { return nullptr; } };
+struct stacktrace : std::vector<stacktrace_entry> { static stacktrace current(size_t = 0, size_t = 0) { return {}; } };
+}

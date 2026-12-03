@@ -1,0 +1,6 @@
+/* The three resources the GTA IV (Direct3D 9) path of Fusion Rain Droplets loads, with upstream's ids
+ * (source/xrd/xrdcommon.h): the lens drop mask and the two Direct3D 9 pixel shaders. Snow is off for GTA IV, so the
+ * snow masks (101, 102) are not needed. Paths are relative to this file. */
+100 RCDATA "../../dependencies/fusionraindroplets-1ae3ca8/source/resources/lensdrops.png"
+120 RCDATA "../../dependencies/fusionraindroplets-1ae3ca8/source/shaders/generated/d3d9/dropPS9.cso"
+121 RCDATA "../../dependencies/fusionraindroplets-1ae3ca8/source/shaders/generated/d3d9/lightPS9.cso"
