@@ -117,6 +117,5 @@ adaptation, and a large body of community art, alongside FusionFix, DXVK, DLSS-I
 projects named in **`CREDITS.md`**, which ships inside both editions and lists every author, project
 and licence. Vice City, GTA IV and their assets belong to Rockstar Games; nothing of theirs is
 redistributed here.
-
 `source.zip` carries the authored source for the build you downloaded
 (64 bit `2d4879a0ca5deede…`, 32 bit `7cfdfa93be9b9f8f…`).
