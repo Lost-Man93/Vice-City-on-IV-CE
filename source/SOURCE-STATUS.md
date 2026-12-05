@@ -1,5 +1,9 @@
 # Source status
 
+## 5 December 2026
+
+This export is the authored source of both editions posted to Nexus (page 1887). Both use these scripts and VCCore. The 64-bit edition also builds the renderer in `native/vcrender` and the paired upscaler in `native/paired-dlssiv`. The 32-bit edition does not ship those programs. It ships `native/vcbudget` instead. Vendor DXVK, DLSS, XeSS and FSR libraries stay in the playable download, outside this export. `SHA256SUMS.txt` lists the files this export checks.
+
 Current snapshot: **Build 287**, matching **VCANGCE-287.zip**. The current
 96-script tree includes the grouped alphabetical F7 selections. VCCore now
 includes the contextual litter controller and exact paired asset/input pins.

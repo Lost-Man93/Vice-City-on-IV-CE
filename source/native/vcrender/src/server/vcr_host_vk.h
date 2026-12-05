@@ -19,3 +19,6 @@ void upscaleHandle(const VkLookup& lk, const uint8_t* payload, uint32_t bytes, V
 bool vkDeviceReset(IDirect3DDevice9* d, uint32_t devId);   // false: quarantine requires process restart
 bool vkDeviceGone(IDirect3DDevice9* d, uint32_t devId);
 bool vkDeviceQuarantined(IDirect3DDevice9* d);
+DWORD vcrClientPid();
+// The game process, opened so this host can duplicate handles into it. May be null.
+HANDLE vcrClientProcess();

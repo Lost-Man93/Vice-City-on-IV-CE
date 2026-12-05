@@ -72,6 +72,11 @@ bool presenterUnregister(uint32_t scId); // true if this target accepted any rea
 void presenterSetWindow(uint32_t scId, HWND hwnd, bool fullscreen, const RECT* src, const RECT* dst);
 void presenterSetGamma(uint32_t scId, const D3DGAMMARAMP* ramp);
 bool presenterLastFrame(uint32_t scId, std::vector<uint8_t>& bgra, uint32_t& w, uint32_t& h);
+void presenterNotice(const wchar_t* text, DWORD ms);   // a one-line notice over the picture for ms (the frame generation row's)
+
+// the settings menu's frame generation row (vcr_fgmenu.cpp)
+void fgMenuStart();                                    // once: Frame Generation (fg in DLSS-IV.cfg) and Upscaling ([Upscaler] Enabled)
+uint32_t fgSwitchSend(bool on);                        // to the host: VCR_FG_SWITCH_LIVE, _NEXT, or 0 (no answer)
 
 // ---------------------------------------------------------------- utilities (vcr_util.cpp)
 struct FmtInfo { uint32_t bw, bh, bytes; bool known; };
@@ -430,6 +435,11 @@ public:
   INT gpuPriority = 0; UINT maxLatency = 3;
   HCURSOR cursor = nullptr; BOOL cursorShown = FALSE;
   bool inScene = false;
+  // Last MIPMAPLODBIAS dword sent to the host for pixel samplers 0-15.
+  // Invalidated after Reset and after a state block is applied, because those
+  // replace the host sampler without going through syncWorldMip.
+  DWORD hostLodBias[16] = {};
+  bool hostLodBiasInit = false;
   // fullscreen emulation
   bool fsActive = false, modeChanged = false, fsWindowManaged = false, savedDisplayValid = false, fsPresentRect = false;
   HWND fsWindow = nullptr;  // independent of implicitSc, which Reset replaces before window cleanup

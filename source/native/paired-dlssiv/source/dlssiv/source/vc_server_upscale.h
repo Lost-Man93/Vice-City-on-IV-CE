@@ -101,8 +101,9 @@ static bool IvtServerConfig(VCBConfig* out)
     out->depth_inverted = 1;
     out->flags_override = ivtCfg.flags;
     out->transport = IVT_MODE == 1 ? 1 : 0;
+    // Vendor libraries sit in DLSSIV beside this client (plugins\VCRender\DLSSIV), not in a second folder next to the game.
     if (!selfModule || !IvtServerPath(out->helper_path, sizeof(out->helper_path), selfModule, L"dlssiv-helper-bridge.exe") ||
-        !IvtServerPath(out->vendor_dir, sizeof(out->vendor_dir), nullptr, L"DLSSIV"))
+        !IvtServerPath(out->vendor_dir, sizeof(out->vendor_dir), selfModule, L"DLSSIV"))
     {
         IvtFail("the native bridge helper or vendor path could not be formed as an absolute UTF-8 path");
         return false;

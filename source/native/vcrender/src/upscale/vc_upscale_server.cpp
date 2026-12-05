@@ -16,9 +16,11 @@
 #include <vector>
 #include <mutex>
 #include <stdlib.h>
+#include <algorithm>
 #include "vc_upscale_server.h"
 #include "feed_vk.h"
 #include "feed_ipc.h"
+#include "feed_fg.h"
 #include "dxvk_interop_min.h"
 
 #ifndef VCB_HELPER_BUILD_ID
@@ -70,6 +72,8 @@ struct State {
   VkFormat outputFormat = VK_FORMAT_UNDEFINED;
   int backend = -1;
   uint32_t detail = 0;
+  uint64_t fgCaps = 0;
+  uint32_t shareType = 0;
   // FAST mode (VCRender)
   static constexpr unsigned kRing = 4;
   VkSemaphore semIn = VK_NULL_HANDLE, semOut = VK_NULL_HANDLE;
@@ -79,6 +83,31 @@ struct State {
   uint64_t ringValue[kRing] = {};
   volatile uint64_t lastFastN = 0;   // highest frame whose copy-out waits on semOut (read by the watchdog)
   volatile LONG unstuck = 0;
+  // Frame generation in this process (VCRender, 2026-12-05): VCB_ServerFgPresent drives the helper's 'g', 'Q' and 'G' as
+  // DLSS-IV's game side does on its own path (fg_xport.h), with this host's DXVK device in the game's place.
+  struct Fg {
+    bool wanted = false;               // the helper offers FEED_CAP_FG (it was started with --fg=1)
+    bool tried = false, built = false, off = false;
+    uint64_t epoch = 0;                // this state's number in the pair ids handed out (VCB_ServerFgAnswer)
+    VkSemaphore in = VK_NULL_HANDLE, prep = VK_NULL_HANDLE, out = VK_NULL_HANDLE;   // fgIn, fgPrep, fgOut: made here
+    VkImage img[2] = {}; VkDeviceMemory mem[2] = {}; HANDLE handle[2] = {};          // PRESENT and GEN: the helper's
+    bool released[2] = {};
+    IDirect3DTexture9* srcTex = nullptr; IDirect3DTexture9* genTex = nullptr;      // the picture's copy; the generated frame
+    IDirect3DSurface9* srcSurf = nullptr; IDirect3DSurface9* genSurf = nullptr;
+    UINT w = 0, h = 0; D3DFORMAT format = D3DFMT_UNKNOWN;
+    VkCommandBuffer ring[kRing][2] = {}; uint64_t ringValue[kRing] = {}; uint64_t pairs = 0;
+    uint64_t lastQ = 0, lastG = 0;     // the last pair given its 'Q' (the next copy-in waits for its prepare) and its 'G'
+    volatile uint64_t outWait = 0;     // the fgOut value the last generated-frame copy waits for (the watchdog's)
+    uint64_t frameN = 0, pairedN = 0;  // the upscaler's last evaluated frame; the last frame made a pair
+    VCBFrame frame = {}; bool guides = false;
+    bool gap = true, first = true;     // the next pair's reset reasons: frames went by with no pair; the first after 'g'
+    // the rate rule (FgRate)
+    LONGLONG lastPresent = 0; double ivl[15] = {}; unsigned nIvl = 0, iIvl = 0;
+    bool engaged = false; int floorFps = 20, ceilFps = 36, refreshHz = 60, keyFps = 0; unsigned saidRate = 0, saidFail = 0;
+    // counts: a line every 600 presents
+    uint32_t cPresents = 0, cPairs = 0, cGen = 0, cNone = 0, cWithheld = 0, cBusy = 0, cRate = 0, cSwitch = 0;
+    uint64_t allGen = 0;               // generated frames this state made (pairs counts its pairs), for the switch's lines
+  } fg;
   // timing
   uint64_t statFrames = 0; double statMs = 0, statMax = 0;
 };
@@ -88,6 +117,22 @@ State* active = nullptr;
 // A wedged GPU may still read these resources. They remain pinned until process
 // exit rather than being freed under GPU work. This is an explicit failure path.
 std::vector<State*> quarantined;
+// Frame generation's answers, for the host's copier thread (VCB_ServerFgAnswer): fgOut itself, and each pair's answer as
+// read before the next pair's 'G' (after that, fgOut has moved past the pair's two values). A pair id carries its state's
+// epoch above kFgPairBits, so a job of an older state is never answered from a newer one.
+constexpr int kFgPairBits = 40;
+constexpr int kFgFloorFps = 20;   // this path's floor when fg_min_fps is absent (the game runs 23 to 33 fps in the world here)
+// The settings menu's switch (Settings > Graphics > Frame Generation, 2026-12-05): -1 until DLSS-IV.cfg's fg is read at the
+// first helper start, then 0 or 1. The menu sets it at any time (VCB_ServerFgSwitch), also before the upscaler starts, and a
+// later helper start (a Reset) keeps it. Under serviceMutex.
+int fgSwitch = -1;
+struct FgAnsReader { PFN_vkGetSemaphoreCounterValue get = nullptr; VkDevice dev = VK_NULL_HANDLE; VkSemaphore out = VK_NULL_HANDLE; uint64_t epoch = 0; };
+struct FgAnsRow { uint64_t n = 0; int v = -1; };
+SRWLOCK fgAnsLock = SRWLOCK_INIT;
+FgAnsReader fgAns;
+FgAnsRow fgAnsRows[16];
+unsigned fgAnsNext = 0;
+uint64_t fgEpochs = 0;
 
 void (*gLog)(const char*) = nullptr;
 void Trace(const char* message) {
@@ -109,25 +154,42 @@ void Unstick(State& s, const char* why) {
     VkSemaphoreSignalInfo si = { VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO }; si.semaphore = s.semOut; si.value = top;
     s.signal(s.vkDevice, &si);
   }
+  // Frame generation's two waits on the helper: a generated-frame copy waits on fgOut, the next copy-in on fgPrep. Each is
+  // released to its top, fgOut with "no frame" (FEED_FG_OUT_NONE), which the copier reads as nothing to show.
+  const uint64_t fgTop[2] = { s.fg.outWait ? s.fg.outWait + 1 : 0, s.fg.lastQ };
+  const VkSemaphore fgSem[2] = { s.fg.out, s.fg.prep };
+  for (int i = 0; i < 2; ++i) {
+    uint64_t v = 0;
+    if (!s.signal || !fgSem[i] || !fgTop[i] || !s.vk.GetSemaphoreCounterValue) continue;
+    s.vk.GetSemaphoreCounterValue(s.vkDevice, fgSem[i], &v);
+    if (fgTop[i] <= v) continue;
+    VkSemaphoreSignalInfo si = { VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO }; si.semaphore = fgSem[i]; si.value = fgTop[i];
+    s.signal(s.vkDevice, &si);
+  }
   s.poisoned = true;
   char m[256]; _snprintf_s(m, sizeof m, _TRUNCATE, "FAST sync released by the watchdog (%s): out-semaphore %llu -> %llu; upscaling stops", why,
                            (unsigned long long) now, (unsigned long long) top);
   Trace(m);
 }
 DWORD WINAPI Watchdog(void*) {
-  uint64_t seen = 0; ULONGLONG since = GetTickCount64(); State* last = nullptr;
+  uint64_t seen = 0, fgSeen = 0; ULONGLONG since = GetTickCount64(), fgSince = since; State* last = nullptr;
   for (;;) {
     Sleep(250);
     AcquireSRWLockShared(&watchLock);
     State* s = watched;
     if (s && s->fast && !s->unstuck) {
-      if (s != last) { last = s; seen = 0; since = GetTickCount64(); }
+      if (s != last) { last = s; seen = 0; since = GetTickCount64(); fgSeen = 0; fgSince = since; }
       uint64_t now = 0;
       if (s->vk.GetSemaphoreCounterValue) s->vk.GetSemaphoreCounterValue(s->vkDevice, s->semOut, &now);
       const bool behind = now < s->lastFastN;
       if (now != seen || !behind) { seen = now; since = GetTickCount64(); }
+      const uint64_t fgWant = s->fg.outWait; uint64_t fgNow = 0;
+      if (fgWant && s->fg.out && s->vk.GetSemaphoreCounterValue) s->vk.GetSemaphoreCounterValue(s->vkDevice, s->fg.out, &fgNow);
+      const bool fgBehind = fgWant && fgNow < fgWant;
+      if (fgNow != fgSeen || !fgBehind) { fgSeen = fgNow; fgSince = GetTickCount64(); }
       if (s->helper && WaitForSingleObject(s->helper, 0) == WAIT_OBJECT_0) Unstick(*s, "the helper exited");
       else if (behind && GetTickCount64() - since > 3000) Unstick(*s, "no FSR frame finished for 3 s");
+      else if (fgBehind && GetTickCount64() - fgSince > 3000) Unstick(*s, "no generated frame finished for 3 s");
     }
     ReleaseSRWLockShared(&watchLock);
   }
@@ -242,6 +304,9 @@ bool Retired(State& s, DWORD ms) {
 bool Destroy(State* s, bool bounded = false) {
   if (!s) return true;
   AcquireSRWLockExclusive(&watchLock); if (watched == s) watched = nullptr; ReleaseSRWLockExclusive(&watchLock);
+  AcquireSRWLockExclusive(&fgAnsLock);
+  if (s->fg.epoch && fgAns.epoch == s->fg.epoch) { fgAns = FgAnsReader(); for (FgAnsRow& r : fgAnsRows) r = FgAnsRow(); }
+  ReleaseSRWLockExclusive(&fgAnsLock);
   if (s->fast && s->helper && WaitForSingleObject(s->helper, 0) == WAIT_OBJECT_0) Unstick(*s, "the helper exited before teardown");
   const DWORD drain = bounded ? (Budget(*s) < 2000 ? Budget(*s) : 2000) : 2000;
   bool retiredOk = Retired(*s, drain);
@@ -265,6 +330,16 @@ bool Destroy(State* s, bool bounded = false) {
     if (s->memory[i]) s->vk.FreeMemory(s->vkDevice, s->memory[i], nullptr);
     if (s->imageHandles[i]) CloseHandle(s->imageHandles[i]);
   }
+  for (unsigned i = 0; i < 2; ++i) {
+    if (s->fg.img[i]) s->vk.DestroyImage(s->vkDevice, s->fg.img[i], nullptr);
+    if (s->fg.mem[i]) s->vk.FreeMemory(s->vkDevice, s->fg.mem[i], nullptr);
+    if (s->fg.handle[i]) CloseHandle(s->fg.handle[i]);
+  }
+  for (VkSemaphore fs : { s->fg.in, s->fg.prep, s->fg.out }) if (fs) s->vk.DestroySemaphore(s->vkDevice, fs, nullptr);
+  if (s->fg.srcSurf) s->fg.srcSurf->Release();
+  if (s->fg.genSurf) s->fg.genSurf->Release();
+  if (s->fg.srcTex) s->fg.srcTex->Release();
+  if (s->fg.genTex) s->fg.genTex->Release();
   if (s->pool) s->destroyPool(s->vkDevice, s->pool, nullptr);
   if (s->retired) s->vk.DestroySemaphore(s->vkDevice, s->retired, nullptr);
   if (s->semIn) s->vk.DestroySemaphore(s->vkDevice, s->semIn, nullptr);
@@ -307,6 +382,66 @@ bool InitVulkan(State& s, IDirect3DDevice9* device) {
   HANDLE unused = nullptr;
   return FeedVkCreateTimeline(&s.vk, false, &s.retired, &unused) >= 0;
 }
+// A non-comment fg=1 in DLSS-IV.cfg beside the game. The vendor folder is
+// plugins\VCRender\DLSSIV, so the cfg is a few parents up. The old <game>\DLSSIV
+// layout is still found on the first parent. The helper folder is the fallback.
+FILE* CfgOpen(const std::wstring& vendor, const std::wstring& helperDir) {
+  std::wstring base = vendor.empty() ? helperDir : vendor;
+  while (!base.empty() && (base.back() == L'\\' || base.back() == L'/')) base.pop_back();
+  FILE* f = nullptr;
+  for (int up = 0; up < 4 && !f; ++up) {
+    const size_t slash = base.find_last_of(L"\\/");
+    if (slash == std::wstring::npos) return nullptr;
+    const std::wstring path = base.substr(0, slash) + L"\\DLSS-IV.cfg";
+    f = _wfopen(path.c_str(), L"rb");
+    base = base.substr(0, slash);
+  }
+  return f;
+}
+// fg_min_fps, read as the game side reads it (fg_client.h): 0, or 30 to 240; anything else is the default (0), and the game
+// side's own warning names it. The last valid line stands.
+int CfgMinFps(const std::wstring& vendor, const std::wstring& helperDir) {
+  FILE* f = CfgOpen(vendor, helperDir);
+  if (!f) return 0;
+  int value = 0; char buf[512];
+  while (fgets(buf, sizeof buf, f)) {
+    char* p = buf;
+    while (*p == ' ' || *p == '\t') ++p;
+    if (_strnicmp(p, "fg_min_fps", 10) != 0) continue;
+    char* q = p + 10;
+    while (*q == ' ' || *q == '\t') ++q;
+    if (*q != '=') continue;
+    char* end = nullptr; const long v = strtol(q + 1, &end, 10);
+    if (end == q + 1) continue;
+    while (*end == ' ' || *end == '\t') ++end;
+    if (*end && *end != '\r' && *end != '\n' && *end != '#' && *end != ';') continue;
+    if (v == 0 || (v >= 30 && v <= 240)) value = (int)v;
+  }
+  fclose(f);
+  return value;
+}
+bool CfgAsksFg(const std::wstring& vendor, const std::wstring& helperDir) {
+  FILE* f = CfgOpen(vendor, helperDir);
+  if (!f) return false;
+  bool on = false;
+  char buf[512];
+  while (fgets(buf, sizeof buf, f)) {
+    char* p = buf;
+    while (*p == ' ' || *p == '\t') ++p;
+    if (*p == 0 || *p == '\r' || *p == '\n' || *p == '#' || *p == ';') continue;
+    if (p[0] == '/' && p[1] == '/') continue;
+    if (_strnicmp(p, "fg", 2) != 0) continue;
+    char* q = p + 2;
+    while (*q == ' ' || *q == '\t') ++q;
+    if (*q != '=') continue;
+    ++q;
+    while (*q == ' ' || *q == '\t') ++q;
+    const bool one = *q == '1' && (q[1] == 0 || q[1] == '\r' || q[1] == '\n' || q[1] == ' ' || q[1] == '\t' || q[1] == '#' || q[1] == ';');
+    on = one;
+  }
+  fclose(f);
+  return on;
+}
 bool StartHelper(State& s, const VCBConfig& c) {
   std::wstring exe, vendor;
   if (!Wide(c.helper_path, exe) || (c.vendor_dir[0] && !Wide(c.vendor_dir, vendor))) return false;
@@ -320,6 +455,12 @@ bool StartHelper(State& s, const VCBConfig& c) {
     (unsigned long)GetCurrentProcessId(), c.backend, c.preset, c.fsr_version);
   std::wstring cmd = Quote(exe) + options + Quote(log);
   if (!vendor.empty()) cmd += L" --vendor-dir=" + Quote(vendor);
+  // The helper is always started ready for frame generation (--fg=1: it loads and checks dlssiv-fg.dll and makes nothing on
+  // the GPU until this host's first 'g'), so the settings menu's switch can start it in a session that began with it off.
+  // DLSS-IV.cfg's fg is the switch's position at launch, read once; a menu change made before this is kept.
+  cmd += L" --fg=1";
+  if (fgSwitch < 0) fgSwitch = CfgAsksFg(vendor, directory) ? 1 : 0;
+  s.fg.keyFps = CfgMinFps(vendor, directory);
   std::vector<wchar_t> mutableCmd(cmd.begin(), cmd.end()); mutableCmd.push_back(0);
   STARTUPINFOW si = {}; si.cb = sizeof(si); PROCESS_INFORMATION pi = {};
   if (!CreateProcessW(exe.c_str(), mutableCmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW,
@@ -350,9 +491,11 @@ bool StartHelper(State& s, const VCBConfig& c) {
     props(s.physical, &p); if (id.deviceLUIDValid) memcpy(hello.luid, id.deviceLUID, sizeof(hello.luid));
   }
   FeedHelloAck ack = {};
-  return Send(s, &hello, sizeof(hello), Budget(s)) && Receive(s, &ack, sizeof(ack), Budget(s)) &&
-    ack.magic == FEED_IPC_MAGIC && ack.version == FEED_IPC_VERSION &&
-    !(ack.caps & (FEED_CAP_REFUSED | FEED_CAP_BUILD_MISMATCH));
+  if (!Send(s, &hello, sizeof(hello), Budget(s)) || !Receive(s, &ack, sizeof(ack), Budget(s)) ||
+      ack.magic != FEED_IPC_MAGIC || ack.version != FEED_IPC_VERSION ||
+      (ack.caps & (FEED_CAP_REFUSED | FEED_CAP_BUILD_MISMATCH))) return false;
+  s.fgCaps = ack.caps;
+  return true;
 }
 bool Build(State& s, const VCBConfig& c, const VCBFrame& f, const Image& scene) {
   FeedBuild b = {};
@@ -402,6 +545,7 @@ bool Build(State& s, const VCBConfig& c, const VCBFrame& f, const Image& scene) 
     }
     if (!ok) return false;
   }
+  s.shareType = (uint32_t)type;
   // The probe (DLSS-IV's IvtSyncProbe): a CPU signal of in = 4, 'P', the helper's 'R' says it opened both and saw it; the
   // helper signals out = 4, which must arrive here. Then 'M': FAST (1) or BRIDGE (2, the CPU relays each frame).
   bool fast = false;
@@ -556,6 +700,201 @@ bool SameBuild(const State& s, const VCBConfig& c, const VCBFrame& f, const Imag
     s.shape.output_height == f.output_height && s.shape.mv_scale_x == f.mv_scale_x &&
     s.shape.mv_scale_y == f.mv_scale_y && s.sceneFormat == scene.info.format && s.homeFormat == home.info.format;
 }
+
+// ---- Frame generation in this process (VCRender, 2026-12-05) ----
+// DLSS-IV's game side runs frame generation where DXVK is, and on this path DXVK is here: the game side's refusal said
+// "the latency instrument or its pacer is off", because its timelines are this service's. So this host speaks the
+// helper's frame-generation wire itself (feed_ipc.h, feed_fg.h), with the game side's own message layouts and values:
+// 'g' at the first pair (wire 2, no HUD-less image, the three fences made here), then per present 'Q'(n) and 'G'(n) for
+// the frame the upscaler last evaluated (its 'F'(n)). The picture goes into PRESENT behind a submit that signals fgIn = n;
+// the generated frame comes back from GEN behind fgOut >= 2n and is read back before the real frame. The client's
+// presenter shows it first and holds the real frame to the middle of the interval (vcr_present.cpp).
+const char* FgStatusName(int st) {   // the game side's words (fg_client.h, FgxStatusName)
+  switch (st) {
+  case FEED_FG_ST_PLATFORM:    return "not on this sync path";
+  case FEED_FG_ST_NO_SET:      return "no shared set to prepare from";
+  case FEED_FG_ST_NO_PROVIDER: return "no provider";
+  case FEED_FG_ST_RAISED:      return "AMD's library raised earlier";
+  case FEED_FG_ST_FORMAT:      return "a presented format it does not know";
+  case FEED_FG_ST_SIZE:        return "a size out of range or not the set's";
+  case FEED_FG_ST_VRAM:        return "the video memory rule";
+  case FEED_FG_ST_BUSY:        return "its queue did not drain";
+  case FEED_FG_ST_CREATE:      return "AMD's create failed";
+  case FEED_FG_ST_WARMUP:      return "the warm-up failed or was late";
+  case FEED_FG_ST_RUNTIME:     return "an Agility runtime beside the host";
+  case FEED_FG_ST_OBJECTS:     return "a fence, an image or its command ring could not be made";
+  case FEED_FG_ST_FENCES:      return "under Wine its shared fences did not connect, off for the session";
+  default:                     return "a status this build does not know";
+  }
+}
+bool FgOff(State& s, const char* why) {
+  s.fg.off = true;
+  char m[400]; _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: off for this session: %s. The upscaler is not affected", why);
+  Trace(m); return false;
+}
+// The game's rate: the median of the last 15 present intervals (a pause of a second or more starts the count again). 0
+// until 8 are known.
+double FgRate(const State::Fg& g) {
+  if (g.nIvl < 8) return 0;
+  double v[15]; std::copy(g.ivl, g.ivl + g.nIvl, v);
+  std::nth_element(v, v + g.nIvl / 2, v + g.nIvl);
+  return v[g.nIvl / 2] > 0 ? 1000.0 / v[g.nIvl / 2] : 0;
+}
+// Engaged from the floor to the ceiling; once engaged, out only 2 fps past either. The floor is fg_min_fps when it is set
+// (30 to 240, the game side's key), else kFgFloorFps. The ceiling is three fifths of the display's refresh (36 at 60 Hz):
+// above it the two frames a pair would pass the display's own rate.
+bool FgRule(bool engaged, double fps, int floorFps, int ceilFps) {
+  if (fps <= 0) return false;
+  return engaged ? fps >= floorFps - 2 && fps <= ceilFps + 2 : fps >= floorFps && fps <= ceilFps;
+}
+void FgArm(State& s) {
+  State::Fg& g = s.fg;
+  g.wanted = true; g.epoch = ++fgEpochs;
+  DEVMODEW dm = {}; dm.dmSize = sizeof dm;
+  g.refreshHz = EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &dm) && dm.dmDisplayFrequency > 1 ? (int)dm.dmDisplayFrequency : 60;
+  g.floorFps = g.keyFps ? g.keyFps : kFgFloorFps;
+  g.ceilFps = g.refreshHz * 3 / 5;
+  char m[400];
+  _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: run by this host (the game side cannot on this path). It runs while the game makes %d to %d fps "
+              "(%s; the display runs at %d Hz), one generated frame between each two real ones. The settings menu's switch is %s "
+              "(Settings > Graphics > Frame Generation, saved as fg in DLSS-IV.cfg)", g.floorFps, g.ceilFps,
+              g.keyFps ? "fg_min_fps in DLSS-IV.cfg" : "the floor of this path; fg_min_fps=30 in DLSS-IV.cfg would raise it", g.refreshHz,
+              fgSwitch == 1 ? "on" : "off");
+  Trace(m);
+  if (!s.fast) FgOff(s, "the helper's sync is BRIDGE (the CPU relays each frame), and frame generation needs FAST");
+  else if (g.floorFps > g.ceilFps) {
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: fg_min_fps=%d is above what this display allows on this path (%d at %d Hz): it never switches on",
+                g.floorFps, g.ceilFps, g.refreshHz);
+    Trace(m);
+  }
+}
+void FgRecord(uint64_t epoch, uint64_t n, int v) {
+  AcquireSRWLockExclusive(&fgAnsLock);
+  if (fgAns.epoch == epoch) { FgAnsRow& r = fgAnsRows[fgAnsNext++ % 16]; r.n = n; r.v = v; }
+  ReleaseSRWLockExclusive(&fgAnsLock);
+}
+// PRESENT (0) or GEN (1) taken from the helper's queue family, or given back, as Acquire and Release do for the upscaler's set.
+void FgOwn(State& s, VkCommandBuffer cb, unsigned i, bool take) {
+  VkImage im = s.fg.img[i];
+  if (take) {
+    if (s.fg.released[i]) { FeedVkExternalTransferN(&s.vk, cb, &im, 1, s.family, false); s.fg.released[i] = false; }
+    else FeedVkBarrierN(&s.vk, cb, &im, 1, VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_GENERAL);
+  } else if (!s.fg.released[i]) { FeedVkExternalTransferN(&s.vk, cb, &im, 1, s.family, true); s.fg.released[i] = true; }
+}
+// A set the helper made and this side cannot use is given back ('g' with FEED_FG_BUILD_RELEASE; the helper takes it on the
+// fences it opened). Its ack is read so the pipe stays in step.
+void FgReleaseSet(State& s) {
+  FeedFgBuildIvt b = {}; b.tag = 'g'; b.flags = FEED_FG_BUILD_RELEASE; FeedFgAck2Ivt a = {};
+  if (!Send(s, &b, sizeof b, 2000) || !Receive(s, &a, sizeof a, 10000)) Unstick(s, "frame generation's release broke the helper's pipe");
+}
+bool FgBuild(State& s, IDirect3DDevice9* device, const D3DSURFACE_DESC& d) {
+  State::Fg& g = s.fg;
+  g.tried = true;
+  if (d.Format != D3DFMT_A8R8G8B8 && d.Format != D3DFMT_X8R8G8B8 && d.Format != D3DFMT_A8B8G8R8 && d.Format != D3DFMT_X8B8G8R8)
+    return FgOff(s, "the game's picture is not 8-bit colour");
+  // 1. the two render targets: the picture's copy (a Vulkan image to copy from) and the generated frame (one to read back)
+  if (FAILED(device->CreateTexture(d.Width, d.Height, 1, D3DUSAGE_RENDERTARGET, d.Format, D3DPOOL_DEFAULT, &g.srcTex, nullptr)) ||
+      FAILED(device->CreateTexture(d.Width, d.Height, 1, D3DUSAGE_RENDERTARGET, d.Format, D3DPOOL_DEFAULT, &g.genTex, nullptr)) ||
+      FAILED(g.srcTex->GetSurfaceLevel(0, &g.srcSurf)) || FAILED(g.genTex->GetSurfaceLevel(0, &g.genSurf)))
+    return FgOff(s, "its two render targets could not be made");
+  Image src, gen; bool images;
+  { DeviceLock lock(device); images = GetImage(g.srcTex, src) && GetImage(g.genTex, gen); }
+  if (!images || !(src.info.usage & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) || !(gen.info.usage & VK_IMAGE_USAGE_TRANSFER_DST_BIT))
+    return FgOff(s, "its render targets have no Vulkan image this service can copy with");
+  if (!CanBlit(s, src.info.format, VK_FORMAT_R8G8B8A8_UNORM) || !CanBlit(s, VK_FORMAT_R8G8B8A8_UNORM, gen.info.format))
+    return FgOff(s, "the GPU cannot convert between the picture's format and the helper's");
+  g.w = d.Width; g.h = d.Height; g.format = d.Format;
+  // 2. the three fences, made here and opened by the helper as the game's (FEED_FG_BUILD_GAMEFENCES: the helper runs
+  //    --sync=1, where it never makes its own). Handles valid in the helper; it closes them.
+  VkSemaphore* sems[3] = { &g.in, &g.prep, &g.out };
+  FeedFgFencesIvt fx = {}; uint64_t* remote[3] = { &fx.in, &fx.prep, &fx.out };
+  HANDLE local[3] = {}; bool made = true;
+  for (int i = 0; i < 3 && made; ++i) {
+    HANDLE dup = nullptr;
+    made = FeedVkCreateTimeline(&s.vk, true, sems[i], &local[i]) > 0 && local[i] &&
+           DuplicateHandle(GetCurrentProcess(), local[i], s.helper, &dup, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    *remote[i] = (uint64_t)(uintptr_t)dup;
+  }
+  for (HANDLE hh : local) if (hh) CloseHandle(hh);
+  if (!made) {
+    for (uint64_t* r : remote) if (*r) DuplicateHandle(s.helper, (HANDLE)(uintptr_t)*r, nullptr, nullptr, 0, FALSE, DUPLICATE_CLOSE_SOURCE);
+    return FgOff(s, "its three fences could not be made or shared with the helper");
+  }
+  // the probe (feed_fg.h): fgIn at FEED_FG_WINE_PROBE_N before the 'g'; the helper looks for it, then signals fgPrep and fgOut
+  VkSemaphoreSignalInfo probe = { VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO }; probe.semaphore = g.in; probe.value = FEED_FG_WINE_PROBE_N;
+  if (!s.signal || s.signal(s.vkDevice, &probe) != VK_SUCCESS) return FgOff(s, "its in-fence could not be signalled");
+  // 3. 'g' and the fences in one write. No FEED_FG_BUILD_WIRE3, so the ack is wire 2's (one generated frame a pair).
+  FeedFgBuildIvt b = {}; b.tag = 'g'; b.disp_w = d.Width; b.disp_h = d.Height; b.present_fmt = DXGI_FORMAT_R8G8B8A8_UNORM;
+  b.render_w = s.shape.render_width; b.render_h = s.shape.render_height; b.shape = 0;
+  b.flags = FEED_FG_BUILD_NO_HUDLESS | FEED_FG_BUILD_GAMEFENCES;
+  unsigned char msg[sizeof b + sizeof fx]; memcpy(msg, &b, sizeof b); memcpy(msg + sizeof b, &fx, sizeof fx);
+  FeedFgAck2Ivt a = {};
+  LARGE_INTEGER t0, t1, qf; QueryPerformanceCounter(&t0);
+  if (!Send(s, msg, sizeof msg, 5000) || !Receive(s, &a, sizeof a, FEED_FG_BUILD_DEADLINE_MS)) {
+    Unstick(s, "frame generation's build exchange broke the helper's pipe");
+    return FgOff(s, "the helper did not answer its build");
+  }
+  QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&qf);
+  char why[300];
+  if (a.status != FEED_FG_ST_CREATED) {
+    _snprintf_s(why, sizeof why, _TRUNCATE, "the helper refused its set: %s (status %d, AMD's code %d; the helper's log says more)",
+                FgStatusName(a.status), a.status, a.ffx_rc);
+    return FgOff(s, why);
+  }
+  // 4. the fences connected both ways
+  if (!FeedVkWaitTimeline(&s.vk, g.prep, FEED_FG_WINE_PROBE_N, FEED_FG_WINE_PROBE_MS) ||
+      !FeedVkWaitTimeline(&s.vk, g.out, FEED_FG_WINE_PROBE_N, FEED_FG_WINE_PROBE_MS)) {
+    FgReleaseSet(s); return FgOff(s, "the helper's test signal on its fences did not arrive");
+  }
+  // 5. PRESENT and GEN, imported as the upscaler's set is
+  const bool wine = GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr;
+  const VkExternalMemoryHandleTypeFlagBits type = (VkExternalMemoryHandleTypeFlagBits)s.shareType;
+  for (int i = 0; i < 2; ++i) {
+    const FeedFgImageIvt& im = a.img[i == 0 ? FEED_FG_PRESENT : FEED_FG_GEN];
+    g.handle[i] = (HANDLE)(uintptr_t)im.handle;
+    if (!g.handle[i] || im.format != (uint32_t)DXGI_FORMAT_R8G8B8A8_UNORM ||
+        !FeedVkImportImage(&s.vk, g.handle[i], d.Width, d.Height, VK_FORMAT_R8G8B8A8_UNORM, (im.flags & FEED_FG_IMG_UAV) != 0, type,
+                           !wine && type == VK_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE_BIT, &g.img[i], &g.mem[i])) {
+      FgReleaseSet(s); return FgOff(s, "the helper's images could not be imported");
+    }
+  }
+  // 6. both to GENERAL and over to the helper, once (the upscaler's set is set up the same way at its first frame)
+  s.deadline = GetTickCount64() + 5000;
+  if (!Begin(s)) { FgReleaseSet(s); return FgOff(s, "a command buffer could not begin"); }
+  VkImage both[2] = { g.img[0], g.img[1] };
+  FeedVkBarrierN(&s.vk, s.cb, both, 2, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+  FeedVkExternalTransferN(&s.vk, s.cb, both, 2, s.family, true);
+  if (!SubmitAndWait(s)) return FgOff(s, "the first layout of its images did not retire");
+  g.released[0] = g.released[1] = true;
+  VkCommandBufferAllocateInfo ai = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+  ai.commandPool = s.pool; ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY; ai.commandBufferCount = State::kRing * 2;
+  if (s.allocateBuffers(s.vkDevice, &ai, &g.ring[0][0]) != VK_SUCCESS) { FgReleaseSet(s); return FgOff(s, "its command buffers could not be made"); }
+  AcquireSRWLockExclusive(&fgAnsLock);
+  fgAns.get = s.vk.GetSemaphoreCounterValue; fgAns.dev = s.vkDevice; fgAns.out = g.out; fgAns.epoch = g.epoch;
+  for (FgAnsRow& r : fgAnsRows) r = FgAnsRow();
+  ReleaseSRWLockExclusive(&fgAnsLock);
+  g.built = true; g.first = true;
+  char m[400];
+  _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: created at %ux%u (guides %ux%u), provider 0x%llX, the context %.1f MiB, %.0f ms with its warm-up",
+              d.Width, d.Height, b.render_w, b.render_h, (unsigned long long)a.provider, a.ctx_bytes / 1048576.0,
+              (double)(t1.QuadPart - t0.QuadPart) * 1000.0 / (double)qf.QuadPart);
+  Trace(m);
+  return true;
+}
+void FgStats(State& s, double fps) {
+  State::Fg& g = s.fg;
+  if (++g.cPresents < 600) return;
+  char m[400];
+  if (g.built)
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: 600 presents: %u pairs, %u generated, %u not (%u of them withheld at a cut or "
+                "without guides), %u skipped with the helper busy, %u outside the rate, %u with the settings menu's switch off; the game at %.1f fps",
+                g.cPairs, g.cGen, g.cNone, g.cWithheld, g.cBusy, g.cRate, g.cSwitch, fps);
+  else
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: %s; the game at %.1f fps, it runs from %d to %d",
+                g.off ? "off" : fgSwitch != 1 ? "switched off in the settings menu" : "not started yet", fps, g.floorFps, g.ceilFps);
+  if (g.built || !g.off) Trace(m);
+  g.cPresents = g.cPairs = g.cGen = g.cNone = g.cWithheld = g.cBusy = g.cRate = g.cSwitch = 0;
+}
 } // namespace
 
 HRESULT VCB_ServerUpscaleFrame(const VCBConfig& c, const VCBFrame& f,
@@ -613,6 +952,7 @@ HRESULT VCB_ServerUpscaleFrame(const VCBConfig& c, const VCBFrame& f,
     active = s;
     Trace(s->fast ? "native64 helper and shared set ready: FAST (GPU-side fences, no CPU wait per frame)"
                   : "native64 helper and shared set ready: BRIDGE (the CPU waits for each step)");
+    if (s->fgCaps & FEED_CAP_FG) FgArm(*s);
     if (s->fast) {
       AcquireSRWLockExclusive(&watchLock); watched = s; ReleaseSRWLockExclusive(&watchLock);
       if (!watchStarted) { watchStarted = true; HANDLE t = CreateThread(nullptr, 0, Watchdog, nullptr, 0, nullptr); if (t) CloseHandle(t); }
@@ -653,7 +993,8 @@ HRESULT VCB_ServerUpscaleFrame(const VCBConfig& c, const VCBFrame& f,
     VkCommandBuffer in = s.ring[k][0], out = s.ring[k][1];
     if (!BeginCb(s, in)) return Fail(result, D3DERR_DEVICELOST, "input command buffer could not begin");
     CopyInAll(s, in, scene, depth, mv, guides, f);
-    if (s.end(in) != VK_SUCCESS || !SubmitTimeline(s, in, VK_NULL_HANDLE, 0, s.semIn, n, VK_NULL_HANDLE, 0)) {
+    // (frame generation: this copy writes the guides the last pair's prepare reads, so it waits for fgPrep to reach that pair)
+    if (s.end(in) != VK_SUCCESS || !SubmitTimeline(s, in, s.fg.lastQ ? s.fg.prep : VK_NULL_HANDLE, s.fg.lastQ, s.semIn, n, VK_NULL_HANDLE, 0)) {
       s.poisoned = true; return Fail(result, D3DERR_DEVICELOST, "input copy submit failed");
     }
     s.helperFrame = n;
@@ -670,6 +1011,7 @@ HRESULT VCB_ServerUpscaleFrame(const VCBConfig& c, const VCBFrame& f,
       Unstick(s, "output copy submit failed"); return Fail(result, D3DERR_DEVICELOST, "output copy submit failed");
     }
     s.submitted = retire; s.ringValue[k] = retire;
+    s.fg.frameN = n; s.fg.frame = f; s.fg.guides = guides;   // frame generation's next pair, if the present comes
   } else {
     // BRIDGE: as before, every step waits on the CPU.
     if (!Begin(s)) return Fail(result, D3DERR_DEVICELOST, "command-buffer retirement failed");
@@ -718,3 +1060,226 @@ bool VCB_ServerUpscaleDeviceQuarantined(IDirect3DDevice9* device) {
 }
 
 void VCB_ServerUpscaleSetLog(void (*log)(const char*)) { gLog = log; }
+
+static HANDLE FgClientProcess() {
+  extern HANDLE vcrClientProcess();
+  return vcrClientProcess();
+}
+
+bool VCB_ServerFgQuery(uint64_t* caps, uint32_t* fast, uint32_t* handleType, uint64_t* helperInClient) {
+  std::lock_guard<std::mutex> guard(serviceMutex);
+  if (caps) *caps = 0;
+  if (fast) *fast = 0;
+  if (handleType) *handleType = 0;
+  if (helperInClient) *helperInClient = 0;
+  if (!active || !active->helper) return true;
+  // This host runs frame generation itself (VCB_ServerFgPresent): the game side is told so, and gets no relay to drive.
+  if (active->fg.wanted) {
+    if (caps) *caps = (active->fgCaps & ~(FEED_CAP_FG | FEED_CAP_FG_WIRE3 | FEED_CAP_FG_TWIN)) | FEED_CAP_FG_RENDERER;
+    if (fast) *fast = active->fast ? 1u : 0u;
+    return true;
+  }
+  if (caps) *caps = active->fgCaps;
+  if (fast) *fast = active->fast ? 1u : 0u;
+  if (handleType) *handleType = active->shareType;
+  HANDLE client = FgClientProcess();
+  HANDLE dup = nullptr;
+  if (client && helperInClient &&
+      DuplicateHandle(GetCurrentProcess(), active->helper, client, &dup,
+                      PROCESS_DUP_HANDLE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, 0) && dup)
+    *helperInClient = (uint64_t)(uintptr_t)dup;
+  return true;
+}
+
+bool VCB_ServerFgIo(const void* write, uint32_t writeBytes, void* read, uint32_t readBytes, uint32_t timeoutMs, uint32_t* late) {
+  std::lock_guard<std::mutex> guard(serviceMutex);
+  if (late) *late = 2;
+  if (writeBytes > 512 || readBytes > 512) return false;
+  if (!active || !active->pipe || active->poisoned) return true;
+  if (active->fg.wanted) return true;   // the pipe's frame-generation messages are this host's own (VCB_ServerFgPresent)
+  const DWORD ms = timeoutMs ? timeoutMs : 60000;
+  if (writeBytes) {
+    if (!write || !Send(*active, write, writeBytes, ms)) return true;
+  }
+  if (readBytes) {
+    if (!read || !Receive(*active, read, readBytes, ms)) {
+      if (late) *late = 1;
+      return true;
+    }
+  }
+  if (late) *late = 0;
+  return true;
+}
+
+void VCB_ServerFgClose(uint64_t hostHandle) {
+  if (!hostHandle) return;
+  CloseHandle((HANDLE)(uintptr_t)hostHandle);
+}
+
+// ---- Frame generation in this process: the host's two calls (vc_upscale_server.h) ----
+bool VCB_ServerFgPresent(IDirect3DDevice9* device, IDirect3DSurface9* picture, IDirect3DSurface9** generated, uint64_t* pair) {
+  if (generated) *generated = nullptr;
+  if (pair) *pair = 0;
+  if (!device || !picture || !generated || !pair) return false;
+  std::lock_guard<std::mutex> guard(serviceMutex);
+  if (!active || active->device != device || !active->fg.wanted) return false;
+  State& s = *active; State::Fg& g = s.fg;
+  LARGE_INTEGER now, qf; QueryPerformanceCounter(&now); QueryPerformanceFrequency(&qf);
+  if (g.lastPresent) {
+    const double ms = (double)(now.QuadPart - g.lastPresent) * 1000.0 / (double)qf.QuadPart;
+    if (ms > 0 && ms < 1000) { g.ivl[g.iIvl] = ms; g.iIvl = (g.iIvl + 1) % 15; if (g.nIvl < 15) g.nIvl++; }
+    else { g.nIvl = 0; g.iIvl = 0; }
+  }
+  g.lastPresent = now.QuadPart;
+  const double fps = FgRate(g);
+  FgStats(s, fps);
+  if (g.off || s.poisoned || s.unstuck) return false;
+  // The settings menu's switch: off stands the pairs down at once, as the rate rule does; a set already built stays for the
+  // switch back (the helper keeps it until the session ends or the device resets).
+  if (fgSwitch != 1) {
+    if (g.engaged) { g.engaged = false; Trace("frame generation: off (the settings menu's switch)"); }
+    g.cSwitch++; g.gap = true; return false;
+  }
+  const bool was = g.engaged;
+  g.engaged = FgRule(g.engaged, fps, g.floorFps, g.ceilFps);
+  if (g.engaged != was && g.saidRate < 40) {
+    char m[200]; ++g.saidRate;
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: %s at %.1f fps (it runs from %d to %d)%s", g.engaged ? "on" : "off",
+                fps, g.floorFps, g.ceilFps, g.saidRate == 40 ? "; no more of these lines this session" : "");
+    Trace(m);
+  }
+  if (!g.engaged) { g.cRate++; g.gap = true; return false; }
+  // No frame evaluated since the last pair (a menu, a loading screen, a second present): nothing to pair it with.
+  if (g.frameN <= g.pairedN) { g.gap = true; return false; }
+  D3DSURFACE_DESC d = {};
+  if (FAILED(picture->GetDesc(&d))) return false;
+  if (!g.tried && !FgBuild(s, device, d)) return false;
+  if (!g.built || d.Width != g.w || d.Height != g.h || d.Format != g.format) { g.gap = true; return false; }
+  // The pair before must have its answer: until then the helper may still read PRESENT. The answer is kept for the copier,
+  // because fgOut moves past it with this pair's.
+  if (g.lastG) {
+    const uint64_t v = FeedVkTimelineValue(&s.vk, g.out);
+    if (v < FEED_FG_OUT_GEN(g.lastG)) { g.cBusy++; g.gap = true; return false; }
+    const int answer = v == FEED_FG_OUT_GEN(g.lastG) ? 1 : v == FEED_FG_OUT_NONE(g.lastG) ? 0 : -1;
+    if (g.outWait == FEED_FG_OUT_GEN(g.lastG)) { if (answer == 1) { g.cGen++; g.allGen++; } else g.cNone++; }
+    FgRecord(g.epoch, g.lastG, answer);
+  }
+  const uint64_t n = g.frameN;
+  const unsigned k = (unsigned)(g.pairs % State::kRing);
+  if (g.ringValue[k] && !FeedVkWaitTimeline(&s.vk, s.retired, g.ringValue[k], 1000)) {
+    Unstick(s, "a frame-generation copy from four pairs ago did not retire"); return false;
+  }
+  // The picture into this service's render target, then both Vulkan images as they stand after DXVK's flush.
+  if (FAILED(device->StretchRect(picture, nullptr, g.srcSurf, nullptr, D3DTEXF_NONE))) {
+    if (g.saidFail++ < 3) Trace("frame generation: the picture could not be copied (StretchRect); this present has no pair");
+    g.gap = true; return false;
+  }
+  Image src, gen; bool ok;
+  {
+    DeviceLock lock(device);
+    ok = GetImage(g.srcTex, src) && GetImage(g.genTex, gen);
+    if (ok) { Settle(s, g.srcTex, src); Settle(s, g.genTex, gen); }
+    s.interop->FlushRenderingCommands();
+    ok = ok && GetImage(g.srcTex, src) && GetImage(g.genTex, gen);
+  }
+  if (!ok) return FgOff(s, "its render targets' Vulkan images could not be read");
+  // A cut, or a frame without depth and vectors, is withheld: its inputs go, no dispatch is asked (the game side's
+  // FEED_FG_G_WITHHELD). The pair after resets (the helper's own rule after a pair with no frame).
+  const bool cut = (g.frame.flags & VCB_FRAME_RESET) != 0;
+  const bool withheld = cut || !g.guides;
+  const uint32_t why = (g.gap ? FEED_FG_Q_RESET_GAP : 0u) | (g.first ? FEED_FG_Q_RESET_BUILD : 0u) | (cut ? FEED_FG_Q_RESET_CUT : 0u);
+  // 1. the picture into PRESENT behind the pair before's answer; the submit signals fgIn = n
+  VkCommandBuffer c1 = g.ring[k][0], c2 = g.ring[k][1];
+  if (!BeginCb(s, c1)) return FgOff(s, "a command buffer could not begin");
+  FgOwn(s, c1, 0, true);
+  const VkImageLayout srcL = src.layout == VK_IMAGE_LAYOUT_GENERAL ? src.layout : VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+  Barrier(s, c1, src, src.layout, srcL);
+  FeedVkBlitImage(&s.vk, c1, src.image, srcL, g.img[0], VK_IMAGE_LAYOUT_GENERAL, g.w, g.h);
+  Barrier(s, c1, src, srcL, src.layout);
+  FgOwn(s, c1, 0, false);
+  const uint64_t r1 = s.submitted + 1;
+  if (s.end(c1) != VK_SUCCESS || !SubmitTimeline(s, c1, g.lastG ? g.out : VK_NULL_HANDLE, g.lastG ? FEED_FG_OUT_GEN(g.lastG) : 0,
+                                                 g.in, n, s.retired, r1)) {
+    Unstick(s, "frame generation's picture copy was refused by the queue"); return false;
+  }
+  s.submitted = r1; g.ringValue[k] = r1;
+  // 2. 'Q'(n) and 'G'(n) in one write, as the game side writes them (fg_xport.h, FgxWriteQ and FgxWriteG): the identity
+  //    camera, the frame message's three values again, the jitter; one generated frame. DISPATCH only behind the submit
+  //    above, which signals fgIn = n.
+  FeedFgQIvt q = {}; q.tag = 'Q'; q.n = n; q.flags = why;
+  const float ident[12] = { 0.0f, 0.0f, 0.0f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 0.0f,  0.0f, 0.0f, 1.0f };   // position; up y; right x; forward z
+  memcpy(q.cam, ident, sizeof ident);
+  q.frame_time_ms = g.frame.frame_time_ms < 1000.0f ? g.frame.frame_time_ms : 0.0f;
+  q.camera_near = g.frame.camera_near; q.fov_y_rad = g.frame.fov_y_rad; q.jitter_x = g.frame.jitter_x; q.jitter_y = g.frame.jitter_y;
+  FeedFgGIvt gm = {}; gm.tag = 'G'; gm.n = n; gm.peak = 0.0f;
+  gm.flags = (withheld ? FEED_FG_G_WITHHELD : FEED_FG_G_DISPATCH) | ((FEED_FG_G_GEN_ONE << FEED_FG_G_GEN_SHIFT) & FEED_FG_G_GEN_MASK);
+  unsigned char msg[sizeof q + sizeof gm]; memcpy(msg, &q, sizeof q); memcpy(msg + sizeof q, &gm, sizeof gm);
+  g.lastQ = n;   // the next copy-in waits for this prepare (the watchdog releases it if the helper never answers)
+  if (!Send(s, msg, sizeof msg, 1000)) { Unstick(s, "frame generation's messages could not be sent"); return false; }
+  g.lastG = n; g.pairedN = n; g.gap = false; g.first = false; g.pairs++; g.cPairs++;
+  if (withheld) { g.cWithheld++; return false; }
+  // 3. GEN into this service's render target behind fgOut >= 2n. Either answer lets it through; the copier asks which.
+  if (!BeginCb(s, c2)) return FgOff(s, "a command buffer could not begin");
+  FgOwn(s, c2, 1, true);
+  const VkImageLayout genL = gen.layout == VK_IMAGE_LAYOUT_GENERAL ? gen.layout : VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+  Barrier(s, c2, gen, gen.layout, genL);
+  FeedVkBlitImage(&s.vk, c2, g.img[1], VK_IMAGE_LAYOUT_GENERAL, gen.image, genL, g.w, g.h);
+  Barrier(s, c2, gen, genL, gen.layout);   // dst ALL_COMMANDS: the host's readback, queued after this, waits for the copy
+  FgOwn(s, c2, 1, false);
+  const uint64_t r2 = s.submitted + 1;
+  g.outWait = FEED_FG_OUT_GEN(n);   // before the submit that waits on it: the watchdog may release it
+  if (s.end(c2) != VK_SUCCESS || !SubmitTimeline(s, c2, g.out, FEED_FG_OUT_GEN(n), s.retired, r2, VK_NULL_HANDLE, 0)) {
+    Unstick(s, "frame generation's copy of the generated frame was refused by the queue"); return false;
+  }
+  s.submitted = r2; g.ringValue[k] = r2;
+  *generated = g.genSurf; *pair = (g.epoch << kFgPairBits) | n;
+  return true;
+}
+
+uint32_t VCB_ServerFgSwitch(bool on) {
+  std::lock_guard<std::mutex> guard(serviceMutex);
+  const int was = fgSwitch;
+  fgSwitch = on ? 1 : 0;
+  char m[400], made[120] = "";
+  if (active)
+    _snprintf_s(made, sizeof made, _TRUNCATE, " (this service has made %llu pairs, %llu generated frames)",
+                (unsigned long long) active->fg.pairs, (unsigned long long) active->fg.allGen);
+  if (!on) {
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: switched off in the settings menu%s%s; the upscaler is not affected",
+                active && active->fg.engaged ? ", it stops at the next present" : "", made);
+    Trace(m); return VCB_FG_SWITCH_LIVE;
+  }
+  // On: whatever keeps it from running for the rest of this session. A device Reset starts the service again, so the next
+  // helper may offer it; the saved setting is what the next launch reads.
+  const char* why = nullptr;
+  if (active) {
+    const State& s = *active;
+    if (s.poisoned || s.unstuck) why = "the upscaler stopped in this session";
+    else if (!s.fg.wanted) why = "the helper offers no frame generation in this session (its log says why)";
+    else if (s.fg.off) why = "it was turned off for this session (a line above says why)";
+  }
+  if (why) {
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: switched on in the settings menu, but %s: it starts after a restart%s", why, made);
+    Trace(m); return VCB_FG_SWITCH_NEXT;
+  }
+  if (!active)
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: switched on in the settings menu%s; it starts with the upscaler",
+                was == 1 ? " (it was on)" : "");
+  else
+    _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: switched on in the settings menu; it runs while the game makes %d to %d fps%s",
+                active->fg.floorFps, active->fg.ceilFps, made);
+  Trace(m); return VCB_FG_SWITCH_LIVE;
+}
+int VCB_ServerFgAnswer(uint64_t pair) {
+  const uint64_t epoch = pair >> kFgPairBits, n = pair & ((1ull << kFgPairBits) - 1);
+  int r = -1;
+  AcquireSRWLockShared(&fgAnsLock);
+  if (epoch && epoch == fgAns.epoch) {
+    for (const FgAnsRow& row : fgAnsRows) if (row.n == n) { r = row.v; break; }
+    uint64_t v = 0;
+    if (r < 0 && fgAns.get && fgAns.out && fgAns.get(fgAns.dev, fgAns.out, &v) == VK_SUCCESS)
+      r = v == FEED_FG_OUT_GEN(n) ? 1 : v == FEED_FG_OUT_NONE(n) ? 0 : -1;
+  }
+  ReleaseSRWLockShared(&fgAnsLock);
+  return r;
+}

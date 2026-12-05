@@ -111,6 +111,7 @@ void VDevice::resetState(const D3DPRESENT_PARAMETERS& pp) {
   }
   npatch = 0.f; swvp = (cp.BehaviorFlags & D3DCREATE_SOFTWARE_VERTEXPROCESSING) ? TRUE : FALSE;
   clipStatus = {};
+  hostLodBiasInit = false;
 }
 
 void VDevice::bindImplicitTargets() {
@@ -814,7 +815,9 @@ HRESULT STDMETHODCALLTYPE VDevice::GetSamplerState(DWORD s, D3DSAMPLERSTATETYPE 
 HRESULT STDMETHODCALLTYPE VDevice::SetSamplerState(DWORD s, D3DSAMPLERSTATETYPE t, DWORD v) {
   int i = samplerIndex(s); if (i < 0 || (UINT) t >= kSamplerStates) return D3DERR_INVALIDCALL;
   Guard g; SBMask* mk; VState& ts = target(mk); ts.ss[i][t] = v; if (mk) { mk->f.set(SB_SS); mk->samplers.set(i); mk->samplerStates[i].set(t); }
-  auto* r = rec<PSS>(OP_SET_SS); r->devId = id; r->sampler = s; r->type = t; r->value = v; return D3D_OK;
+  auto* r = rec<PSS>(OP_SET_SS); r->devId = id; r->sampler = s; r->type = t; r->value = v;
+  if (t == D3DSAMP_MIPMAPLODBIAS && !recording && i < 16 && hostLodBiasInit) hostLodBias[i] = v;
+  return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::ValidateDevice(DWORD* passes) {
   Guard g; PGeneric q = {id}; uint32_t n = 0; HRESULT hr = call(OP_VALIDATE, &q, sizeof q, &n, 4); if (passes) *passes = n; return hr;
@@ -843,13 +846,63 @@ HRESULT STDMETHODCALLTYPE VDevice::SetNPatchMode(float n) {
   Guard g; npatch = n; auto* r = rec<PGeneric>(OP_SET_NPATCH); r->devId = id; memcpy(&r->a, &n, 4); return D3D_OK;
 }
 
+// One mip coarser on world textures. Ped sheets stay on mip 0: story atlases are
+// 2048 square and the gang and civilian sheets are 1024x2048. Render targets,
+// cubes and anything under 256 px are left alone. The game's own bias is kept
+// and this adds WorldMipBias (default 1) on top, at the draw, so a state block
+// captured for a ped still plays back at the game's value until the next draw
+// re-evaluates the texture that is actually bound.
+static int worldMipBiasSteps() {
+  static int cached = -1;
+  if (cached >= 0) return cached;
+  wchar_t path[MAX_PATH];
+  swprintf(path, MAX_PATH, L"%ls\\VCRender.ini", pluginDir());
+  int n = (int) GetPrivateProfileIntW(L"Streaming", L"WorldMipBias", 1, path);
+  if (n < 0) n = 0;
+  if (n > 3) n = 3;
+  cached = n;
+  log("[streaming] world mip bias %+d (VCRender.ini [Streaming] WorldMipBias)", n);
+  return n;
+}
+static bool worldTexture(VBase* b) {
+  if (!b || b->kind != K_TEXTURE) return false;
+  auto* t = static_cast<VBaseTexture*>(b);
+  if (t->levels < 2) return false;
+  if (t->usage & (D3DUSAGE_RENDERTARGET | D3DUSAGE_DEPTHSTENCIL)) return false;
+  if (t->subs.empty()) return false;
+  uint32_t w = t->subs[0].w, h = t->subs[0].h;
+  if (w < 256 || h < 256) return false;
+  if ((w == 2048 && (h == 2048 || h == 1024)) || (w == 1024 && h == 2048)) return false;
+  return true;
+}
+static DWORD addBias(DWORD packed, int steps) {
+  float f; memcpy(&f, &packed, 4); f += (float) steps; DWORD d; memcpy(&d, &f, 4); return d;
+}
+static void syncWorldMip(VDevice* d) {
+  if (d->recording) return;
+  int steps = worldMipBiasSteps();
+  if (!d->hostLodBiasInit) {
+    for (uint32_t i = 0; i < 16; i++) d->hostLodBias[i] = 0xFFFFFFFFu;
+    d->hostLodBiasInit = true;
+  }
+  for (uint32_t i = 0; i < 16; i++) {
+    DWORD want = d->st.ss[i][D3DSAMP_MIPMAPLODBIAS];
+    if (steps > 0 && worldTexture(d->st.tex[i])) want = addBias(want, steps);
+    if (want == d->hostLodBias[i]) continue;
+    auto* r = rec<PSS>(OP_SET_SS); r->devId = d->id; r->sampler = i; r->type = D3DSAMP_MIPMAPLODBIAS; r->value = want;
+    d->hostLodBias[i] = want;
+  }
+}
+
 // ================================================================ draws
 HRESULT STDMETHODCALLTYPE VDevice::DrawPrimitive(D3DPRIMITIVETYPE t, UINT start, UINT count) {
   Guard g; if (!st.decl) return D3DERR_INVALIDCALL; if (!count) return D3D_OK;
+  syncWorldMip(this);
   auto* r = rec<PDraw>(OP_DRAW); r->devId = id; r->prim = t; r->a = start; r->b = count; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::DrawIndexedPrimitive(D3DPRIMITIVETYPE t, INT base, UINT minIdx, UINT numV, UINT startIdx, UINT count) {
   Guard g; if (!st.decl) return D3DERR_INVALIDCALL; if (!count) return D3D_OK;
+  syncWorldMip(this);
   auto* r = rec<PDraw>(OP_DRAW_INDEXED); r->devId = id; r->prim = t; r->a = (uint32_t) base; r->b = minIdx; r->c = numV; r->d = startIdx; r->e = count; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::DrawPrimitiveUP(D3DPRIMITIVETYPE t, UINT count, const void* data, UINT stride) {
@@ -857,6 +910,7 @@ HRESULT STDMETHODCALLTYPE VDevice::DrawPrimitiveUP(D3DPRIMITIVETYPE t, UINT coun
   if (!stride || !data) return D3DERR_INVALIDCALL;
   if (!st.decl) return D3DERR_INVALIDCALL;
   if (!count) return D3D_OK;
+  syncWorldMip(this);
   uint32_t bytes = vertexCount(t, count) * stride;
   if (bytes + 64 > maxInline()) { log("DrawPrimitiveUP with %u bytes of vertices is larger than one record; skipped", bytes); }
   else {
@@ -871,6 +925,7 @@ HRESULT STDMETHODCALLTYPE VDevice::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE t, UI
   if (!stride || !data || !idx) return D3DERR_INVALIDCALL;
   if (!st.decl) return D3DERR_INVALIDCALL;
   if (!count) return D3D_OK;
+  syncWorldMip(this);
   uint32_t ib = vertexCount(t, count) * (fmt == D3DFMT_INDEX32 ? 4 : 2), ibAligned = (ib + 7) & ~7u;
   uint32_t vb = (minIdx + numV) * stride;
   if (ibAligned + vb + 64 > maxInline()) { log("DrawIndexedPrimitiveUP with %u bytes is larger than one record; skipped", ibAligned + vb); }
@@ -1141,6 +1196,7 @@ void VDevice::capture(VStateBlock* sb, bool creation) {
 void VDevice::apply(VStateBlock* sb) {
   if (sb->m.f[SB_DECL] && sb->st.decl) setRef<VBase>(st.decl, sb->st.decl);
   transfer(sb->m, sb->st, st, false, this, true);
+  hostLodBiasInit = false;
 }
 HRESULT STDMETHODCALLTYPE VDevice::CreateStateBlock(D3DSTATEBLOCKTYPE t, IDirect3DStateBlock9** out) {
   if (!out) return D3DERR_INVALIDCALL;

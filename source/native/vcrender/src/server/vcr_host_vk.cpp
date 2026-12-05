@@ -1,7 +1,10 @@
 // Phase 3, host half: OP_REMOTEVK runs DXVK's interop and DLSS-IV's Vulkan subset on the real DXVK x64 device, in order
 // with the game's D3D9 calls; OP_UPSCALE runs the native FSR service (../upscale/vc_upscale_server.cpp).
 // Ported from b-bridge's server/vc_remotevk_server.cpp and vc_upscale_dispatch.cpp (Vice City NextGen, 2026-11-01/11),
-// without b-bridge's present ring and NT-handle import/export, which VCRender does not need.
+// without b-bridge's present ring. Frame generation adds exported timeline semaphores, Win32
+// semaphore handles duplicated into the game, and image import of handles the helper already
+// duplicated into this process. Those Vulkan entry points are optional: a device without them
+// answers VK_ERROR_FEATURE_NOT_PRESENT and the upscaler still starts.
 #include <windows.h>
 #define VK_NO_PROTOTYPES
 #define VK_USE_PLATFORM_WIN32_KHR
@@ -40,6 +43,9 @@ struct State {
   VCF(CreateSemaphore) VCF(DestroySemaphore) VCF(WaitSemaphores) VCF(GetSemaphoreCounterValue) VCF(SignalSemaphore)
   VCF(CreateCommandPool) VCF(DestroyCommandPool) VCF(AllocateCommandBuffers) VCF(BeginCommandBuffer) VCF(EndCommandBuffer)
   VCF(CmdPipelineBarrier) VCF(CmdCopyImage) VCF(CmdBlitImage) VCF(QueueSubmit) VCF(DeviceWaitIdle)
+  VCF(CreateImage) VCF(DestroyImage) VCF(GetImageMemoryRequirements)
+  VCF(AllocateMemory) VCF(FreeMemory) VCF(BindImageMemory)
+  VCF(GetSemaphoreWin32HandleKHR) VCF(ImportSemaphoreWin32HandleKHR) VCF(GetMemoryWin32HandlePropertiesKHR)
 #undef VCF
 } S;
 SRWLOCK gStateLock = SRWLOCK_INIT;
@@ -63,6 +69,13 @@ bool LoadFunctions() {
   VCD(CmdPipelineBarrier) VCD(CmdCopyImage) VCD(CmdBlitImage) VCD(QueueSubmit) VCD(DeviceWaitIdle)
 #undef VCI
 #undef VCD
+  // Frame generation. Missing entries must not fail LoadFunctions: the upscaler does not call them.
+#define VCO(name) S.name = (PFN_vk##name) S.gdpa(S.dev, "vk" #name); \
+  if (!S.name) S.name = (PFN_vk##name) S.gdpa(S.dev, "vk" #name "KHR");
+  VCO(CreateImage) VCO(DestroyImage) VCO(GetImageMemoryRequirements)
+  VCO(AllocateMemory) VCO(FreeMemory) VCO(BindImageMemory)
+  VCO(GetSemaphoreWin32HandleKHR) VCO(ImportSemaphoreWin32HandleKHR) VCO(GetMemoryWin32HandlePropertiesKHR)
+#undef VCO
   return ok;
 }
 
@@ -253,6 +266,21 @@ bool vkDeviceGone(IDirect3DDevice9* d, uint32_t devId) {
   return true;
 }
 
+// hostHandle is closed. *outClient is the same object in the game process.
+static bool DupIntoClient(HANDLE hostHandle, uint64_t* outClient) {
+  *outClient = 0;
+  if (!hostHandle) return false;
+  HANDLE proc = vcrClientProcess();
+  HANDLE clientH = nullptr;
+  if (!proc || !DuplicateHandle(GetCurrentProcess(), hostHandle, proc, &clientH, 0, FALSE, DUPLICATE_SAME_ACCESS) || !clientH) {
+    CloseHandle(hostHandle);
+    return false;
+  }
+  CloseHandle(hostHandle);
+  *outClient = (uint64_t)(uintptr_t)clientH;
+  return true;
+}
+
 bool vkHandle(const VkLookup& lk, const uint8_t* data, uint32_t len, Writer& reply) {
   Reader r(data, len);
   const uint32_t op = r.u32();
@@ -352,10 +380,13 @@ bool vkHandle(const VkLookup& lk, const uint8_t* data, uint32_t len, Writer& rep
   case OpLockDevice: if (!S.deviceLocked) { S.idev->LockDevice(); S.deviceLocked = true; } break;
   case OpUnlockDevice: if (S.deviceLocked) { S.idev->UnlockDevice(); S.deviceLocked = false; } break;
   case OpCreateSemaphore: {
+    VkExportSemaphoreCreateInfo exp = { VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO };
     VkSemaphoreTypeCreateInfo tci = { VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO };
     VkSemaphoreCreateInfo ci = { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
     tci.semaphoreType = (VkSemaphoreType) r.u32(); tci.initialValue = r.u64();
-    if (tci.semaphoreType || tci.initialValue) ci.pNext = &tci;
+    exp.handleTypes = r.u32();
+    if (exp.handleTypes) tci.pNext = &exp;
+    if (tci.semaphoreType || tci.initialValue || exp.handleTypes) ci.pNext = &tci;
     VkSemaphore s = VK_NULL_HANDLE;
     reply.i32(r.bad ? VK_ERROR_UNKNOWN : S.CreateSemaphore(S.dev, &ci, nullptr, &s)); reply.u64((uint64_t) s);
     break;
@@ -432,6 +463,141 @@ bool vkHandle(const VkLookup& lk, const uint8_t* data, uint32_t len, Writer& rep
     res = S.QueueSubmit(S.queue, n, si.data(), VK_NULL_HANDLE);
     if (take) S.idev->ReleaseSubmissionQueue();
     if (res != VK_SUCCESS) hostLog("[interop] vkQueueSubmit failed: %d", (int) res);
+    break;
+  }
+  case OpGetSemaphoreWin32Handle: {
+    const uint64_t sem = r.u64(); const uint32_t type = r.u32();
+    HANDLE hostH = nullptr; uint64_t clientH = 0;
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && S.GetSemaphoreWin32HandleKHR && sem) {
+      VkSemaphoreGetWin32HandleInfoKHR gi = { VK_STRUCTURE_TYPE_SEMAPHORE_GET_WIN32_HANDLE_INFO_KHR };
+      gi.semaphore = (VkSemaphore) sem; gi.handleType = (VkExternalSemaphoreHandleTypeFlagBits) type;
+      DevLock dl;
+      res = S.GetSemaphoreWin32HandleKHR(S.dev, &gi, &hostH);
+      if (res == VK_SUCCESS && !DupIntoClient(hostH, &clientH)) { res = VK_ERROR_FEATURE_NOT_PRESENT; hostH = nullptr; }
+    }
+    reply.i32(res); reply.u64(clientH);
+    break;
+  }
+  case OpCreateImage: {
+    VkExternalMemoryImageCreateInfo ext = { VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO };
+    VkImageCreateInfo ci = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
+    ci.format = (VkFormat) r.u32();
+    ci.extent.width = r.u32(); ci.extent.height = r.u32(); ci.extent.depth = 1;
+    ci.usage = r.u32(); ci.flags = r.u32();
+    ext.handleTypes = r.u32();
+    ci.imageType = (VkImageType) r.u32();
+    ci.mipLevels = r.u32(); ci.arrayLayers = r.u32();
+    ci.samples = (VkSampleCountFlagBits) r.u32();
+    ci.tiling = (VkImageTiling) r.u32();
+    ci.sharingMode = (VkSharingMode) r.u32();
+    ci.initialLayout = (VkImageLayout) r.u32();
+    if (ext.handleTypes) ci.pNext = &ext;
+    VkImage image = VK_NULL_HANDLE;
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && S.CreateImage) { DevLock dl; res = S.CreateImage(S.dev, &ci, nullptr, &image); }
+    reply.i32(res); reply.u64((uint64_t) image);
+    break;
+  }
+  case OpDestroyImage: {
+    const uint64_t image = r.u64();
+    if (!r.bad && image && S.DestroyImage) { DevLock dl; S.DestroyImage(S.dev, (VkImage) image, nullptr); }
+    break;
+  }
+  case OpGetImageMemReq: {
+    const uint64_t image = r.u64();
+    VkMemoryRequirements req = {};
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && image && S.GetImageMemoryRequirements) {
+      DevLock dl; S.GetImageMemoryRequirements(S.dev, (VkImage) image, &req); res = VK_SUCCESS;
+    }
+    reply.i32(res); reply.u64(req.size); reply.u64(req.alignment); reply.u32(req.memoryTypeBits);
+    break;
+  }
+  case OpAllocMemory: {
+    const uint64_t size = r.u64(); const uint32_t typeIndex = r.u32();
+    const uint64_t importHandle = r.u64(); const uint32_t importType = r.u32();
+    const uint32_t hostLocal = r.u32(); const uint64_t dedicated = r.u64();
+    HANDLE use = nullptr, owned = nullptr;
+    if (importHandle) {
+      use = (HANDLE)(uintptr_t)importHandle;
+      if (!hostLocal) {
+        HANDLE proc = vcrClientProcess();
+        if (!proc || !DuplicateHandle(proc, use, GetCurrentProcess(), &owned, 0, FALSE, DUPLICATE_SAME_ACCESS) || !owned) {
+          reply.i32(VK_ERROR_FEATURE_NOT_PRESENT); reply.u64(0); break;
+        }
+        use = owned;
+      }
+    }
+    VkMemoryDedicatedAllocateInfo ded = { VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO };
+    ded.image = (VkImage) dedicated;
+    VkImportMemoryWin32HandleInfoKHR imp = { VK_STRUCTURE_TYPE_IMPORT_MEMORY_WIN32_HANDLE_INFO_KHR };
+    imp.handleType = (VkExternalMemoryHandleTypeFlagBits) importType;
+    imp.handle = use;
+    if (dedicated) imp.pNext = &ded;
+    VkMemoryAllocateInfo mai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+    mai.allocationSize = size; mai.memoryTypeIndex = typeIndex;
+    if (importHandle) mai.pNext = &imp;
+    VkDeviceMemory mem = VK_NULL_HANDLE;
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && S.AllocateMemory) { DevLock dl; res = S.AllocateMemory(S.dev, &mai, nullptr, &mem); }
+    if (owned) CloseHandle(owned);
+    reply.i32(res); reply.u64((uint64_t) mem);
+    break;
+  }
+  case OpFreeMemory: {
+    const uint64_t mem = r.u64();
+    if (!r.bad && mem && S.FreeMemory) { DevLock dl; S.FreeMemory(S.dev, (VkDeviceMemory) mem, nullptr); }
+    break;
+  }
+  case OpBindImage: {
+    const uint64_t image = r.u64(), mem = r.u64(), offset = r.u64();
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && image && mem && S.BindImageMemory) {
+      DevLock dl; res = S.BindImageMemory(S.dev, (VkImage) image, (VkDeviceMemory) mem, offset);
+    }
+    reply.i32(res);
+    break;
+  }
+  case OpGetMemWin32Props: {
+    const uint64_t handle = r.u64(); const uint32_t type = r.u32(); const uint32_t hostLocal = r.u32();
+    HANDLE use = (HANDLE)(uintptr_t)handle, owned = nullptr;
+    if (handle && !hostLocal) {
+      HANDLE proc = vcrClientProcess();
+      if (!proc || !DuplicateHandle(proc, use, GetCurrentProcess(), &owned, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
+        reply.i32(VK_ERROR_FEATURE_NOT_PRESENT); reply.u32(0); break;
+      }
+      use = owned;
+    }
+    VkMemoryWin32HandlePropertiesKHR hp = { VK_STRUCTURE_TYPE_MEMORY_WIN32_HANDLE_PROPERTIES_KHR };
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && handle && S.GetMemoryWin32HandlePropertiesKHR) {
+      DevLock dl; res = S.GetMemoryWin32HandlePropertiesKHR(S.dev, (VkExternalMemoryHandleTypeFlagBits) type, use, &hp);
+    }
+    if (owned) CloseHandle(owned);
+    reply.i32(res); reply.u32(hp.memoryTypeBits);
+    break;
+  }
+  case OpImportSemaphore: {
+    const uint64_t sem = r.u64(), handle = r.u64(); const uint32_t type = r.u32(), hostLocal = r.u32();
+    HANDLE use = (HANDLE)(uintptr_t)handle, owned = nullptr;
+    if (handle && !hostLocal) {
+      HANDLE proc = vcrClientProcess();
+      if (!proc || !DuplicateHandle(proc, use, GetCurrentProcess(), &owned, 0, FALSE, DUPLICATE_SAME_ACCESS)) {
+        reply.i32(VK_ERROR_FEATURE_NOT_PRESENT); break;
+      }
+      use = owned;
+    }
+    VkImportSemaphoreWin32HandleInfoKHR imp = { VK_STRUCTURE_TYPE_IMPORT_SEMAPHORE_WIN32_HANDLE_INFO_KHR };
+    imp.semaphore = (VkSemaphore) sem;
+    imp.handleType = (VkExternalSemaphoreHandleTypeFlagBits) type;
+    imp.handle = use;
+    VkResult res = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (!r.bad && sem && handle && S.ImportSemaphoreWin32HandleKHR) {
+      DevLock dl; res = S.ImportSemaphoreWin32HandleKHR(S.dev, &imp);
+    }
+    if (owned) CloseHandle(owned);
+    reply.i32(res);
     break;
   }
   default:

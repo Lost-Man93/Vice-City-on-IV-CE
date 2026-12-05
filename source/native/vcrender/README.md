@@ -44,7 +44,7 @@ paired upscaler build or gameplay.
 
 ## Runtime dependency set
 
-Use the matching package files together: `plugins/VCRender.asi`, `plugins/VCRender.ini`, `plugins/global.ini`, and `plugins/VCRender/{VCRenderHost.exe,d3d9.dll,dxgi.dll,dxvk.conf,dlssiv-client.dll,dlssiv-helper-bridge.exe}`. The host DLLs are unmodified DXVK **v3.1.1-97-ga78a467cadb22be-pcos** from Proton-CachyOS **cachyos-11.0-20261015-slr**; `LICENSE-DXVK.txt` records their provenance. This source export does not build or redistribute those vendor binaries.
+Use the matching files together: `plugins/VCRender.asi`, `plugins/VCRender.ini`, `plugins/global.ini`, `plugins/VCRender/{VCRenderHost.exe,d3d9.dll,dxgi.dll,dxvk.conf,dlssiv-client.dll,dlssiv-helper-bridge.exe}`, and `plugins/VCRender/DLSSIV/` for the vendor libraries (`nvngx_dlss.dll`, `libxess.dll`, the FidelityFX loader and upscaler, `dlssiv-fg.dll`) and their licenses. There is no `DLSSIV` folder beside the game. The host DLLs are unmodified DXVK **v3.1.1-97-ga78a467cadb22be-pcos** from Proton-CachyOS **cachyos-11.0-20261015-slr**; `LICENSE-DXVK.txt` records their provenance. This source export does not build or redistribute those vendor binaries. The 2026-12-04 live rebuild is not the `build.py` `--check-release` identity.
 
 The paired client/helper source and its separate build requirements are in [`../paired-dlssiv`](../paired-dlssiv/README.md). The release also supplies the `DLSSIV` vendor runtime directory. DXVK, AMD/NVIDIA/Intel runtime DLLs and the game executable are dependencies, not outputs of this renderer build. Do not replace only one member of a client/host pair; the renderer uses protocol 4.
 

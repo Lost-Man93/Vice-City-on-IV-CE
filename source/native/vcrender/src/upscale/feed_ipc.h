@@ -53,6 +53,9 @@
 #define FEED_CAP_XESS_NOFILE       65536ull
 #define FEED_CAP_XESS_UNSUPPORTED 131072ull
 #define FEED_CAP_XESS_NORUNTIME   262144ull
+// VCRender (2026-12-05): never sent by a helper. The 64-bit renderer's relay (VCB_FgQuery) sets it, without FEED_CAP_FG, when
+// the renderer drives frame generation itself; the game side then asks nothing and warns about nothing.
+#define FEED_CAP_FG_RENDERER (1ull << 32)
 
 // FeedBuildAck::flags (v6+)
 #define FEED_ACK_SR_ACTIVE       1u   // the feature is Super Resolution work -> target (the build line says which mode)

@@ -55,6 +55,14 @@ enum { FGX_CREATED = 1, FGX_REFUSED = 2, FGX_IMPORT = 3, FGX_RELEASED = 4, FGX_L
 // Under Wine and Proton: the game's own three fences and their probe, taken by FgxAcquire where its binding says Wine.
 #include "fg_linux.h"
 
+// A binding with CloseNt owns the ack's handles in another process (the render host). One without closes them here.
+template <class B, class = void> struct FgxClose {
+    static void Nt(HANDLE h) { if (h) CloseHandle(h); }
+};
+template <class B> struct FgxClose<B, std::void_t<decltype(B::CloseNt(HANDLE{}))>> {
+    static void Nt(HANDLE h) { B::CloseNt(h); }
+};
+
 // The images given back, each with its memory and the handle the ack gave. Not the fences. The caller holds whatever lock
 // its recorders need and has seen its last use of them retire.
 template <class B> static void FgxDrop(FgxSet* s)
@@ -64,7 +72,7 @@ template <class B> static void FgxDrop(FgxSet* s)
     {
         if (s->img[k]) { vk->DestroyImage(vk->dev, s->img[k], nullptr); s->img[k] = VK_NULL_HANDLE; }
         if (s->mem[k]) { vk->FreeMemory(vk->dev, s->mem[k], nullptr);   s->mem[k] = VK_NULL_HANDLE; }
-        if (s->nt[k])  { CloseHandle(s->nt[k]); s->nt[k] = nullptr; }
+        if (s->nt[k])  { FgxClose<B>::Nt(s->nt[k]); s->nt[k] = nullptr; }
         s->all[k] = VK_NULL_HANDLE;
     }
     s->nAll = 0; s->genCounts = 0;

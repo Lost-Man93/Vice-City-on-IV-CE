@@ -120,4 +120,8 @@ inline bool VCB_ValidFrame(const VCBFrame& f) {
 extern "C" HRESULT WINAPI VCB_UpscaleFrame(const VCBConfig*, const VCBInput*, VCBResult*) VCB_EXPORT_NAME(VCB_UpscaleFrame);
 extern "C" HRESULT WINAPI VCB_UpscaleStatus(void* device, VCBResult*) VCB_EXPORT_NAME(VCB_UpscaleStatus);
 extern "C" HRESULT WINAPI VCB_UpscaleShutdown(void* device, VCBResult*) VCB_EXPORT_NAME(VCB_UpscaleShutdown);
+// IvtFgBind asks for these plain names. Without the alias, MinGW x86 exports VCB_FgQuery@16 and the relay never binds.
+extern "C" HRESULT WINAPI VCB_FgQuery(uint64_t*, uint32_t*, uint32_t*, uint64_t*) VCB_EXPORT_NAME(VCB_FgQuery);
+extern "C" HRESULT WINAPI VCB_FgIo(const void*, uint32_t, void*, uint32_t, uint32_t, uint32_t*) VCB_EXPORT_NAME(VCB_FgIo);
+extern "C" HRESULT WINAPI VCB_FgClose(uint64_t) VCB_EXPORT_NAME(VCB_FgClose);
 #endif

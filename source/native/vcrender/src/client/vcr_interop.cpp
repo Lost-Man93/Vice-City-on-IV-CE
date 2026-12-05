@@ -162,8 +162,9 @@ static VkResult VKAPI_CALL rGetPhysicalDeviceImageFormatProperties2(VkPhysicalDe
 }
 static VkResult VKAPI_CALL rCreateSemaphore(VkDevice, const VkSemaphoreCreateInfo* ci, const VkAllocationCallbacks*, VkSemaphore* out) {
   auto* t = (const VkSemaphoreTypeCreateInfo*) FindNext(ci->pNext, VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO);
-  if (FindNext(ci->pNext, VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO)) { log("[interop] exported semaphores are not carried"); *out = VK_NULL_HANDLE; return VK_ERROR_FEATURE_NOT_PRESENT; }
+  auto* exp = (const VkExportSemaphoreCreateInfo*) FindNext(ci->pNext, VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO);
   Writer w = Begin(OpCreateSemaphore); w.u32(t ? t->semaphoreType : 0); w.u64(t ? t->initialValue : 0);
+  w.u32(exp ? exp->handleTypes : 0);
   std::vector<uint8_t> r; Reader rd(nullptr, 0);
   const VkResult res = Result(w, r, rd);
   *out = (VkSemaphore) rd.u64();
@@ -285,15 +286,72 @@ static VkResult VKAPI_CALL rQueueSubmit(VkQueue, uint32_t n, const VkSubmitInfo*
   return Call(w, nullptr) ? VK_SUCCESS : VK_ERROR_DEVICE_LOST;
 }
 
-// FeedVkLoad requires these to resolve; the upscale in the host never needs them on the game side. A call is logged.
-static void notCarried(const char* n) { static int said; if (said++ < 20) log("[interop] DLSS-IV called %s, which VCRender does not carry", n); }
-static VkResult VKAPI_CALL rImportSemaphoreWin32HandleKHR(VkDevice, const VkImportSemaphoreWin32HandleInfoKHR*) { notCarried("vkImportSemaphoreWin32HandleKHR"); return VK_ERROR_FEATURE_NOT_PRESENT; }
-static VkResult VKAPI_CALL rCreateImage(VkDevice, const VkImageCreateInfo*, const VkAllocationCallbacks*, VkImage* out) { notCarried("vkCreateImage"); *out = VK_NULL_HANDLE; return VK_ERROR_FEATURE_NOT_PRESENT; }
-static void VKAPI_CALL rDestroyImage(VkDevice, VkImage i, const VkAllocationCallbacks*) { if (i) notCarried("vkDestroyImage"); }
-static void VKAPI_CALL rGetImageMemoryRequirements(VkDevice, VkImage, VkMemoryRequirements* out) { notCarried("vkGetImageMemoryRequirements"); memset(out, 0, sizeof *out); }
-static VkResult VKAPI_CALL rAllocateMemory(VkDevice, const VkMemoryAllocateInfo*, const VkAllocationCallbacks*, VkDeviceMemory* out) { notCarried("vkAllocateMemory"); *out = VK_NULL_HANDLE; return VK_ERROR_FEATURE_NOT_PRESENT; }
-static void VKAPI_CALL rFreeMemory(VkDevice, VkDeviceMemory m, const VkAllocationCallbacks*) { if (m) notCarried("vkFreeMemory"); }
-static VkResult VKAPI_CALL rBindImageMemory(VkDevice, VkImage, VkDeviceMemory, VkDeviceSize) { notCarried("vkBindImageMemory"); return VK_ERROR_FEATURE_NOT_PRESENT; }
+// Frame generation's image import. Ack handles are already valid in the host: the helper
+// duplicates them into the pipe owner, and on this path the pipe owner is the host.
+static VkResult VKAPI_CALL rGetSemaphoreWin32HandleKHR(VkDevice, const VkSemaphoreGetWin32HandleInfoKHR* gi, HANDLE* out) {
+  Writer w = Begin(OpGetSemaphoreWin32Handle);
+  w.u64((uint64_t) gi->semaphore); w.u32(gi->handleType);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  const VkResult res = Result(w, r, rd);
+  *out = (HANDLE)(uintptr_t) rd.u64();
+  return res;
+}
+static VkResult VKAPI_CALL rImportSemaphoreWin32HandleKHR(VkDevice, const VkImportSemaphoreWin32HandleInfoKHR* imp) {
+  Writer w = Begin(OpImportSemaphore);
+  w.u64((uint64_t) imp->semaphore); w.u64((uint64_t)(uintptr_t) imp->handle); w.u32(imp->handleType); w.u32(1);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  return Result(w, r, rd);
+}
+static VkResult VKAPI_CALL rCreateImage(VkDevice, const VkImageCreateInfo* ci, const VkAllocationCallbacks*, VkImage* out) {
+  auto* ext = (const VkExternalMemoryImageCreateInfo*) FindNext(ci->pNext, VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO);
+  Writer w = Begin(OpCreateImage);
+  w.u32(ci->format); w.u32(ci->extent.width); w.u32(ci->extent.height);
+  w.u32(ci->usage); w.u32(ci->flags); w.u32(ext ? ext->handleTypes : 0);
+  w.u32(ci->imageType); w.u32(ci->mipLevels); w.u32(ci->arrayLayers);
+  w.u32(ci->samples); w.u32(ci->tiling); w.u32(ci->sharingMode); w.u32(ci->initialLayout);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  const VkResult res = Result(w, r, rd);
+  *out = (VkImage) rd.u64();
+  return res;
+}
+static void VKAPI_CALL rDestroyImage(VkDevice, VkImage i, const VkAllocationCallbacks*) {
+  if (!i) return; Writer w = Begin(OpDestroyImage); w.u64((uint64_t) i); Call(w, nullptr);
+}
+static void VKAPI_CALL rGetImageMemoryRequirements(VkDevice, VkImage image, VkMemoryRequirements* out) {
+  memset(out, 0, sizeof *out);
+  Writer w = Begin(OpGetImageMemReq); w.u64((uint64_t) image);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  if (Result(w, r, rd) != VK_SUCCESS) return;
+  out->size = rd.u64(); out->alignment = rd.u64(); out->memoryTypeBits = rd.u32();
+}
+static VkResult VKAPI_CALL rAllocateMemory(VkDevice, const VkMemoryAllocateInfo* ai, const VkAllocationCallbacks*, VkDeviceMemory* out) {
+  auto* imp = (const VkImportMemoryWin32HandleInfoKHR*) FindNext(ai->pNext, VK_STRUCTURE_TYPE_IMPORT_MEMORY_WIN32_HANDLE_INFO_KHR);
+  auto* ded = (const VkMemoryDedicatedAllocateInfo*) FindNext(ai->pNext, VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO);
+  Writer w = Begin(OpAllocMemory);
+  w.u64(ai->allocationSize); w.u32(ai->memoryTypeIndex);
+  w.u64(imp ? (uint64_t)(uintptr_t) imp->handle : 0); w.u32(imp ? imp->handleType : 0);
+  w.u32(imp ? 1u : 0u); w.u64(ded ? (uint64_t) ded->image : 0);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  const VkResult res = Result(w, r, rd);
+  *out = (VkDeviceMemory) rd.u64();
+  return res;
+}
+static void VKAPI_CALL rFreeMemory(VkDevice, VkDeviceMemory m, const VkAllocationCallbacks*) {
+  if (!m) return; Writer w = Begin(OpFreeMemory); w.u64((uint64_t) m); Call(w, nullptr);
+}
+static VkResult VKAPI_CALL rBindImageMemory(VkDevice, VkImage image, VkDeviceMemory mem, VkDeviceSize offset) {
+  Writer w = Begin(OpBindImage); w.u64((uint64_t) image); w.u64((uint64_t) mem); w.u64(offset);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  return Result(w, r, rd);
+}
+static VkResult VKAPI_CALL rGetMemoryWin32HandlePropertiesKHR(VkDevice, VkExternalMemoryHandleTypeFlagBits type, HANDLE handle, VkMemoryWin32HandlePropertiesKHR* out) {
+  Writer w = Begin(OpGetMemWin32Props);
+  w.u64((uint64_t)(uintptr_t) handle); w.u32(type); w.u32(1);
+  std::vector<uint8_t> r; Reader rd(nullptr, 0);
+  const VkResult res = Result(w, r, rd);
+  out->memoryTypeBits = rd.u32();
+  return res;
+}
 
 static PFN_vkVoidFunction VKAPI_CALL rGetDeviceProcAddr(VkDevice, const char* name) {
   if (!name) return nullptr;
@@ -301,11 +359,13 @@ static PFN_vkVoidFunction VKAPI_CALL rGetDeviceProcAddr(VkDevice, const char* na
   static const E table[] = {
     { "vkGetDeviceProcAddr", (PFN_vkVoidFunction) rGetDeviceProcAddr },
     { "vkCreateSemaphore", (PFN_vkVoidFunction) rCreateSemaphore }, { "vkDestroySemaphore", (PFN_vkVoidFunction) rDestroySemaphore },
+    { "vkGetSemaphoreWin32HandleKHR", (PFN_vkVoidFunction) rGetSemaphoreWin32HandleKHR },
     { "vkImportSemaphoreWin32HandleKHR", (PFN_vkVoidFunction) rImportSemaphoreWin32HandleKHR },
     { "vkCreateImage", (PFN_vkVoidFunction) rCreateImage }, { "vkDestroyImage", (PFN_vkVoidFunction) rDestroyImage },
     { "vkGetImageMemoryRequirements", (PFN_vkVoidFunction) rGetImageMemoryRequirements },
     { "vkAllocateMemory", (PFN_vkVoidFunction) rAllocateMemory }, { "vkFreeMemory", (PFN_vkVoidFunction) rFreeMemory },
     { "vkBindImageMemory", (PFN_vkVoidFunction) rBindImageMemory },
+    { "vkGetMemoryWin32HandlePropertiesKHR", (PFN_vkVoidFunction) rGetMemoryWin32HandlePropertiesKHR },
     { "vkWaitSemaphores", (PFN_vkVoidFunction) rWaitSemaphores }, { "vkWaitSemaphoresKHR", (PFN_vkVoidFunction) rWaitSemaphores },
     { "vkGetSemaphoreCounterValue", (PFN_vkVoidFunction) rGetSemaphoreCounterValue },
     { "vkGetSemaphoreCounterValueKHR", (PFN_vkVoidFunction) rGetSemaphoreCounterValue },
@@ -496,6 +556,57 @@ extern "C" __declspec(dllexport) HRESULT WINAPI VCB_UpscaleStatus(void* device, 
   if (!d || !ready()) { VCB_InitResult(*out, E_INVALIDARG, "not a VCRender device"); return E_INVALIDARG; }
   return upscaleCall(VCB_OP_STATUS, d, nullptr, nullptr, out);
 }
+extern "C" __declspec(dllexport) HRESULT WINAPI VCB_FgQuery(uint64_t* caps, uint32_t* fast, uint32_t* handleType, uint64_t* helper) {
+  if (caps) *caps = 0;
+  if (fast) *fast = 0;
+  if (handleType) *handleType = 0;
+  if (helper) *helper = 0;
+  VcrFgQuery q = {};
+  uint32_t got = 0;
+  HRESULT hr;
+  { Guard g; hr = call(OP_FG_QUERY, nullptr, 0, &q, sizeof q, &got); }
+  if (FAILED(hr) || got < sizeof q) return FAILED(hr) ? hr : E_FAIL;
+  if (caps) *caps = q.caps;
+  if (fast) *fast = q.fast;
+  if (handleType) *handleType = q.handleType;
+  if (helper) *helper = q.helper;
+  return S_OK;
+}
+extern "C" __declspec(dllexport) HRESULT WINAPI VCB_FgIo(const void* write, uint32_t writeBytes, void* read, uint32_t readBytes, uint32_t timeoutMs, uint32_t* late) {
+  if (late) *late = 2;
+  if (writeBytes > 512 || readBytes > 512 || (writeBytes && !write)) return E_INVALIDARG;
+  VcrFgIoReq req = {};
+  req.writeBytes = writeBytes; req.readBytes = readBytes; req.timeoutMs = timeoutMs ? timeoutMs : 60000;
+  std::vector<uint8_t> payload(sizeof req + writeBytes);
+  memcpy(payload.data(), &req, sizeof req);
+  if (writeBytes) memcpy(payload.data() + sizeof req, write, writeBytes);
+  std::vector<uint8_t> resp(4u + readBytes);
+  uint32_t got = 0;
+  HRESULT hr;
+  { Guard g; hr = call(OP_FG_IO, payload.data(), (uint32_t) payload.size(), resp.data(), (uint32_t) resp.size(), &got); }
+  if (FAILED(hr) || got < 4) return FAILED(hr) ? hr : E_FAIL;
+  uint32_t flag = 0; memcpy(&flag, resp.data(), 4);
+  if (late) *late = flag;
+  if (flag == 0 && readBytes && read) {
+    if (got < 4 + readBytes) return E_FAIL;
+    memcpy(read, resp.data() + 4, readBytes);
+  }
+  return S_OK;
+}
+// The settings menu's frame generation switch, as the row sends it (vcr_fgmenu.cpp): status VCR_FG_SWITCH_LIVE or _NEXT.
+// It does not save the setting; the row does. The plain name, as vc_upscale_wire.h gives the other VCB_ exports.
+extern "C" HRESULT WINAPI VCB_FgSwitch(uint32_t, uint32_t*) VCB_EXPORT_NAME(VCB_FgSwitch);
+extern "C" __declspec(dllexport) HRESULT WINAPI VCB_FgSwitch(uint32_t on, uint32_t* status) {
+  const uint32_t st = fgSwitchSend(on != 0);
+  if (status) *status = st;
+  return st ? S_OK : E_FAIL;
+}
+extern "C" __declspec(dllexport) HRESULT WINAPI VCB_FgClose(uint64_t handle) {
+  if (!handle) return S_OK;
+  uint32_t got = 0;
+  Guard g;
+  return call(OP_FG_CLOSE, &handle, sizeof handle, nullptr, 0, &got);
+}
 extern "C" __declspec(dllexport) HRESULT WINAPI VCB_UpscaleShutdown(void* device, VCBResult* out) {
   if (!out) return E_POINTER;
   VDevice* d = ourDevice(device);
@@ -552,14 +663,21 @@ static void guardDirect3DCreate9() {
   log("[upscaler] other Direct3DCreate9 exports now answered by VCRender: %s", said.empty() ? "none found" : said.c_str());
 }
 
-// ---- the paired DLSS-IV (plugins\VCRender\dlssiv-client.dll): scene detection, render scale, jitter and guide passes in
+// ---- the paired DLSS-IV (<game>\DLSSIV\dlssiv-client.dll, else plugins\VCRender\dlssiv-client.dll): scene detection, render scale, jitter and guide passes in
 // the game; its bulk upscale comes back here through VCB_UpscaleFrame. Loaded once VCRender owns Direct3DCreate9, before
 // the game creates its device. The root DLSS-IV.asi stays off (plugins\global.ini) because it needs Direct3D in-process.
 void vcr::companionStart() {
   wchar_t ini[MAX_PATH], dll[MAX_PATH];
   swprintf(ini, MAX_PATH, L"%ls\\VCRender.ini", pluginDir());
   if (!GetPrivateProfileIntW(L"Upscaler", L"Enabled", 1, ini)) { log("[upscaler] off in VCRender.ini ([Upscaler] Enabled=0)"); return; }
+  // The client lives in plugins\VCRender, beside this host. <game>\DLSSIV remains a fallback.
   swprintf(dll, MAX_PATH, L"%ls\\dlssiv-client.dll", privateDir());
+  if (!privateDir()[0] || GetFileAttributesW(dll) == INVALID_FILE_ATTRIBUTES) {
+    wchar_t game[MAX_PATH];
+    wcsncpy(game, pluginDir(), MAX_PATH - 1); game[MAX_PATH - 1] = 0;
+    if (wchar_t* sl = wcsrchr(game, L'\\')) *sl = 0;
+    swprintf(dll, MAX_PATH, L"%ls\\DLSSIV\\dlssiv-client.dll", game);
+  }
   if (GetFileAttributesW(dll) == INVALID_FILE_ATTRIBUTES) { log("[upscaler] no paired DLSS-IV (%ls): upscaler off", dll); return; }
   if (GetModuleHandleW(L"DLSS-IV.asi")) { log("[upscaler] the root DLSS-IV.asi is loaded (needs Direct3D in the game process); paired DLSS-IV not started"); return; }
   guardDirect3DCreate9();

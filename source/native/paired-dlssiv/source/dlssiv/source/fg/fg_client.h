@@ -202,9 +202,15 @@ struct FgxB
     static FeedVk* Vk() { return &ivtVk; }
     static VkExternalMemoryHandleTypeFlagBits HandleType() { return ivtImportType ? ivtImportType : VK_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE_BIT; }
     static bool Narrow() { return !ivtWine && HandleType() == VK_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE_BIT; }
-    static bool WineFences() { return ivtWine; }
-    static HANDLE Host() { return ivtHost; }
-    static bool Bridge() { return ivtBridge; }
+    static bool WineFences() { return ivtWine || ivtFgGameFences; }
+    static HANDLE Host() { return ivtFgHost ? ivtFgHost : ivtHost; }
+    static bool Bridge() { return ivtFgRelay ? ivtFgBridgeFlag : ivtBridge; }
+    static void CloseNt(HANDLE h)
+    {
+        if (!h) return;
+        if (ivtFgRelay && ivtFgCloseFn) { ivtFgCloseFn((uint64_t)(uintptr_t)h); return; }
+        CloseHandle(h);
+    }
     static void Warn(const char* s) { IvtWarn("%s", s); }
     static FgxWineSt* WineState() { return &fgx.c->wine; }
     static VkResult Signal(VkSemaphore s, uint64_t v)
@@ -247,6 +253,7 @@ static void FgxStandDown()
 static void FgxBeforeRelease()
 {
     _InterlockedExchange(&fgx.live, 0);
+    IvtFgMarkRebuild();
         // No pair stays open across the build message, and the queue's copies have retired, before the images go.
     const bool retired = FgpBeforeRelease();
     if (!fgx.c || !fgx.c->set.have) return;
@@ -256,7 +263,7 @@ static void FgxBeforeRelease()
     {
                 // A submit naming these images did not retire: they are forgotten, not destroyed (the memory stays until the game ends).
         FgxSet& s = fgx.c->set;
-        for (int k = 0; k < FEED_FG_PLACES; k++) { s.img[k] = VK_NULL_HANDLE; s.mem[k] = VK_NULL_HANDLE; s.all[k] = VK_NULL_HANDLE; if (s.nt[k]) { CloseHandle(s.nt[k]); s.nt[k] = nullptr; } }
+        for (int k = 0; k < FEED_FG_PLACES; k++) { s.img[k] = VK_NULL_HANDLE; s.mem[k] = VK_NULL_HANDLE; s.all[k] = VK_NULL_HANDLE; if (s.nt[k]) { FgxClose<FgxB>::Nt(s.nt[k]); s.nt[k] = nullptr; } }
         s.nAll = 0; s.genCounts = 0;
         s.have = false; fgx.c->inFlight = false; fgx.c->laid = false;
         if (FgxSayOnce(FGX_SAID_FLIGHT)) LogRecord("  frame generation: a set whose sample did not retire is left to the device, not destroyed (its images stay until the game ends)");

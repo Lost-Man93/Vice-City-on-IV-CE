@@ -33,5 +33,25 @@
     "clang": "20.1.2",
     "zig_executable_sha256": "2858dc89dbbfdd08cceda1b841e7fd0a793a1a67b49f150bc3d0d1de44ed7f51"
   },
-  "scope": "Fresh exact269 renderer client/host cross-build. Existing paired264 reproduction is retained separately; no gameplay test is claimed."
+  "scope": "Fresh exact269 renderer client/host cross-build. Existing paired264 reproduction is retained separately; no gameplay test is claimed.",
+  "frame_generation_2026_12_04": {
+    "result": "BUILT",
+    "note": "VCRender.asi 3c8a77e303524f2f74caff3945fcd99107a4a28b1646711c40f3159d9681fa5f (427520 bytes) and VCRenderHost.exe 2f825bd078f77a9ba6073efaf57d3ee7c8ac75b946e0a72b9cc2cadf8449f36c (382976 bytes). The client is plugins/VCRender/dlssiv-client.dll ee11c9a390bc05b4de5d54e0d8349490847687fee5359e3c468f157a4ca33e75. Not a release match. The 21:57 launch loaded FSR from plugins/VCRender/DLSSIV and stood frame generation down: the relay exports were stdcall-decorated. This ASI exports the plain names.",
+    "layout": "plugins/VCRender holds the host, the client and the helper. plugins/VCRender/DLSSIV holds nvngx_dlss.dll, libxess.dll, the FidelityFX libraries and dlssiv-fg.dll. No DLSSIV folder beside the game."
+  },
+  "frame_generation_2026_12_05": {
+    "result": "BUILT, REPEAT-IDENTICAL",
+    "note": "VCRender.asi 486cb1a0422000f4051cd956cf8d432166c943ab5d42125df8ad8545fac47ccb (431104 bytes) and VCRenderHost.exe edb94d2cb1a7222880175d4d78542acdd6c08688b731c1fbe4aa2d0ffe51ef38 (402432 bytes), protocol 5. The client is plugins/VCRender/dlssiv-client.dll b4f4c0b1f6ded6fae9832803c3695b97698d64c0f11f5407d846fe9e6d5ddf65 (1193472 bytes); the helper is unchanged (8aec4b7d). Frame generation is run by the host on the service's own timelines; the game side stands down for FEED_CAP_FG_RENDERER. Built twice from scratch with Zig 0.15.2, identical; the unchanged source had first rebuilt the 2026-12-04 binaries byte for byte. Not a release match.",
+    "tests": "tests/fg_host_test.cpp under Proton-CachyOS in an isolated prefix with the real helper, FSR 3.1.6 and DXVK x64: pairs, pacing, rate rule, cut, Reset, fg=0, helper death; phase3_test 42/42 and quarantine 16/16; capture_slot updated for protocol 5. No game launch. local/fg-host-2026-12-05/FINDINGS.md"
+  },
+  "frame_generation_switch_2026_12_05": {
+    "result": "BUILT",
+    "note": "VCRender.asi bde0930860cc33626b5148e6ba06136364ae23703f3d430056f7ad04a760800c (438784 bytes) and VCRenderHost.exe feee112b481a9570bbb6ab1b3ad4937d35dca70bc74491d0a228bfd95e6de6d7 (404992 bytes). The client and the helper are the 08:53 files (b4f4c0b1, 8aec4b7d). Settings > Graphics > Frame Generation writes fg in DLSS-IV.cfg and switches the host in the same session. Not a release match.",
+    "tests": "fg_cfg_test.cpp on the host. Proton runs 16-on, 17-off, 18-switch and 19-switchon, all passing. No game launch. local/fgswitch-2026-12-05/FINDINGS.md"
+  },
+  "upscaling_switch_2026_12_05": {
+    "result": "BUILT",
+    "note": "VCRender.asi fda16ce11e5f3b9c2d38e82caf943cabe5987df2a3181b3bf3c5e552f34d07eb (443904 bytes). VCRenderHost.exe stayed feee112b481a9570bbb6ab1b3ad4937d35dca70bc74491d0a228bfd95e6de6d7 (404992 bytes). Settings > Graphics > Upscaling writes [Upscaler] Enabled in plugins/VCRender.ini and applies on the next launch. The live ini was not changed at install. Not a release match.",
+    "tests": "up_cfg_test.cpp on the host, including a round trip of the live VCRender.ini. Proton run 20-noupscale: Enabled=0, no dlssiv-client.dll, no helper, 120 Presents at 1920x1200, presenter accepted them, no Vulkan in the 32-bit process. No game launch. local/upswitch-2026-12-05/FINDINGS.md"
+  }
 }

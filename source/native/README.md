@@ -110,3 +110,7 @@ are separate from VCCore and use their own portable Zig 0.15.2 builders. The
 set described there. Root `DLSS-IV.asi` is disabled by the packaged `global.ini`;
 VCRender explicitly loads the paired client. Release DXVK, AMD and other vendor
 runtime libraries remain in the playable download, outside this source export.
+
+## 32-bit texture budget
+
+[VCBudget](vcbudget/README.md) ships only in the 32-bit edition. It raises the engine texture budget inside the game process. The 64-bit edition does not ship it. VCRender owns that budget there.

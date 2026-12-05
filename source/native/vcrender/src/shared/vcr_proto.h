@@ -4,9 +4,9 @@
 #include <stdint.h>
 
 #define VCR_MAGIC     0x52435656u   // "VVCR"
-#define VCR_PROTOCOL  4u   // 4: persistent Ex surfaces + quarantine-safe lifecycle; requires paired host
+#define VCR_PROTOCOL  5u   // 4: persistent Ex surfaces + quarantine-safe lifecycle; 5: generated frames in the frame entry (genSlot); requires paired host
 #define VCR_MAX_SC    16u           // swapchains with a frame entry
-#define VCR_FRAME_SLOTS 3u
+#define VCR_FRAME_SLOTS 5u          // 5 since protocol 5: a generated and a real frame may both wait to be shown while the next two are copied
 
 // ---- shared memory layout: [control][ring][arena][response] -------------------------------
 #define VCR_CONTROL_BYTES (64u * 1024u)
@@ -19,6 +19,12 @@ struct VcrFrameEntry {              // one per presenting swapchain (written by 
   volatile int32_t latestFrame;     // frame number in latestSlot
   volatile int32_t readingSlot;     // set by the client presenter while it reads, -1 none
   volatile int32_t completedFrame;  // newest frame number fully copied (throttle)
+  // Protocol 5, frame generation in the host: the frame generated between the real frames genFrame - 1 and genFrame. The
+  // presenter shows it first and holds real frame genFrame to the middle of the interval. Written before that real frame.
+  volatile int32_t genSlot;         // slot holding it, -1 none
+  volatile int32_t genFrame;        // the real frame it precedes, 0 none
+  volatile int32_t pubSeq;          // odd while the host's copier publishes either pair (latest or gen): a reader that sees it
+                                    // unchanged around its reads, and around its readingSlot store, read one consistent state
 };
 
 struct alignas(64) VcrControl {
@@ -37,6 +43,8 @@ struct alignas(64) VcrControl {
   alignas(64) VcrFrameEntry frames[VCR_MAX_SC];
   alignas(64) volatile int32_t hostFatal;     // host hit an unrecoverable error
   volatile int32_t stats[16];
+  // Handle of this process, duplicated into the host (valid there, not here). 0 if the dup failed.
+  volatile uint32_t clientSelfInHost;
 };
 
 struct VcrRec { uint16_t op; uint16_t flags; uint32_t size; };  // size includes header, multiple of 8
@@ -77,8 +85,33 @@ enum VcrOp : uint16_t {
   OP_DXGI_INFO,
   OP_REMOTEVK,          // vcr_vk_wire.h payload; synchronous when its op has a reply
   OP_UPSCALE,           // VCBWireRequest (vc_upscale_wire.h) -> VCBResult (synchronous)
+  OP_FG_QUERY,          // no payload -> VcrFgQuery (caps, fast, share type, helper handle in the game)
+  OP_FG_IO,             // VcrFgIoReq + write bytes -> u32 late, then read bytes when late is 0
+  OP_FG_CLOSE,          // u64 host-local NT handle -> nothing (the host closes it)
+  OP_FG_SWITCH,         // u32 0 off, 1 on (the settings menu's switch) -> u32 VCR_FG_SWITCH_*; added after protocol 5, an
+                        // older host answers E_NOTIMPL
   OP_COUNT
 };
+
+// The settings menu's frame generation switch (OP_FG_SWITCH): LIVE, it starts or stops in this session (on: once the game's
+// rate allows, or when the upscaler starts); NEXT, frame generation cannot run in this session, the saved setting is the
+// next launch's.
+enum : uint32_t { VCR_FG_SWITCH_LIVE = 1, VCR_FG_SWITCH_NEXT = 2 };
+// Frame generation relay. The helper's pipe lives in the host; these carry one whole message across.
+// late: 0 the read completed, 1 the deadline passed, 2 the pipe is broken or the helper is gone.
+#pragma pack(push, 1)
+struct VcrFgQuery {
+  uint64_t caps;
+  uint32_t fast;          // 1 FAST (GPU fences), 0 BRIDGE (CPU relay)
+  uint32_t handleType;    // VkExternalMemoryHandleTypeFlagBits the upscale import settled on
+  uint64_t helper;        // helper process handle, duplicated into the game
+};
+struct VcrFgIoReq {
+  uint32_t writeBytes;
+  uint32_t readBytes;
+  uint32_t timeoutMs;
+};
+#pragma pack(pop)
 
 // object kinds (host type checks)
 enum VcrKind : uint32_t {

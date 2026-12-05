@@ -15,7 +15,7 @@ COMMON = ['-std=c++17', '-O2', '-fno-exceptions', '-fno-rtti', '-Wall', '-Wextra
           '-Wno-cast-function-type', '-fno-strict-aliasing']
 CLIENT = ['vcr_channel.cpp', 'vcr_present.cpp', 'vcr_util.cpp', 'vcr_resources.cpp',
           'vcr_device.cpp', 'vcr_window.cpp', 'vcr_d3d9.cpp', 'vcr_dxgi.cpp', 'vcr_budget.cpp',
-          'vcr_interop.cpp', 'vcr_streamdiag.cpp', 'vcr_physpool.cpp']
+          'vcr_interop.cpp', 'vcr_streamdiag.cpp', 'vcr_physpool.cpp', 'vcr_fgmenu.cpp']
 EXPECTED = {'VCRender.asi': '9c5bfa2b4c95d3cea118fe86c80a7656f1065e3408d086d66ed50fbd38951a6a',
             'VCRenderHost.exe': '2857db28c21730f957237230c270916a033905bd38dfaf544aec9b99988d7d3b'}
 

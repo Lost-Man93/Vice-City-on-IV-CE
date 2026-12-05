@@ -2402,9 +2402,14 @@ S225_create:
     Push 34
     GetLocalPs
     pGet
+    Push 1
+    CallNative FREEZE_CHAR_POSITION 2 0
+    Push 34
+    GetLocalPs
+    pGet
     PushF 518.323974609375
     PushF -925.2470092773438
-    PushF 5.611999988555908
+    PushF 5.577199935913086
     CallNative SET_CHAR_COORDINATES 4 0
     Push 34
     GetLocalPs
@@ -2445,9 +2450,14 @@ S225_create:
     Push 35
     GetLocalPs
     pGet
+    Push 1
+    CallNative FREEZE_CHAR_POSITION 2 0
+    Push 35
+    GetLocalPs
+    pGet
     PushF 516.2930297851562
     PushF -921.2990112304688
-    PushF 5.611999988555908
+    PushF 5.577199935913086
     CallNative SET_CHAR_COORDINATES 4 0
     Push 35
     GetLocalPs
@@ -2488,9 +2498,14 @@ S225_create:
     Push 36
     GetLocalPs
     pGet
-    PushF 510.8659973144531
-    PushF -924.635009765625
-    PushF 5.611999988555908
+    Push 1
+    CallNative FREEZE_CHAR_POSITION 2 0
+    Push 36
+    GetLocalPs
+    pGet
+    PushF 510.7559509277344
+    PushF -924.5716552734375
+    PushF 5.577199935913086
     CallNative SET_CHAR_COORDINATES 4 0
     Push 36
     GetLocalPs

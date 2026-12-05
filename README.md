@@ -11,7 +11,9 @@ No downgrade. No Games for Windows Live. No .NET runtime. It installs onto a cle
 > **You need your own copy of GTA IV: The Complete Edition 1.2.0.59.** The game is not in this
 > download, and no part of the retail game is redistributed here.
 
-[**Download the latest release**](https://github.com/Lost-Man93/Vice-City-on-IV-CE/releases/latest)
+**Both editions are on Nexus:** <https://www.nexusmods.com/gta4/mods/1887>
+
+This repository is the authored source of both of those files. The download has no source archive.
 
 ---
 
@@ -23,17 +25,21 @@ only in how the picture is drawn.
 | | **64 bit** | **32 bit** |
 |---|---|---|
 | Graphics | A separate 64-bit process draws the game through DXVK 3.2 and Vulkan | The game draws its own picture through DXVK 3.2, in its own process |
-| Upscaling | Automatic **DLSS** on RTX cards, **XeSS** on Intel, **FSR** on everything else | None in-game; use your platform's or driver's scaling |
-| Texture headroom | Larger streaming budget and a separate pool for big texture sets | The engine's own budget |
-| 64-bit files | 8 | none — every file is 32-bit, like GTA IV itself |
-| Files | 357 | 331 |
-| Download | about 8.6 GB | about 8.4 GB |
+| Upscaling | Automatic **DLSS** on RTX cards, **XeSS** on Intel, **FSR** on everything else | None |
+| Frame generation | Included. The switch ships off | None |
+| Texture headroom | Larger streaming budget and a separate pool for big texture sets | VCBudget adds 256 MiB and turns that extra off if memory gets tight |
+| CPU | The game thread can use more than one core | The same |
+| 64-bit files | 9 | none. Every file is 32-bit, like GTA IV itself |
+| Files | 359 | 333 |
+| Download | `AVCNG64BITDec5th2026.zip`, about 8.6 GB | `AVCNG32BITDec52026.zip`, about 8.4 GB |
 
-**Take the 64 bit edition if your system can run it.** It is the full build: upscaling, more texture
-headroom, and the graphics driver kept out of the game's 32-bit address space.
+**Take the 64 bit edition if your system can run it.** It is the full build: DLSS, XeSS, FSR,
+optional frame generation, and more texture headroom. The graphics driver stays out of the game's
+32-bit address space.
 
-**Take the 32 bit edition** if you would rather run a single process with no 64-bit files in the
-folder, or if a 64-bit helper process is a problem on your setup.
+**Take the 32 bit edition** to run a single process with no 64-bit files in the folder. It has no
+DLSS, XeSS, FSR, or frame generation. VCCore still lets the game thread use more than one core, and
+VCBudget adds texture memory so the city does not unload.
 
 GTA IV itself is a 32-bit program in **both** editions. Neither replaces `GTAIV.exe`.
 
@@ -41,26 +47,31 @@ GTA IV itself is a 32-bit program in **both** editions. Neither replaces `GTAIV.
 
 ## Download and extract
 
-Each edition ships as **5 numbered parts**, because GitHub limits the size of a single file.
+Each edition is one zip on the Nexus page.
 
-1. Download **every** part of the edition you want — `.001` through `.005`. All of them are required.
-2. Extract with [7-Zip](https://www.7-zip.org/). **Open only the `.001` part**; 7-Zip finds the rest
-   itself. Windows' built-in unzip cannot open a split set.
-3. You get a folder named **`release`**. Copy everything *inside* it next to `GTAIV.exe`.
+1. Download the edition you want.
+2. Extract it. You get a folder named **`release`**.
+3. Copy everything *inside* it next to `GTAIV.exe`. Do not replace `GTAIV.exe`.
 
-Ignore GitHub's automatic *Source code (zip/tar.gz)* buttons — those are not the game.
-`source.zip` is the authored source of this project. The same source is in the [`source/`](source/)
-folder of this repository.
+The authored source of both editions is the [`source/`](source/) folder.
+[`source/SHA256SUMS.txt`](source/SHA256SUMS.txt) names every file in that export. From a clone:
+
+```sh
+python3 -I source/tools/verify_source.py
+```
+
+GitHub's automatic *Source code (zip/tar.gz)* buttons are a snapshot of this repository. They are
+not the mod, and the Nexus files do not contain a source archive.
 
 ### Checksums
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `AVCNG64BIT.zip` | `bb9c1e20b9c9f21b9f3270a9d4f05a7956a1a5a1e84fccbdd443eedcb09a3ece` | 8,614,805,047 |
-| `AVCNG32BIT.zip` | `e14f01796f58b73b50d2b956b7445176db45a71007a8f64d9d8582bfef875dd2` | 8,404,713,655 |
+| `AVCNG64BITDec5th2026.zip` | `c17e72367a39b747836d6f24211ce1d320083a9ffb871d60e8120c3c4354d6e2` | 8,615,633,294 |
+| `AVCNG32BITDec52026.zip` | `44d09bf1ad7f13ea33d8d1974276969a47826d566953681d00c4d7c7ba57e228` | 8,404,688,564 |
 
-`PARTS-SHA256SUMS.txt` checksums each part, and `release/SHA256SUMS.txt` inside the extracted folder
-checksums every installed file. On Linux, run `sha256sum -c SHA256SUMS.txt` in that folder.
+`SHA256SUMS.txt` inside the extracted `release` folder checksums every installed file. On Linux,
+run `sha256sum -c SHA256SUMS.txt` in that folder.
 
 ---
 
@@ -119,5 +130,7 @@ projects named in **`CREDITS.md`**, which ships inside both editions and lists e
 and licence. Vice City, GTA IV and their assets belong to Rockstar Games; nothing of theirs is
 redistributed here.
 
-`source.zip` carries the authored source for the build you downloaded
-(64 bit `eb12ee71d895c0e4…`, 32 bit `27dae9835b318b0b…`).
+`source/` is the authored source for both editions. The 32-bit plugin VCBudget is
+[`source/native/vcbudget`](source/native/vcbudget). The 64-bit renderer is
+[`source/native/vcrender`](source/native/vcrender) and
+[`source/native/paired-dlssiv`](source/native/paired-dlssiv).

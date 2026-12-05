@@ -303,7 +303,7 @@ static bool startHost() {
   memset(C, 0, sizeof(VcrControl));
   C->magic = VCR_MAGIC; C->protocol = VCR_PROTOCOL; C->controlBytes = ctl; C->ringBytes = g_ringBytes;
   C->arenaBytes = g_arenaBytes; C->respBytes = g_respBytes; C->clientPid = GetCurrentProcessId();
-  for (auto& f : C->frames) { f.latestSlot = -1; f.readingSlot = -1; }
+  for (auto& f : C->frames) { f.latestSlot = -1; f.readingSlot = -1; f.genSlot = -1; f.genFrame = 0; f.pubSeq = 0; }
   g_ring = base + ctl; g_arena = g_ring + g_ringBytes; g_resp = g_arena + g_arenaBytes;
   auto mk = [&](const wchar_t* tag) { swprintf(name, 200, L"%ls_%ls", g_base, tag); return CreateEventW(nullptr, FALSE, FALSE, name); };
   evWake = mk(L"wake"); evResp = mk(L"resp"); evProgress = mk(L"progress"); evFrame = mk(L"frame");
@@ -336,6 +336,10 @@ static bool startHost() {
   }
   CloseHandle(pi.hThread);
   g_hostProc = pi.hProcess;
+  HANDLE selfInHost = nullptr;
+  if (DuplicateHandle(GetCurrentProcess(), GetCurrentProcess(), g_hostProc, &selfInHost,
+                      PROCESS_DUP_HANDLE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, 0) && selfInHost)
+    C->clientSelfInHost = (uint32_t)(uintptr_t)selfInHost;
   log("host started: pid %lu", pi.dwProcessId);
   DWORD t0 = GetTickCount();
   while (C->hostReady == 0) {
@@ -414,6 +418,14 @@ extern "C" HRESULT WINAPI Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out) { retu
 
 static void initPaths();
 static void ensureConfigured() { static LONG once; if (!InterlockedExchange(&once, 1)) { initPaths(); vcr::readSettings(); } }
+// The stand-in game (tests/fgmenu_test.cpp) starts the frame generation row's link as the renderer does in the game, with
+// the log beside the plugin and no host.
+extern "C" __declspec(dllexport) void __cdecl VCR_TestFgMenu() { ensureConfigured(); vcr::fgMenuStart(); }
+// The upscaling-off fixture calls the same gate InitializeASI uses. 0: dlssiv-client.dll was not loaded.
+extern "C" __declspec(dllexport) int __cdecl VCR_TestUpscaleOff() {
+  ensureConfigured(); vcr::companionStart();
+  return GetModuleHandleW(L"dlssiv-client.dll") ? 1 : 0;
+}
 
 extern "C" IDirect3D9* WINAPI VCR_Direct3DCreate9(UINT sdk) {
   ensureConfigured();
@@ -427,6 +439,7 @@ extern "C" IDirect3D9* WINAPI VCR_Direct3DCreate9(UINT sdk) {
   budgetStart();
   streamDiagStart();
   physPoolStart();
+  fgMenuStart();
   return d;
 }
 extern "C" HRESULT WINAPI VCR_Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out) {
@@ -441,6 +454,7 @@ extern "C" HRESULT WINAPI VCR_Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out) {
   budgetStart();
   streamDiagStart();
   physPoolStart();
+  fgMenuStart();
   return S_OK;
 }
 

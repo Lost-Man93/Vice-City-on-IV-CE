@@ -15,6 +15,7 @@
 #include <vector>
 #include <unordered_map>
 #include "../shared/vcr_proto.h"
+#include "../upscale/vc_upscale_server.h"
 #include "vcr_host_vk.h"
 
 static_assert(sizeof(D3DCAPS9) == 304, "D3DCAPS9 layout");
@@ -48,6 +49,15 @@ static uint8_t* g_ring; static uint32_t g_ringMask;
 static uint8_t* g_arena;
 static uint8_t* g_resp;
 static HANDLE evWake, evResp, evProgress, evFrame, hParent;
+static DWORD g_clientPid;
+DWORD vcrClientPid() { return g_clientPid; }
+HANDLE vcrClientProcess() {
+  static HANDLE h = nullptr;
+  if (h) return h;
+  if (C && C->clientSelfInHost) { h = (HANDLE)(uintptr_t)C->clientSelfInHost; return h; }
+  if (g_clientPid) h = OpenProcess(PROCESS_DUP_HANDLE, FALSE, g_clientPid);
+  return h;
+}
 static wchar_t g_base[128];
 static IDirect3D9Ex* g_d3d;      // for Ex devices and Ex-only queries
 static IDirect3D9* g_d3d9;       // plain interface: its devices keep D3D9 (non-Ex) rules such as D3DPOOL_MANAGED
@@ -167,13 +177,20 @@ static uint32_t respCap() { return C->respBytes - sizeof(VcrResp); }
 
 // ---------------------------------------------------------------- frame copy (host -> game window)
 struct FrameRes;
-struct Job { FrameRes* f; uint32_t k; uint32_t frame; };
+struct Job { FrameRes* f; uint32_t k; uint32_t frame; uint64_t pair; };   // pair != 0: the generated frame before `frame`
+// Readbacks in flight before doPresent waits: the old VCR_FRAME_SLOTS - 1 of three slots. A present with a generated frame
+// adds two, so at most three are in flight and the five readback surfaces never reuse one still being read.
+static const uint32_t kReadbackInflight = 2;
+static uint32_t g_genShown, g_genStale;   // generated frames published / not generated (copier thread only)
+// The first three generated frames of a session are logged with the real frames on either side (centre pixels, RGB), so
+// a log shows whether they lie between them. Copier thread only.
+static uint32_t g_realPx, g_genPx; static int g_genSaid; static bool g_genPending;
 static CRITICAL_SECTION g_jobLock; static CONDITION_VARIABLE g_jobCv, g_doneCv;
 static std::vector<Job> g_jobs; static uint32_t g_inflight;
 
 static int allocEntry(uint32_t scId) {
   for (uint32_t i = 0; i < VCR_MAX_SC; i++) if (C->frames[i].scId == (int32_t) scId) return i;
-  for (uint32_t i = 0; i < VCR_MAX_SC; i++) if (C->frames[i].scId == 0) { C->frames[i].latestSlot = -1; C->frames[i].readingSlot = -1; C->frames[i].completedFrame = 0; C->frames[i].scId = scId; return i; }
+  for (uint32_t i = 0; i < VCR_MAX_SC; i++) if (C->frames[i].scId == 0) { C->frames[i].latestSlot = -1; C->frames[i].readingSlot = -1; C->frames[i].genSlot = -1; C->frames[i].genFrame = 0; C->frames[i].completedFrame = 0; C->frames[i].scId = scId; return i; }
   return -1;
 }
 static void releaseFrameRes(FrameRes& f, bool keepEntry) {
@@ -217,7 +234,7 @@ static bool ensureFrameRes(uint32_t scId, Swap& s, IDirect3DDevice9* d, const D3
   f.view = (uint8_t*) MapViewOfFile(f.map, FILE_MAP_ALL_ACCESS, 0, 0, 0);
   if (!f.view) { logf("frame view failed %lu", GetLastError()); return false; }
   VcrFrameEntry& e = C->frames[f.entry];
-  e.width = bd.Width; e.height = bd.Height; e.latestSlot = -1; e.readingSlot = -1;
+  e.width = bd.Width; e.height = bd.Height; e.latestSlot = -1; e.readingSlot = -1; e.genSlot = -1; e.genFrame = 0;
   MemoryBarrier();
   e.gen = f.gen;
   logf("swapchain %u frame buffer %ux%u fmt %u gen %d (%zu bytes)", scId, bd.Width, bd.Height, bd.Format, f.gen, f.slotBytes * VCR_FRAME_SLOTS);
@@ -264,23 +281,40 @@ static DWORD WINAPI copierThread(void*) {
         if (++spins < 50) Sleep(0); else Sleep(1);
         if (spins > 20000) { logf("frame %u: GPU event never completed", j.frame); break; }
       }
+      // A generated frame is shown only if the helper made it: its copy ran behind either answer (VCB_ServerFgAnswer).
+      const bool stale = j.pair && VCB_ServerFgAnswer(j.pair) != 1;
+      if (stale) g_genStale++;
       D3DLOCKED_RECT lr;
-      HRESULT hr = f.rb[j.k]->LockRect(&lr, nullptr, D3DLOCK_READONLY);
-      if (SUCCEEDED(hr) && f.view && f.entry >= 0) {
+      HRESULT hr = stale ? S_FALSE : f.rb[j.k]->LockRect(&lr, nullptr, D3DLOCK_READONLY);
+      if (hr == S_OK && f.view && f.entry >= 0) {
         VcrFrameEntry& e = C->frames[f.entry];
-        int latest = e.latestSlot, reading = e.readingSlot, s = 0;
-        for (s = 0; s < (int) VCR_FRAME_SLOTS; s++) if (s != latest && s != reading) break;
+        MemoryBarrier();
+        int latest = e.latestSlot, reading = e.readingSlot, gen = e.genSlot, s = 0;
+        for (s = 0; s < (int) VCR_FRAME_SLOTS; s++) if (s != latest && s != reading && s != gen) break;
         uint8_t* dst = f.view + f.slotBytes * s;
         for (uint32_t y = 0; y < f.h; y++) convertRow(dst + (size_t) y * f.w * 4, (const uint8_t*) lr.pBits + (size_t) y * lr.Pitch, f.w, f.fmt);
         f.rb[j.k]->UnlockRect();
-        MemoryBarrier();
-        e.latestFrame = j.frame;
-        InterlockedExchange((volatile LONG*) &e.latestSlot, s);
-        InterlockedExchange((volatile LONG*) &e.completedFrame, j.frame);
+        uint32_t centre; memcpy(&centre, dst + ((size_t) (f.h / 2) * f.w + f.w / 2) * 4, 4); centre &= 0xFFFFFF;
+        if (j.pair && g_genSaid < 3) { g_genSaid++; g_genPx = centre; g_genPending = true; }
+        else if (!j.pair) {
+          if (g_genPending) logf("frame generation: generated frame %u: centre pixel %06X, the real frames before and after it %06X and %06X",
+                                 j.frame, g_genPx, g_realPx, centre);
+          g_genPending = false; g_realPx = centre;
+        }
+        // Published under pubSeq (odd while writing), so the presenter never pairs one slot with another's frame number.
+        InterlockedIncrement((volatile LONG*) &e.pubSeq);
+        if (j.pair) { e.genFrame = j.frame; InterlockedExchange((volatile LONG*) &e.genSlot, s); g_genShown++; }
+        else { e.latestFrame = j.frame; InterlockedExchange((volatile LONG*) &e.latestSlot, s); }
+        InterlockedIncrement((volatile LONG*) &e.pubSeq);
+        if (!j.pair) InterlockedExchange((volatile LONG*) &e.completedFrame, j.frame);
         SetEvent(evFrame);
+        if (j.pair && g_genShown >= 600) {
+          logf("frame generation: 600 generated frames published to the window, %u read back and not shown (the helper made none for them)", g_genStale);
+          g_genShown = g_genStale = 0;
+        }
       } else if (FAILED(hr)) {
-        opfail(OP_PRESENT, "readback lock", hr);
-        if (f.entry >= 0) InterlockedExchange((volatile LONG*) &C->frames[f.entry].completedFrame, j.frame);
+        opfail(OP_PRESENT, j.pair ? "generated-frame readback lock" : "readback lock", hr);
+        if (f.entry >= 0 && !j.pair) InterlockedExchange((volatile LONG*) &C->frames[f.entry].completedFrame, j.frame);
       }
     }
     EnterCriticalSection(&g_jobLock); g_inflight--; WakeAllConditionVariable(&g_doneCv); LeaveCriticalSection(&g_jobLock);
@@ -302,18 +336,31 @@ static void doPresent(const PPresent& p) {
   if (!ensureFrameRes(p.scId, s, d, bd)) { bb->Release(); if (s.fr.entry >= 0) C->frames[s.fr.entry].completedFrame = p.frameNo; return; }
   FrameRes& f = s.fr;
   EnterCriticalSection(&g_jobLock);
-  while (g_inflight >= VCR_FRAME_SLOTS - 1) SleepConditionVariableCS(&g_doneCv, &g_jobLock, 50);
+  while (g_inflight >= kReadbackInflight) SleepConditionVariableCS(&g_doneCv, &g_jobLock, 50);
   LeaveCriticalSection(&g_jobLock);
-  uint32_t k = f.next; f.next = (f.next + 1) % VCR_FRAME_SLOTS;
   IDirect3DSurface9* src = bb;
   HRESULT hr = S_OK;
   if (f.resolve) { hr = d->StretchRect(bb, nullptr, f.resolve, nullptr, D3DTEXF_NONE); src = f.resolve; }
+  // Frame generation (VCRender, 2026-12-05): the generated frame that goes before this one is read back first, so the
+  // copier publishes it first; the presenter shows it, then this frame at the middle of the interval.
+  IDirect3DSurface9* gen = nullptr; uint64_t pair = 0;
+  if (SUCCEEDED(hr) && s.implicit && VCB_ServerFgPresent(d, src, &gen, &pair) && gen) {
+    const uint32_t kg = f.next; f.next = (f.next + 1) % VCR_FRAME_SLOTS;
+    if (SUCCEEDED(d->GetRenderTargetData(gen, f.rb[kg]))) {
+      f.q[kg]->Issue(D3DISSUE_END);
+      EnterCriticalSection(&g_jobLock);
+      g_jobs.push_back({&f, kg, p.frameNo, pair}); g_inflight++;
+      WakeConditionVariable(&g_jobCv);
+      LeaveCriticalSection(&g_jobLock);
+    }
+  }
+  uint32_t k = f.next; f.next = (f.next + 1) % VCR_FRAME_SLOTS;
   if (SUCCEEDED(hr)) hr = d->GetRenderTargetData(src, f.rb[k]);
   bb->Release();
   if (FAILED(hr)) { opfail(OP_PRESENT, "GetRenderTargetData", hr); C->frames[f.entry].completedFrame = p.frameNo; return; }
   f.q[k]->Issue(D3DISSUE_END);
   EnterCriticalSection(&g_jobLock);
-  g_jobs.push_back({&f, k, p.frameNo}); g_inflight++;
+  g_jobs.push_back({&f, k, p.frameNo, 0}); g_inflight++;
   WakeConditionVariable(&g_jobCv);
   LeaveCriticalSection(&g_jobLock);
 }
@@ -823,6 +870,43 @@ static void dispatch(const VcrRec* r) {
     VCBResult res; upscaleHandle(g_lk, body, r->size - (uint32_t) sizeof(VcrRec), res);
     memcpy(respBegin(), &res, sizeof res); respond(res.hr, sizeof res); break;
   }
+  case OP_FG_QUERY: {
+    VcrFgQuery q = {};
+    uint64_t caps = 0, helper = 0; uint32_t fast = 0, handleType = 0;
+    if (!VCB_ServerFgQuery(&caps, &fast, &handleType, &helper)) { respond(E_FAIL, 0); break; }
+    q.caps = caps; q.fast = fast; q.handleType = handleType; q.helper = helper;
+    memcpy(respBegin(), &q, sizeof q); respond(S_OK, sizeof q); break;
+  }
+  case OP_FG_IO: {
+    const uint32_t nbytes = r->size - (uint32_t) sizeof(VcrRec);
+    if (nbytes < sizeof(VcrFgIoReq)) { respond(E_INVALIDARG, 0); break; }
+    VcrFgIoReq req; memcpy(&req, body, sizeof req);
+    if (req.writeBytes > 512 || req.readBytes > 512 || sizeof(req) + req.writeBytes > nbytes) { respond(E_INVALIDARG, 0); break; }
+    uint8_t readBuf[512];
+    uint32_t late = 2;
+    const void* wr = req.writeBytes ? body + sizeof(req) : nullptr;
+    if (!VCB_ServerFgIo(wr, req.writeBytes, req.readBytes ? readBuf : nullptr, req.readBytes, req.timeoutMs, &late)) {
+      respond(E_FAIL, 0); break;
+    }
+    uint8_t* out = (uint8_t*) respBegin();
+    memcpy(out, &late, 4);
+    uint32_t n = 4;
+    if (late == 0 && req.readBytes) { memcpy(out + 4, readBuf, req.readBytes); n += req.readBytes; }
+    respond(S_OK, n); break;
+  }
+  case OP_FG_SWITCH: {
+    static_assert(VCB_FG_SWITCH_LIVE == VCR_FG_SWITCH_LIVE && VCB_FG_SWITCH_NEXT == VCR_FG_SWITCH_NEXT, "the switch's answers");
+    if (r->size - (uint32_t) sizeof(VcrRec) < sizeof(uint32_t)) { respond(E_INVALIDARG, 0); break; }
+    uint32_t on = 0; memcpy(&on, body, sizeof on);
+    const uint32_t status = VCB_ServerFgSwitch(on != 0);
+    memcpy(respBegin(), &status, sizeof status); respond(S_OK, sizeof status); break;
+  }
+  case OP_FG_CLOSE: {
+    if (r->size - (uint32_t) sizeof(VcrRec) < sizeof(uint64_t)) { respond(E_INVALIDARG, 0); break; }
+    uint64_t handle = 0; memcpy(&handle, body, sizeof handle);
+    VCB_ServerFgClose(handle);
+    respond(S_OK, 0); break;
+  }
   default: {
     static uint32_t unknown; if (++unknown <= 20) logf("unknown op %u size %u", r->op, r->size);
     if (r->flags & VCR_F_SYNC) respond(E_NOTIMPL, 0);
@@ -930,6 +1014,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
   SetUnhandledExceptionFilter(crashFilter);
   wcsncpy(g_base, argv[1], 127);
   DWORD clientPid = (DWORD) wcstoul(argv[2], nullptr, 10);
+  g_clientPid = clientPid;
   hParent = OpenProcess(SYNCHRONIZE, FALSE, clientPid);
   wchar_t name[200];
   swprintf(name, 200, L"%ls_mem", g_base);

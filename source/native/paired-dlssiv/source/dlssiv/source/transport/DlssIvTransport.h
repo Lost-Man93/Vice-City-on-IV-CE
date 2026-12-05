@@ -1524,7 +1524,100 @@ static __forceinline bool IvtPipeWriteTo(HANDLE pipe, const void* buf, DWORD len
     DWORD put = 0;
     return pipe && WriteFile(pipe, buf, len, &put, nullptr) && put == len;
 }
+static __forceinline bool IvtPipeReadFrom(HANDLE pipe, void* buf, DWORD len);
+static __forceinline bool IvtPipeReadWithinOn(HANDLE pipe, HANDLE stop, void* buf, DWORD len, DWORD ms, bool* timedOut);
+#if DLSSIV_FG
+// The helper's pipe is owned by the 64-bit host. These carry one whole message across that process.
+// A 'g' is buffered here and sent with the read that follows, under one critical section, so a present-thread
+// 'Q' or 'G' cannot land between them. The section is recursive: the write enters and the matching read leaves.
+typedef HRESULT (WINAPI *IvtFgQueryP)(uint64_t* caps, uint32_t* fast, uint32_t* handleType, uint64_t* helper);
+typedef HRESULT (WINAPI *IvtFgIoP)(const void* write, uint32_t writeBytes, void* read, uint32_t readBytes, uint32_t timeoutMs, uint32_t* late);
+typedef HRESULT (WINAPI *IvtFgCloseP)(uint64_t handle);
+DLSSIV_FGDATA static IvtFgQueryP ivtFgQueryFn = nullptr;
+DLSSIV_FGDATA static IvtFgIoP    ivtFgIoFn = nullptr;
+DLSSIV_FGDATA static IvtFgCloseP ivtFgCloseFn = nullptr;
+DLSSIV_FGDATA static bool  ivtFgRelay = false;
+DLSSIV_FGDATA static bool  ivtFgGameFences = false;
+DLSSIV_FGDATA static bool  ivtFgBridgeFlag = false;
+DLSSIV_FGDATA static HANDLE ivtFgHost = nullptr;
+DLSSIV_FGDATA static LONG  ivtFgOffer = 0;          // 0 not asked, 1 the helper offered it, -1 it will not
+DLSSIV_FGDATA static bool  ivtFgNeedBuild = false;
+DLSSIV_FGDATA static UINT  ivtFgBuiltW = 0, ivtFgBuiltH = 0;
+DLSSIV_FGDATA static int   ivtFgBuiltFmt = -1;
+DLSSIV_FGDATA static BYTE  ivtFgHold[512];
+DLSSIV_FGDATA static DWORD ivtFgHoldN = 0;
+DLSSIV_FGDATA static bool  ivtFgHoldLock = false;   // a 'g' is buffered and its Enter is still outstanding
+DLSSIV_FGDATA static CRITICAL_SECTION ivtFgCs;
+DLSSIV_FGDATA static volatile LONG ivtFgCsGate = 0;
+DLSSIV_FGDATA static volatile LONG ivtFgCsReady = 0;
+static void IvtFgEnsureCs()
+{
+    if (ivtFgCsReady) return;
+    if (InterlockedCompareExchange(&ivtFgCsGate, 1, 0) == 0)
+    {
+        InitializeCriticalSection(&ivtFgCs);
+        InterlockedExchange(&ivtFgCsReady, 1);
+    }
+    else while (!ivtFgCsReady) Sleep(0);
+}
+static void IvtFgMarkRebuild() { ivtFgNeedBuild = true; }
+static bool IvtFgBind()
+{
+    if (ivtFgQueryFn && ivtFgIoFn && ivtFgCloseFn) return true;
+    HMODULE m = FeedVkRemoteModule();
+    if (!m) return false;
+    ivtFgQueryFn = (IvtFgQueryP)GetProcAddress(m, "VCB_FgQuery");
+    ivtFgIoFn    = (IvtFgIoP)GetProcAddress(m, "VCB_FgIo");
+    ivtFgCloseFn = (IvtFgCloseP)GetProcAddress(m, "VCB_FgClose");
+    return ivtFgQueryFn && ivtFgIoFn && ivtFgCloseFn;
+}
+static bool IvtPipeWrite(const void* buf, DWORD len)
+{
+    if (!ivtFgRelay) return IvtPipeWriteTo(ivtPipe, buf, len);
+    if (!buf || !len || !ivtFgIoFn) return false;
+    const BYTE* b = (const BYTE*)buf;
+    if (b[0] == 'g')
+    {
+        if (len > sizeof(ivtFgHold)) return false;
+        IvtFgEnsureCs();
+        EnterCriticalSection(&ivtFgCs);
+        if (ivtFgHoldLock) LeaveCriticalSection(&ivtFgCs);
+        memcpy(ivtFgHold, buf, len);
+        ivtFgHoldN = len;
+        ivtFgHoldLock = true;
+        return true;
+    }
+    IvtFgEnsureCs();
+    EnterCriticalSection(&ivtFgCs);
+    uint32_t late = 2;
+    const HRESULT hr = ivtFgIoFn(buf, len, nullptr, 0, 30000, &late);
+    LeaveCriticalSection(&ivtFgCs);
+    return SUCCEEDED(hr) && late == 0;
+}
+static bool IvtPipeReadWithin(void* buf, DWORD len, DWORD ms, bool* timedOut)
+{
+    if (!ivtFgRelay) return IvtPipeReadWithinOn(ivtPipe, nullptr, buf, len, ms, timedOut);
+    if (timedOut) *timedOut = false;
+    if (!buf || !len || !ivtFgIoFn) return false;
+    IvtFgEnsureCs();
+    EnterCriticalSection(&ivtFgCs);
+    const bool held = ivtFgHoldLock;
+    uint32_t late = 2;
+    const HRESULT hr = ivtFgIoFn(held ? ivtFgHold : nullptr, held ? ivtFgHoldN : 0, buf, len, ms, &late);
+    ivtFgHoldN = 0;
+    ivtFgHoldLock = false;
+    LeaveCriticalSection(&ivtFgCs);
+    if (held) LeaveCriticalSection(&ivtFgCs);
+    if (timedOut) *timedOut = (late == 1);
+    return SUCCEEDED(hr) && late == 0;
+}
+#else
 static bool IvtPipeWrite(const void* buf, DWORD len) { return IvtPipeWriteTo(ivtPipe, buf, len); }
+static bool IvtPipeReadWithin(void* buf, DWORD len, DWORD ms, bool* timedOut)
+{
+    return IvtPipeReadWithinOn(ivtPipe, nullptr, buf, len, ms, timedOut);
+}
+#endif
 
 // Reads until the message is whole: a byte-mode pipe may answer a ReadFile short.
 static __forceinline bool IvtPipeReadFrom(HANDLE pipe, void* buf, DWORD len)
@@ -1559,10 +1652,6 @@ static __forceinline bool IvtPipeReadWithinOn(HANDLE pipe, HANDLE stop, void* bu
         if (stop) { if (WaitForSingleObject(stop, 1) == WAIT_OBJECT_0) return false; }
         else Sleep(1);
     }
-}
-static bool IvtPipeReadWithin(void* buf, DWORD len, DWORD ms, bool* timedOut)
-{
-    return IvtPipeReadWithinOn(ivtPipe, nullptr, buf, len, ms, timedOut);
 }
 
 // The caller supplies the frame's own numbers (jitter, near plane, field of view), snapshotted at the post: the body may run
@@ -4402,6 +4491,65 @@ static void IvtCaptureCmd(IvtInjectCmd* c)
     }
 }
 
+#if DLSSIV_FG
+// After a native upscale. The helper already answered its hello, so one query learns whether frame generation was
+// offered. A refusal leaves the upscaler running. False only when that exchange stopped the transport.
+static bool IvtFgAfterUpscale(IDirect3DDevice9* dev, UINT rwHint, UINT rhHint)
+{
+    if (ivtFgOffer < 0) return true;
+    if (ivtFgOffer == 0)
+    {
+        if (!IvtFgBind())
+        {
+            LogRecord("  frame generation: the renderer has no relay for it: off, the upscaler continues");
+            ivtFgOffer = -1;
+            return true;
+        }
+        uint64_t caps = 0, helper = 0;
+        uint32_t fast = 0, handleType = 0;
+        if (FAILED(ivtFgQueryFn(&caps, &fast, &handleType, &helper)))
+        {
+            LogRecord("  frame generation: the renderer's relay did not answer: off, the upscaler continues");
+            ivtFgOffer = -1;
+            return true;
+        }
+        ivtFgBridgeFlag = (fast == 0);
+        if (caps & FEED_CAP_FG_RENDERER)
+        {   // VCRender (2026-12-05): the 64-bit renderer drives frame generation itself, so this side asks nothing and warns about nothing
+            LogRecord("  frame generation: the 64-bit renderer runs it (its host drives the helper); nothing is asked from this side");
+            ivtFgOffer = -1;
+            return true;
+        }
+        FgxOnCaps(caps);
+        if (!(caps & FEED_CAP_FG) || !helper)
+        {
+            ivtFgOffer = -1;
+            return true;
+        }
+        ivtFgHost = (HANDLE)(uintptr_t)helper;
+        ivtFgGameFences = true;
+        if (handleType) ivtImportType = (VkExternalMemoryHandleTypeFlagBits)handleType;
+        IvtFgEnsureCs();
+        ivtFgRelay = true;
+        ivtFgOffer = 1;
+    }
+    VkImage img = VK_NULL_HANDLE;
+    VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
+    UINT w = 0, h = 0;
+    VkFormat fmt = VK_FORMAT_UNDEFINED;
+    if (!dev || !IvtBackbufferInfo(dev, &img, &layout, &w, &h, &fmt)) return true;
+    if (!ivtFgNeedBuild && ivtFgBuiltW == w && ivtFgBuiltH == h && ivtFgBuiltFmt == (int)fmt) return true;
+    const unsigned rw = rwHint ? rwHint : w;
+    const unsigned rh = rhHint ? rhHint : h;
+    if (!FgxAfterBuild(w, h, (int)fmt, rw, rh)) return false;
+    ivtFgBuiltW = w;
+    ivtFgBuiltH = h;
+    ivtFgBuiltFmt = (int)fmt;
+    ivtFgNeedBuild = false;
+    return true;
+}
+#endif
+
 // The injection's body, inline on the render thread or deferred on the worker. Render-thread state travels in the command.
 static void IvtInjectBody(const IvtInjectCmd& c, bool homeInline)
 {
@@ -4570,6 +4718,9 @@ static void IvtInjectBody(const IvtInjectCmd& c, bool homeInline)
             LogRecord("  transport: FIRST NATIVE X64 INJECTION at frame %ld: same frame %llu, %s, %.0f us",
                 static_cast<long>(frames), static_cast<unsigned long long>(n), ::ivtBackendId == 2 ? "XeSS" : ::ivtBackendIsFsr ? "FSR" : "DLSS",
                 ivtQpcFreq ? (double)(t1 - t0) * 1e6 / (double)ivtQpcFreq : 0.0);
+#if DLSSIV_FG
+        if (!IvtFgAfterUpscale(ivtDev, ivtW, ivtH)) return;
+#endif
         return;
     }
 

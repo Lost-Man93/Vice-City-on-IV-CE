@@ -22,7 +22,7 @@ enum Op : uint32_t {
   OpReleaseQueue,         //                                                    (no reply)
   OpLockDevice,           //                                                    (no reply)
   OpUnlockDevice,         //                                                    (no reply)
-  OpCreateSemaphore,      // u32 type, u64 initial -> i32, u64 sem
+  OpCreateSemaphore,      // u32 type, u64 initial, u32 exportHandleTypes (0 = no export) -> i32, u64 sem
   OpDestroySemaphore,     // u64 sem                                            (no reply)
   OpWaitSemaphores,       // u32 flags, u32 n, n*(u64 sem, u64 value), u64 timeout -> i32   (side channel)
   OpSemaphoreCounter,     // u64 sem -> i32, u64 value                                     (side channel)
@@ -31,6 +31,15 @@ enum Op : uint32_t {
   OpDestroyCommandPool,   // u64 pool                                           (no reply)
   OpAllocCommandBuffers,  // u64 pool, u32 level, u32 n -> i32, n*u64 token
   OpQueueSubmit,          // recorded command streams                           (no reply; the host logs a failure)
+  OpGetSemaphoreWin32Handle, // u64 sem, u32 handleType -> i32, u64 handle in the client
+  OpCreateImage,          // format, w, h, usage, flags, externalTypes, type, mips, layers, samples, tiling, sharing, initial -> i32, u64 image
+  OpDestroyImage,         // u64 image                                          (no reply)
+  OpGetImageMemReq,       // u64 image -> i32, u64 size, u64 alignment, u32 typeBits
+  OpAllocMemory,          // u64 size, u32 typeIndex, u64 importHandle, u32 importType, u32 hostLocal, u64 dedicatedImage -> i32, u64 mem
+  OpFreeMemory,           // u64 mem                                            (no reply)
+  OpBindImage,            // u64 image, u64 mem, u64 offset -> i32
+  OpGetMemWin32Props,     // u64 handle, u32 type, u32 hostLocal -> i32, u32 typeBits
+  OpImportSemaphore,      // u64 sem, u64 handle, u32 type, u32 hostLocal -> i32
   OpCount
 };
 
@@ -41,6 +50,7 @@ inline bool hasReply(uint32_t op) {
   switch (op) {
   case OpTransition: case OpFlush: case OpLockQueue: case OpReleaseQueue: case OpLockDevice: case OpUnlockDevice:
   case OpDestroySemaphore: case OpDestroyCommandPool: case OpQueueSubmit:
+  case OpDestroyImage: case OpFreeMemory:
     return false;
   default:
     return true;

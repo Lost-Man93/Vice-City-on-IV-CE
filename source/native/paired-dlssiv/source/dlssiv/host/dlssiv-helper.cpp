@@ -2411,8 +2411,8 @@ static void LogD3D12Runtime()
         !g_agilityAsked[0] ? "" : _stricmp(core, g_agilityAsked) == 0 ? " (the Agility runtime asked)" : " (NOT the Agility runtime asked: the process kept its own)");
 }
 
-// Standalone VC bridge: the paired helper lives in a private plugin folder,
-// while the existing build's licensed vendor libraries stay in game/DLSSIV.
+// Standalone VC bridge: the paired helper lives in plugins\VCRender,
+// and the licensed vendor libraries stay in plugins\VCRender\DLSSIV.
 // Read the Unicode command line rather than round-tripping through main's ACP
 // argv. The retained vendor loader has ANSI file paths, so a path not losslessly
 // representable in the active code page is refused, never silently mangled.
