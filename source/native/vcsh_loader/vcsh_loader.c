@@ -14,6 +14,7 @@
 #include <ctype.h>
 
 #include "startup_log.h"
+#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses in this module are link-time */
 
 static char g_dir[MAX_PATH], g_log[MAX_PATH], g_ini[MAX_PATH];
 static void llog(const char *fmt, ...) {
@@ -24,19 +25,8 @@ static int readable(uintptr_t a, size_t n) {
     if (!VirtualQuery((void *)a, &mi, sizeof mi) || mi.State != MEM_COMMIT || (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return 0;
     return a + n <= (uintptr_t)mi.BaseAddress + mi.RegionSize;
 }
-static int bytes_eq(uintptr_t a, const char *hex) {
-    size_t count = 0;
-    for (const char *q = hex; *q;) { while (*q == ' ') q++; if (!*q) break; count++; q += 2; }
-    if (!readable(a, count)) return 0;
-    const unsigned char *p = (const unsigned char *)a;
-    for (int i = 0; *hex; i++) {
-        while (*hex == ' ') hex++;
-        if (!*hex) break;
-        if (hex[0] != '?') { unsigned v; sscanf(hex, "%2x", &v); if (p[i] != v) return 0; }
-        hex += 2;
-    }
-    return 1;
-}
+/* a = link-time address; Windows' relocation fixups are taken back out before comparing (vc_image.h) */
+static int bytes_eq(uintptr_t a, const char *hex) { return vc_img_match(a, hex); }
 #include "profile_snapshot.h"
 #include "vpad.h"
 #include <objbase.h>
@@ -63,13 +53,14 @@ __attribute__((naked)) static void tick_stub(void) {
     __asm__ volatile("pushal\n\tpushfl\n\tcall vcsh_tick\n\tpopfl\n\tpopal\n\tjmp *vcsh_prev\n");
 }
 static void init(void) {
-    const uintptr_t slot = 0x5C2A41;
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000 ||
+    const uintptr_t slot_link = 0x5C2A41;
+    if (!vc_img_ok() ||
         !bytes_eq(0x86FCE0, "56 8B 35 ?? ?? ?? ?? 85 F6 75 06 33 C0 5E C2 04 00 53 57 8B 7C 24 10") ||
         !bytes_eq(0x5C29D8, "E8 ?? ?? ?? ??") ||
-        !bytes_eq(slot - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") || !bytes_eq(slot + 15, "B9 ?? ?? ?? ?? E8")) {
-        llog("unsupported GTAIV.exe (not CE 1.2.0.59 layout) - inactive, nothing patched"); return;
+        !bytes_eq(slot_link - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") || !bytes_eq(slot_link + 15, "B9 ?? ?? ?? ?? E8")) {
+        llog("unsupported GTAIV.exe (not CE 1.2.0.59 layout) - inactive, nothing patched (%s)", vc_img_status()); return;
     }
+    const uintptr_t slot = VC_VA(slot_link);
     llog("DIAG before INI snapshot"); vc_profile_load(g_ini);
     llog("DIAG after INI snapshot status=%d bytes=%lu", vc_ini_status, vc_ini_len);
     if (vc_ini_status < 0) { llog("settings unreadable or larger than 1 MiB: plugin inactive, no game hooks changed"); return; }

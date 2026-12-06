@@ -146,8 +146,8 @@ static void *__stdcall ph_lookup(uint32_t hash) {          /* replaces the binde
 }
 #ifndef DN_TEST
 static void ph_hook(void) {
-    const uintptr_t site = 0x86E508;
-    if (!bytes_eq(site - 1, "57 E8 ?? ?? ?? ?? 8B D8 85 DB 75 17") || site + 5 + *(int32_t *)(site + 1) != DN_LOOKUP) {
+    const uintptr_t site = VC_VA(0x86E508);
+    if (!bytes_eq(0x86E508 - 1, "57 E8 ?? ?? ?? ?? 8B D8 85 DB 75 17") || site + 5 + *(int32_t *)(site + 1) != VC_VA(DN_LOOKUP)) {
         llog("speaker: script native binder not as expected - phone ring and caller lines stay off the controller"); return;
     }
     for (int i = 0; i < PW_COUNT; i++) if (!(ph_hash[i] = dn_hash_of(ph_wrap[i].name))) { llog("speaker: no hash for %s - phone off", ph_wrap[i].name); return; }
@@ -219,7 +219,7 @@ static DWORD WINAPI x_tv_thread(LPVOID _) {
     return 0;
 }
 static void hb_beat(void) {
-    float sfx = readable(0x1160CAC, 4) ? (float)x_clamp(*(int32_t *)0x1160CAC, 0, 10) / 10.f : 1.f;   /* PREF_SFX_VOLUME 0-10 */
+    float sfx = readable(VC_VA(0x1160CAC), 4) ? (float)x_clamp(*(int32_t *)VC_VA(0x1160CAC), 0, 10) / 10.f : 1.f;   /* PREF_SFX_VOLUME 0-10 */
     void *v = hb_tv_voice;
     if (v && x_tv_ready && hb_wav) {
         XState s; memset(&s, 0, sizeof s); VCALL(v, 25, void (__stdcall *)(void *, XState *, UINT32))(v, &s, 0);

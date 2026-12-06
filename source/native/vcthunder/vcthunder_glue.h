@@ -22,6 +22,7 @@ extern "C" void *vca_proc(const char *name);
 #include <map>
 #include <algorithm>
 #include "thunder_settings.h"
+#include "../vccore/vc_image.h"   /* 2026-12-06: identity of GTAIV.exe at any base */
 
 namespace vct {
 static char plugins[MAX_PATH];                       /* VCCore's folder */
@@ -134,7 +135,8 @@ static bool Begin(HINSTANCE inst, char *dataDir, size_t dataCap) {
     if (!s) return false;
     *s = 0; snprintf(logPath, sizeof logPath, "%s\\VCCore.log", plugins);
     snprintf(game, sizeof game, "%s", plugins); if (char *g = strrchr(game, '\\')) *g = 0;
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000) { Logf("not GTAIV.exe - Project Thunder off"); return false; }
+    /* 2026-12-06: Project Thunder finds its code by pattern at any base; only the identity check stays (vc_image.c) */
+    if (!vc_img_ok()) { Logf("not GTAIV.exe 1.2.0.59 - Project Thunder off (%s)", vc_img_status()); return false; }
     const char *name = "ProjectThunderCE.asi";
     if (GetModuleHandleA(name)) { Logf("a separate %s is loaded - the built-in copy stays off", name); return false; }
     for (const char *dir : { (const char *)plugins, (const char *)game }) {

@@ -24,10 +24,15 @@
  * VCRain (Fusion Rain Droplets, GPL-3.0, C++) attaches last; it hooks its own render/weather sites once.
  * VCThunder (Project Thunder CE, GPL-3.0, C++) attaches FIRST: as the separate ProjectThunderCE.asi it loaded
  * before VCCore, so its frame hook was the innermost link of the 0x5C2A41 chain; first keeps that order.
+ * 2026-12-06 (VCCore 1.7): every module follows GTAIV.exe to wherever it is loaded (vc_image.c). Windows loads
+ * the 1.2.0.59 executable at a random base (ASLR), whichever store sold it; until 1.7 the modules refused any
+ * base but 0x00400000, so they only ever ran under Wine/Proton. The first log line after the version says where
+ * the game is and whether its relocation table was read.
  */
 #include <windows.h>
 #include <string.h>
 #include "startup_log.h"
+#include "vc_image.h"
 
 BOOL WINAPI vcaudioheap_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vccutscene_DllMain(HINSTANCE, DWORD, LPVOID);
@@ -56,7 +61,9 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         *slash = 0;
         snprintf(log, sizeof log, "%s\\VCCore.log", dir);
         DeleteFileA(log);
-        note(log, "VCCore 1.6 (2026-12-02): Project Thunder + VCAudioHeap + VCCutscene + VCMusic + VCScriptHook + native loading handoff + VCAPC + CPU fixes + rain droplets\n");
+        note(log, "VCCore 1.7 (2026-12-06): Project Thunder + VCAudioHeap + VCCutscene + VCMusic + VCScriptHook + native loading handoff + VCAPC + CPU fixes + rain droplets\n");
+        snprintf(line, sizeof line, "image: %s\n", vc_img_status());
+        note(log, line);
         unsigned standalone_count = 0;
         for (unsigned i = 0; i < COUNT; i++) {
             snprintf(path, sizeof path, "%s\\%s", dir, modules[i].file);

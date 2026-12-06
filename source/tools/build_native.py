@@ -160,7 +160,8 @@ def build_core(base, output, library):
          "-c", str(ROOT / "native/vcaudio/vcaudio.c"), "-o", str(obj)])
     objects.append(obj)
     source = ROOT / "native/vccore"
-    for filename in ("vclitter.c", "vclitter_logic.c", "vclitter_sha256.c", "vclitter_integrity.c", "vccore.c"):
+    # vc_image.c (2026-12-06): where GTAIV.exe is loaded (Windows ASLR); every module's addresses go through it
+    for filename in ("vclitter.c", "vclitter_logic.c", "vclitter_sha256.c", "vclitter_integrity.c", "vccore.c", "vc_image.c"):
         obj = work / (Path(filename).stem + ".o")
         run([*base, "-fno-common", "-I" + str(source), "-c", str(source / filename), "-o", str(obj)])
         objects.append(obj)
@@ -201,22 +202,22 @@ def build(args):
             target = build_core(base, output, library)
             name = target.name
         elif module == "vcmusic":
-            name, inputs = "VCMusic.asi", [source / "vcmusic.c", ROOT / "native/vcaudio/vcaudio.c"]
+            name, inputs = "VCMusic.asi", [source / "vcmusic.c", ROOT / "native/vcaudio/vcaudio.c", ROOT / "native/vccore/vc_image.c"]
             flags = ["-I" + str(ROOT / "native/vccore"), "-I" + str(ROOT / "dependencies/minimp3-48e3a08")]
             extra = ["-lole32"]
         elif module == "vcmemory":
             name, inputs = "VCMemory.asi", [source / "vcmemory.c"]
             flags, extra = [], ["-lpsapi"]
         elif module == "vcsh_loader":
-            name, inputs = "VCScriptHook.asi", [source / "vcsh_loader.c"]
-            flags = ["-I" + str(ROOT / "dependencies/opus-1.6/include")]
+            name, inputs = "VCScriptHook.asi", [source / "vcsh_loader.c", ROOT / "native/vccore/vc_image.c"]
+            flags = ["-I" + str(ROOT / "dependencies/opus-1.6/include"), "-I" + str(ROOT / "native/vccore")]
             extra = [str(library), "-lsetupapi", "-lhid", "-lole32", "-lwinmm"]
         elif module == "scripthook":
             name, inputs = "ScriptHook.dll", [source / "vcsh.c", source / "vcsh.def"]
             flags = []
         else:
-            name, inputs = "VCAudioHeap.asi", [source / "vcaudioheap.c"]
-            flags = []
+            name, inputs = "VCAudioHeap.asi", [source / "vcaudioheap.c", ROOT / "native/vccore/vc_image.c"]
+            flags = ["-I" + str(ROOT / "native/vccore")]
         if module != "vccore":
             target = output / name
             command = [*base, *flags, "-shared", "-s", "-o", str(target),
@@ -232,7 +233,8 @@ def build(args):
         report["fixtures"] = []
         for module in ("vcaudioheap", "vccore"):
             fixture = output / (module + "-fixture.exe")
-            fixture_flags = ["-Wno-unused-function"] if module == "vccore" else []
+            fixture_flags = (["-Wno-unused-function"] if module == "vccore" else
+                             ["-DVC_IMAGE_TESTING", "-I" + str(ROOT / "native/vccore"), str(ROOT / "native/vccore/vc_image.c")])
             run([*base, "-s", "-Wall", "-Wextra", "-Werror", *fixture_flags,
                  str(ROOT / "native" / module / "fixture.c"), "-o", str(fixture)])
             normalize_pe_timestamp(fixture)

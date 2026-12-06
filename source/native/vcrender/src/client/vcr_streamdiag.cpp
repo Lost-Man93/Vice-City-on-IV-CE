@@ -14,6 +14,7 @@
 #include "vcr_client.h"
 #include <stdio.h>
 #include <unordered_map>
+#include "../../../vccore/vc_image.h"
 
 namespace vcr {
 
@@ -28,7 +29,8 @@ typedef bool (__attribute__((thiscall)) *LoadFn)(void* self, void* req, void* en
 typedef bool (__cdecl *RscFn)(void* a, void* b, uint32_t c);
 typedef void* (__cdecl *RawFn)(uint32_t a, uint32_t b);
 
-static uintptr_t g_dd;   // 0 in the game; the isolated test maps stand-ins elsewhere (address A lives at A + g_dd)
+static uintptr_t g_dd;   // address A lives at A + g_dd: where Windows put GTAIV.exe minus 0x400000, or the isolated test's stand-ins
+static bool g_live;      // running in GTAIV.exe (not the isolated test)
 static volatile LONG g_rscFirstFail, g_rscRetries, g_rawFirstFail, g_rawRetries, g_loadFail, g_loads, g_diagState;
 static std::unordered_map<uint32_t, uint32_t>* g_failsByIndex;
 static CRITICAL_SECTION g_diagLock;
@@ -63,7 +65,7 @@ static bool __attribute__((fastcall)) loadWrap(void* self, void*, void* req, voi
   LeaveCriticalSection(&g_diagLock);
   if (n <= 60 || n % 100 == 0 || same == 10 || same == 100) {
     uint32_t c[9] = {}; uint32_t un = 0, gap = 0;
-    if (!g_dd && readable(kManager + 0x20, sizeof c)) memcpy(c, (const void*) (kManager + 0x20), sizeof c);
+    if (g_live && readable(kManager + g_dd + 0x20, sizeof c)) memcpy(c, (const void*) (kManager + g_dd + 0x20), sizeof c);
     budgetAddress(un, gap);
     log("[streaming] LOAD FAILED #%ld: resource #%u (%s, virtual %u KiB, physical %u KiB), its failure %u; "
         "virtual heap %u of %u MiB used, physical %u MiB used, %d MiB available; address %u MiB unmapped, gap %u MiB; "
@@ -83,7 +85,8 @@ void streamDiagStart() {
   if (!GetPrivateProfileIntW(L"Streaming", L"Diagnostics", 1, ini)) { log("[streaming] diagnostics off (VCRender.ini [Streaming] Diagnostics=0)"); return; }
   wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
   const wchar_t* nm = wcsrchr(exe, L'\\'); nm = nm ? nm + 1 : exe;
-  if (_wcsicmp(nm, L"GTAIV.exe") != 0 || (uintptr_t) GetModuleHandleW(nullptr) != 0x400000) return;
+  if (_wcsicmp(nm, L"GTAIV.exe") != 0 || !vc_img_ok()) return;   // any load address (vc_image.c); was 0x400000 only
+  g_dd = vc_img_delta(); g_live = true;
   InitializeCriticalSection(&g_diagLock);
   if (patchAll() == 1) {
     InterlockedExchange(&g_diagState, 2);

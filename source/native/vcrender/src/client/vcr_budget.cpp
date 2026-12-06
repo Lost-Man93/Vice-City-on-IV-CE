@@ -19,6 +19,7 @@
 // A watcher switches the extra off while the 32-bit address space runs low and back on with hysteresis.
 #include "vcr_client.h"
 #include "../shared/vcr_maps.h"
+#include "../../../vccore/vc_image.h"
 #include <stdio.h>
 #include <wchar.h>
 
@@ -67,7 +68,8 @@ static BudgetCfg g_bc;
 static volatile LONG g_bstate;      // 0 not tried, 1 waiting for the game code, 2 installed, -1 not installed
 static volatile LONG g_open;        // extra currently applied
 static int g_tries;
-static uintptr_t g_delta;           // 0 in the game; the isolated test maps its stand-in elsewhere
+static uintptr_t g_delta;           // where Windows put GTAIV.exe minus 0x400000 (0 under Wine/Proton); the isolated test
+                                    // maps its stand-in elsewhere. The checked head and the call sites hold no relocated bytes.
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static void readBudgetCfg() {
@@ -171,10 +173,16 @@ static void tryInstall(bool lastChance) {
   }
 }
 
+// GTAIV.exe 1.2.0.59 wherever it is loaded (vc_image.c). Until 2026-12-06 this required 0x400000, which only Wine and
+// Proton give: Windows relocates the exe (DYNAMIC_BASE), so the budget never ran on Windows.
 static bool isGame() {
   wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
   const wchar_t* n = wcsrchr(exe, L'\\'); n = n ? n + 1 : exe;
-  return _wcsicmp(n, L"GTAIV.exe") == 0 && (uintptr_t) GetModuleHandleW(nullptr) == 0x400000;
+  if (_wcsicmp(n, L"GTAIV.exe") != 0) return false;
+  log("[image] %s", vc_img_status());
+  if (!vc_img_ok()) return false;
+  g_delta = vc_img_delta();
+  return true;
 }
 
 // Called once VCRender is the game's renderer (first Direct3DCreate9 with the host connected).

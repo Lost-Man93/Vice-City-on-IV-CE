@@ -6,6 +6,7 @@
 #include <deque>
 #include <string>
 #include "../shared/vcr_maps.h"
+#include "../../../vccore/vc_image.h"
 
 namespace vcr {
 
@@ -248,8 +249,8 @@ void waitFrameCompleted(uint32_t scId, int32_t frame) {
 static void streamingReport() {
   wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
   const wchar_t* n = wcsrchr(exe, L'\\'); n = n ? n + 1 : exe;
-  if (_wcsicmp(n, L"GTAIV.exe") != 0) return;
-  const uintptr_t at = 0x103E8F0;
+  if (_wcsicmp(n, L"GTAIV.exe") != 0 || !vc_img_ok()) return;
+  const uintptr_t at = VC_VA(0x103E8F0);   // any load address (vc_image.c, 2026-12-06)
   MEMORY_BASIC_INFORMATION mi;
   if (!VirtualQuery((void*) at, &mi, sizeof mi) || mi.State != MEM_COMMIT || (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return;
   uint32_t v[9]; memcpy(v, (const void*) at, sizeof v);
@@ -502,6 +503,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     g_self = inst; DisableThreadLibraryCalls(inst);
     InitializeCriticalSectionAndSpinCount(&vcr::g_lock, 4000);
     InitializeCriticalSection(&vcr::g_logLock);
+    vc_img_ok();   // where GTAIV.exe is: decided once here, before any VCRender thread asks (vc_image.c is not thread-safe)
   } else if (reason == DLL_PROCESS_DETACH) {
     vcr::g_shuttingDown = true;
   }

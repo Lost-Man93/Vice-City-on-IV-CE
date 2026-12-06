@@ -22,6 +22,7 @@
 #include <string.h>
 #include "startup_log.h"
 #include "ce_contract.h"
+#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
 
 #define VA_MODEL_HASH 0x2189d250u      /* joaat("apc") */
 #define VA_POOL_ADDRESS 0x012e22a4u    /* CPool<CVehicle>* (see GET_CAR_MODEL impl 0xbca830) */
@@ -32,7 +33,7 @@ typedef struct { void *ret; uint32_t argc; void *args; uint32_t datacount;
     uint32_t fix[4]; uint8_t tmp[0x40]; uint32_t buf[32]; } VaCtx;
 typedef void (__cdecl *VaNative)(VaCtx *);
 typedef VaNative (__stdcall *VaLookup)(uint32_t);
-static VaLookup va_lookup=(VaLookup)0x86fce0u;
+static VaLookup va_lookup;   /* VC_VA(0x86fce0), set by va_apply */
 static VaNative va_natives[VA_COUNT];
 enum { VA_EXISTS, VA_MODEL, VA_DEAD, VA_PROOFS, VA_DAMAGE, VA_TYRES,
        VA_VISIBLE, VA_STRONG, VA_BODY_GET, VA_ENGINE_GET, VA_TANK_GET,
@@ -62,8 +63,9 @@ static int va_readable(uintptr_t address,size_t bytes) {
     uintptr_t end=(uintptr_t)mi.BaseAddress+mi.RegionSize;
     return end>=address && bytes<=end-address;
 }
+/* address = link-time; Windows' relocation fixups are taken back out before comparing (vc_image.h) */
 static int va_bytes(uintptr_t address,const void *expected,size_t bytes) {
-    return va_readable(address,bytes) && !memcmp((void *)address,expected,bytes);
+    return vc_img_eq(address,expected,bytes);
 }
 static uint32_t va_call(unsigned id,unsigned argc,const uint32_t *args) {
     VaCtx c;memset(&c,0,sizeof c);c.ret=c.args=c.buf;c.argc=argc;
@@ -83,11 +85,11 @@ static int va_resolve(void) {
     }
     for(unsigned i=0;i<VA_COUNT;i++) {
         VaNative native=va_lookup(va_contracts[i].hash);
-        if((uintptr_t)native!=va_contracts[i].handler) {
+        if((uintptr_t)native!=VC_VA(va_contracts[i].handler)) {
             char line[128];
             snprintf(line,sizeof line,"INACTIVE: native %08lX resolves to %08lX, expected %08lX; nothing changed.\n",
                      (unsigned long)va_contracts[i].hash,(unsigned long)(uintptr_t)native,
-                     (unsigned long)va_contracts[i].handler);
+                     (unsigned long)VC_VA(va_contracts[i].handler));
             va_note(line);va_ready=-1;return 0;
         }
         va_natives[i]=native;
@@ -131,7 +133,7 @@ static void va_protect(uint32_t handle) {
 /* Validate the pool header and its flag/storage spans only when the pool
  * pointer or shape changes. Pools are created once at startup. */
 static int va_pool_current(VaPool *out) {
-    uintptr_t address=*(uintptr_t *)VA_POOL_ADDRESS;
+    uintptr_t address=*(uintptr_t *)VC_VA(VA_POOL_ADDRESS);
     if(!address)return 0;
     if(address==va_pool_address&&!memcmp((void *)address,&va_pool,sizeof va_pool)) {*out=va_pool;return 1;}
     va_pool_address=0;
@@ -145,7 +147,7 @@ static int va_pool_current(VaPool *out) {
 }
 static int va_is_apc(int16_t model_index) {
     if(model_index<0)return 0;
-    uintptr_t model=*(uintptr_t *)(VA_MODEL_TABLE+4u*(unsigned)model_index);
+    uintptr_t model=*(uintptr_t *)VC_VA(VA_MODEL_TABLE+4u*(unsigned)model_index);
     if(!model)return 0;
     if(va_model_seen[model_index]!=model) {
         if(!va_readable(model+0x3c,4))return 0;  /* not cached; retried next frame */
@@ -170,7 +172,7 @@ void vcapc_tick(void) {
         va_protect(((uint32_t)i<<8)|generation);
         /* The natives above never create or delete vehicles; stop if the pool
          * changed anyway and take a fresh snapshot next frame. */
-        if(*(uintptr_t *)VA_POOL_ADDRESS!=va_pool_address)return;
+        if(*(uintptr_t *)VC_VA(VA_POOL_ADDRESS)!=va_pool_address)return;
     }
 }
 __attribute__((naked)) static void va_tick_stub(void) {
@@ -179,7 +181,7 @@ __attribute__((naked)) static void va_tick_stub(void) {
 
 enum va_result {VA_ACTIVE,VA_WRONG_IMAGE,VA_WRONG_CODE,VA_PROTECT_FAILED};
 static enum va_result va_apply(uint8_t *base) {
-    if((uintptr_t)base!=0x400000u||!va_readable((uintptr_t)base,0x1000))return VA_WRONG_IMAGE;
+    if(!vc_img_ok()||(uintptr_t)base!=vc_img_base()||!va_readable((uintptr_t)base,0x1000))return VA_WRONG_IMAGE;
     IMAGE_DOS_HEADER *dos=(void *)base;
     if(dos->e_magic!=IMAGE_DOS_SIGNATURE||dos->e_lfanew<=0||dos->e_lfanew>0x1000-(LONG)sizeof(IMAGE_NT_HEADERS32))return VA_WRONG_IMAGE;
     IMAGE_NT_HEADERS32 *pe=(void *)(base+dos->e_lfanew);
@@ -189,22 +191,23 @@ static enum va_result va_apply(uint8_t *base) {
     /* Attach-time guards use only code that is plain in the EXE file. */
     if(!va_bytes(0x86fce0,va_native_lookup,sizeof va_native_lookup)||
        !va_bytes(0xbca830,va_model_lookup,sizeof va_model_lookup))return VA_WRONG_CODE;
-    memcpy(&va_table,(void *)(0x86fce0u+3),4);  /* MOV ESI,[table] operand, guarded above */
+    memcpy(&va_table,(void *)VC_VA(0x86fce0u+3),4);  /* MOV ESI,[table] operand, guarded above; live (already relocated) */
+    va_lookup=(VaLookup)VC_VA(0x86fce0u);
     for(unsigned i=0;i<VA_COUNT;i++)if(!va_bytes(va_contracts[i].handler,va_contracts[i].code,va_contracts[i].bytes))return VA_WRONG_CODE;
     /* Pool pointer and the whole int16-indexed model table are static .data. */
-    if(!va_readable(VA_POOL_ADDRESS,4)||!va_readable(VA_MODEL_TABLE,4u*VA_MODEL_SLOTS))return VA_WRONG_CODE;
-    if(!va_readable(VA_SLOT-5,26)||*(uint8_t *)(VA_SLOT-5)!=0xe8||*(uint8_t *)VA_SLOT!=0xe8||
-       *(uint8_t *)(VA_SLOT+5)!=0xe8||*(uint8_t *)(VA_SLOT+10)!=0xe8||
-       *(uint8_t *)(VA_SLOT+15)!=0xb9||*(uint8_t *)(VA_SLOT+20)!=0xe8)return VA_WRONG_CODE;
-    uintptr_t previous=VA_SLOT+5+*(int32_t *)(VA_SLOT+1);
+    if(!va_readable(VC_VA(VA_POOL_ADDRESS),4)||!va_readable(VC_VA(VA_MODEL_TABLE),4u*VA_MODEL_SLOTS))return VA_WRONG_CODE;
+    /* the same six opcodes as before (CALL x4, MOV ECX, CALL), as one pattern */
+    if(!vc_img_match(VA_SLOT-5,"E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 ?? ?? ?? ?? E8"))return VA_WRONG_CODE;
+    const uintptr_t slot=VC_VA(VA_SLOT);
+    uintptr_t previous=slot+5+*(int32_t *)(slot+1);
     if(!va_readable(previous,1))return VA_WRONG_CODE;
     DWORD old,ignored;
-    if(!VirtualProtect((void *)VA_SLOT,5,PAGE_EXECUTE_READWRITE,&old))return VA_PROTECT_FAILED;
+    if(!VirtualProtect((void *)slot,5,PAGE_EXECUTE_READWRITE,&old))return VA_PROTECT_FAILED;
     vcapc_previous=previous;
-    int32_t relative=(int32_t)((uintptr_t)va_tick_stub-(VA_SLOT+5));
-    memcpy((void *)(VA_SLOT+1),&relative,4);
-    FlushInstructionCache(GetCurrentProcess(),(void *)VA_SLOT,5);
-    VirtualProtect((void *)VA_SLOT,5,old,&ignored);
+    int32_t relative=(int32_t)((uintptr_t)va_tick_stub-(slot+5));
+    memcpy((void *)(slot+1),&relative,4);
+    FlushInstructionCache(GetCurrentProcess(),(void *)slot,5);
+    VirtualProtect((void *)slot,5,old,&ignored);
     va_enabled=1;return VA_ACTIVE;
 }
 BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved) {
@@ -216,7 +219,7 @@ BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved) {
         if(slash&&(size_t)(slash-path)+sizeof "\\VCCore.log"<=sizeof path) {   /* 2026-12-02 consolidation: one log (VCCore.log, appended, prefixed) and one settings file (VCCore.ini) */
             strcpy(slash,"\\VCCore.log");memcpy(va_log,path,strlen(path)+1);
         }
-        enum va_result result=va_apply((uint8_t *)GetModuleHandleA(NULL));
+        enum va_result result=va_apply((uint8_t *)vc_img_base());
         if(va_log[0]) {
             static const char *messages[]={"ACTIVE: APC/Rhino native invulnerability; fresh vehicle-pool generations each frame; existing wrecks excluded.\n",
                 "INACTIVE: unsupported executable layout.\n","INACTIVE: CE pool/native/frame contract differs; no hook installed.\n",
@@ -225,7 +228,7 @@ BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved) {
             int len=snprintf(line,sizeof line,"%s",messages[result]);
             if(result==VA_ACTIVE)
                 len+=snprintf(line+len,sizeof line-(size_t)len,"chained at 005C2A41 (previous target %08lX)\n",(unsigned long)vcapc_previous);
-            vc_write_log(va_log,line,(DWORD)strlen(line),0);
+            vc_write_log(va_log,line,(DWORD)strlen(line),1);   /* append: 0 truncated VCCore.log, erasing every earlier module's lines (fixed 2026-12-06) */
         }
     }
     return TRUE;

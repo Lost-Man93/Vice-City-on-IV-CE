@@ -7,9 +7,10 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
     (void)reserved;
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(instance);
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000u)
+    /* 2026-12-06: any base GTAIV.exe is loaded at (Windows ASLR), not only 0x00400000 (vc_image.c) */
+    if (!vc_img_ok())
         result = AH_WRONG_IMAGE;
-    else result = ah_apply((unsigned char *)GetModuleHandleA(NULL));
+    else result = ah_apply((unsigned char *)vc_img_base());
     if (!GetModuleFileNameA(instance, path, sizeof path)) return TRUE;
     char *slash = strrchr(path, '\\');
     if (!slash || (size_t)(slash - path) + sizeof "\\VCCore.log" > sizeof path)

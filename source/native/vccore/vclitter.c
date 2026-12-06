@@ -10,8 +10,9 @@
 #include "vclitter_logic.h"
 #include "vclitter_contract.h"
 #include "vclitter_map.h"
+#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
 #ifndef VCLITTER_ADDRESS
-#define VCLITTER_ADDRESS(a) (a)
+#define VCLITTER_ADDRESS(a) VC_VA(a)
 #endif
 #define LN_WORD(a) (*(uint32_t *)(uintptr_t)VCLITTER_ADDRESS(a))
 #define LN_FLOAT(a) (*(float *)(uintptr_t)VCLITTER_ADDRESS(a))
@@ -44,10 +45,11 @@ static int ln_readable(uintptr_t p,size_t n) {
     uintptr_t end=(uintptr_t)m.BaseAddress+m.RegionSize;
     return end>=p&&n<=end-p;
 }
-static int ln_bytes(uintptr_t p,const void *b,size_t n){return ln_readable(p,n)&&!memcmp((void *)p,b,n);}
+/* p = link-time address; Windows' relocation fixups are taken back out before comparing (vc_image.h) */
+static int ln_bytes(uintptr_t p,const void *b,size_t n){return vc_img_eq(p,b,n);}
 static int ln_resolve(void) {
     if(ln_ready)return ln_ready>0;
-    if((uintptr_t)GetModuleHandleA(NULL)!=0x400000u||
+    if(!vc_img_ok()||
        !ln_bytes(0x86fce0,ln_lookup,sizeof ln_lookup)||
        !ln_bytes(0x86d060,ln_thread,sizeof ln_thread)||
        !ln_bytes(0x9c37d0,ln_cutscene,sizeof ln_cutscene)||
@@ -55,18 +57,18 @@ static int ln_resolve(void) {
        !ln_bytes(0xbd5f50,ln_create,sizeof ln_create)||
        !ln_bytes(0xbd6430,ln_cleanup,sizeof ln_cleanup)||
        !ln_bytes(0xbd5b90,ln_remove,sizeof ln_remove)||
-       !ln_bytes(0xa9f4d0,ln_allocator,sizeof ln_allocator)||!ln_readable(0x1398610,4)||
+       !ln_bytes(0xa9f4d0,ln_allocator,sizeof ln_allocator)||!ln_readable(VC_VA(0x1398610),4)||
        !ln_bytes(0x5c0c16,ln_manager_create,sizeof ln_manager_create)||
-       !ln_readable(0x1bb54dc,4)||!ln_readable(0x129475c,4)||
-       !ln_readable(0x12ddeb4,4)||!ln_readable(0x12bd0c4,4)||!ln_readable(0x1b4af20,4)) {
+       !ln_readable(VC_VA(0x1bb54dc),4)||!ln_readable(VC_VA(0x129475c),4)||
+       !ln_readable(VC_VA(0x12ddeb4),4)||!ln_readable(VC_VA(0x12bd0c4),4)||!ln_readable(VC_VA(0x1b4af20),4)) {
         ln_ready=-1;vclitter_note("INACTIVE: unsupported CE litter/native ABI; no effects changed.\n");return 0;
     }
     if(!LN_WORD(0x1b4af20))return 0; /* Native table not built yet. */
-    LnLookup lookup=(LnLookup)0x86fce0u;
+    LnLookup lookup=(LnLookup)VC_VA(0x86fce0u);
     for(unsigned i=0;i<LN_COUNT;i++) {
         LnNative f=lookup(ln_contracts[i].hash);
-        if((uintptr_t)f!=ln_contracts[i].handler||
-           !ln_bytes((uintptr_t)f,ln_contracts[i].code,ln_contracts[i].bytes)) {
+        if((uintptr_t)f!=VC_VA(ln_contracts[i].handler)||
+           !ln_bytes(ln_contracts[i].handler,ln_contracts[i].code,ln_contracts[i].bytes)) {
             ln_ready=-1;vclitter_note("INACTIVE: required litter native differs; no effects changed.\n");return 0;
         }
         ln_natives[i]=f;

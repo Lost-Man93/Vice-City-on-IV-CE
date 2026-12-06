@@ -19,11 +19,20 @@ static void seed(unsigned char *b) {
     memcpy(b + AH_NORMAL_RVA - 1, ah_capacity_code, sizeof ah_capacity_code);
     memcpy(b + 0x4850a0, ah_allocator_code, sizeof ah_allocator_code);
 }
+/* GTAIV.exe 1.2.0.59's own fixups inside the allocator contract (read from the file's .reloc, 2026-12-06):
+ * the two absolute operands of MOV ECX,[0115A3F4] and ADD [0115A3FC],EDX. The capacity operands have none. */
+static const uint32_t fixups[] = { 0x4850a6u, 0x4850acu };
+static void relocate(unsigned char *b) {        /* what the Windows loader does to a moved image */
+    uint32_t delta = (uint32_t)(uintptr_t)b - VC_LINK_BASE;
+    for (unsigned i = 0; i < 2; i++) { uint32_t v; memcpy(&v, b + fixups[i], 4); v += delta; memcpy(b + fixups[i], &v, 4); }
+}
 int main(int argc, char **argv) {
     unsigned char *b = VirtualAlloc(NULL, AH_IMAGE_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     unsigned char *before = malloc(AH_IMAGE_SIZE);
     DWORD old; MEMORY_BASIC_INFORMATION mbi;
     check(b && before, "fixture image allocation");
+    check((uintptr_t)b != VC_LINK_BASE, "fixture image is not at the link address (so it is a moved image)");
+    vc_img_test_attach((uintptr_t)b, NULL, 0);
     seed(b); memcpy(before, b, AH_IMAGE_SIZE);
     check(VirtualProtect(b + 0x4c1000, 0x1000, PAGE_EXECUTE_READ, &old), "make text read-only");
     check(ah_apply(b) == AH_APPLIED, "valid CE fixture patched before init");
@@ -50,12 +59,26 @@ int main(int argc, char **argv) {
     seed(b); b[0] = 0; memcpy(before, b, AH_IMAGE_SIZE);
     check(ah_apply(b) == AH_WRONG_IMAGE, "unsupported image refused");
     check(!memcmp(before, b, AH_IMAGE_SIZE), "unsupported image unmodified");
+    /* Relocated like Windows does (ASLR): the operands hold address + delta and the fixup list says where. */
+    vc_img_test_attach((uintptr_t)b, fixups, 2);
+    seed(b); relocate(b); memcpy(before, b, AH_IMAGE_SIZE);
+    check(ah_apply(b) == AH_APPLIED, "relocated CE image patched (fixups taken back out before comparing)");
+    check(*(uint32_t *)(b + AH_NORMAL_RVA) == AH_TARGET && *(uint32_t *)(b + AH_SMALL_RVA) == AH_TARGET, "relocated: both capacities");
+    memcpy(before + AH_NORMAL_RVA, b + AH_NORMAL_RVA, 4); memcpy(before + AH_SMALL_RVA, b + AH_SMALL_RVA, 4);
+    check(!memcmp(before, b, AH_IMAGE_SIZE), "relocated: only the two capacity operands changed");
+    seed(b); memcpy(before, b, AH_IMAGE_SIZE);   /* fixup list present but operands not moved: not what Windows makes */
+    check(ah_apply(b) == AH_WRONG_CODE, "unmoved operands under a moved base refused");
+    check(!memcmp(before, b, AH_IMAGE_SIZE), "refusal writes nothing");
+    vc_img_test_attach((uintptr_t)b, NULL, 0);
+    seed(b); relocate(b); memcpy(before, b, AH_IMAGE_SIZE);   /* moved operands but no fixup list */
+    check(ah_apply(b) == AH_WRONG_CODE, "moved operands without their fixups refused");
+    check(!memcmp(before, b, AH_IMAGE_SIZE), "refusal writes nothing");
     if (argc == 2) {
         HMODULE dll = LoadLibraryA(argv[1]);
         check(dll != NULL, "production DLL loads on unsupported host");
         FreeLibrary(dll);
     }
     VirtualFree(b, 0, MEM_RELEASE); free(before);
-    puts("PASS: both capacities, exact mutation scope, read-only protection restore, repeat/mismatch/late-load guards and production DLL load.");
+    puts("PASS: both capacities, exact mutation scope, read-only protection restore, repeat/mismatch/late-load guards, relocated image (Windows ASLR) and production DLL load.");
     return 0;
 }

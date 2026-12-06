@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <stdint.h>
 #include <string.h>
+#include "vc_image.h"
 
 #define AH_NORMAL_RVA 0x4c158cu
 #define AH_SMALL_RVA  0x4c15a3u
@@ -31,7 +32,9 @@ static const unsigned char ah_allocator_code[] = {
     0x52,0xff,0x50,0x08,0xc3
 };
 
-/* Called synchronously by the early ASI loader, before audio initialization.
+/* base is where vc_image.c found GTAIV.exe (the fixture attaches its own buffer there). The allocator contract
+ * holds two absolute operands, compared with Windows' relocation fixups taken back out (vc_image.h).
+ * Called synchronously by the early ASI loader, before audio initialization.
  * No background poll can race the initialization routine or claim a late patch.
  * Both branch constants occupy one memory-protection region and change together.
  */
@@ -40,7 +43,7 @@ static enum ah_result ah_apply(unsigned char *base) {
     IMAGE_NT_HEADERS32 *pe;
     unsigned char *code = base + AH_NORMAL_RVA - 1;
     DWORD old, ignored;
-    if (!base || dos->e_magic != IMAGE_DOS_SIGNATURE ||
+    if (!base || (uintptr_t)base != vc_img_base() || dos->e_magic != IMAGE_DOS_SIGNATURE ||
         dos->e_lfanew <= 0 || dos->e_lfanew > 0x1000)
         return AH_WRONG_IMAGE;
     pe = (IMAGE_NT_HEADERS32 *)(base + dos->e_lfanew);
@@ -51,8 +54,8 @@ static enum ah_result ah_apply(unsigned char *base) {
         pe->OptionalHeader.SizeOfImage != AH_IMAGE_SIZE ||
         !(pe->FileHeader.Characteristics & IMAGE_FILE_LARGE_ADDRESS_AWARE))
         return AH_WRONG_IMAGE;
-    if (memcmp(code, ah_capacity_code, sizeof ah_capacity_code) ||
-        memcmp(base + 0x4850a0, ah_allocator_code, sizeof ah_allocator_code))
+    if (!vc_img_eq(VC_LINK_BASE + AH_NORMAL_RVA - 1, ah_capacity_code, sizeof ah_capacity_code) ||
+        !vc_img_eq(VC_LINK_BASE + 0x4850a0, ah_allocator_code, sizeof ah_allocator_code))
         return AH_WRONG_CODE;
     if (*(volatile uint32_t *)(base + AH_HEAP_RVA) ||
         *(volatile uint32_t *)(base + AH_BLOCK_RVA) ||

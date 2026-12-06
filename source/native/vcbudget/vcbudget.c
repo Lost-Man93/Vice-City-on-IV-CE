@@ -8,6 +8,12 @@ address space runs low. It does not start a renderer, an upscaler, or snow.
 
 If the 13 call sites already point somewhere else (VCRender got there first),
 this leaves them alone so the extra is not added twice.
+
+2026-12-06: the addresses below are link-time. Windows loads GTAIV.exe 1.2.0.59 at
+a random base (ASLR), from Steam or the Rockstar launcher alike, and this plugin
+used to refuse any base but 0x400000 (and any file name but GTAIV.exe), so it only
+ran under Wine/Proton. vc_image.c (shared with VCCore) now finds the game wherever
+it is; the identity check is the executable's header, not its name or address.
 */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -15,6 +21,7 @@ this leaves them alone so the extra is not added twice.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../vccore/vc_image.h"
 
 float vcrBudgetExtra = 0.0f;
 uintptr_t vcrAvailTarget = 0x427E40;
@@ -121,36 +128,47 @@ static int addressRoom(uint64_t *unmapped, uint64_t *gap) {
     if (f != INVALID_HANDLE_VALUE) {
       size_t cap = 1 << 20, len = 0;
       char *buf = (char *) malloc(cap);
-      for (;;) {
+      /* A failed grow must keep the old block. A truncated maps file would
+         under-count free space, so that path falls through to VirtualQuery. */
+      int complete = buf != NULL;
+      while (complete) {
         DWORD n = 0;
-        if (len + 65536 > cap) { cap *= 2; buf = (char *) realloc(buf, cap); }
+        if (len + 65536 > cap) {
+          char *grown = (char *) realloc(buf, cap * 2);
+          if (!grown) { complete = 0; break; }
+          buf = grown;
+          cap *= 2;
+        }
         if (!ReadFile(f, buf + len, 65536, &n, NULL) || n == 0) break;
         len += n;
       }
       CloseHandle(f);
-      buf[len < cap ? len : cap - 1] = 0;
-      const uint64_t top = 0x100000000ull;
-      uint64_t prev = 0x10000;
-      for (char *line = buf; line && *line; ) {
-        char *next = strchr(line, '\n');
-        if (next) *next++ = 0;
-        char *dash = strchr(line, '-');
-        if (dash) {
-          uint64_t a = strtoull(line, NULL, 16), b = strtoull(dash + 1, NULL, 16);
-          if (a < top) {
-            if (b > top) b = top;
-            if (a > prev) {
-              uint64_t g = a - prev;
-              *unmapped += g;
-              if (g > *gap) *gap = g;
+      if (!complete) free(buf);
+      else {
+        buf[len < cap ? len : cap - 1] = 0;
+        const uint64_t top = 0x100000000ull;
+        uint64_t prev = 0x10000;
+        for (char *line = buf; line && *line; ) {
+          char *next = strchr(line, '\n');
+          if (next) *next++ = 0;
+          char *dash = strchr(line, '-');
+          if (dash) {
+            uint64_t a = strtoull(line, NULL, 16), b = strtoull(dash + 1, NULL, 16);
+            if (a < top) {
+              if (b > top) b = top;
+              if (a > prev) {
+                uint64_t g = a - prev;
+                *unmapped += g;
+                if (g > *gap) *gap = g;
+              }
+              if (b > prev) prev = b;
             }
-            if (b > prev) prev = b;
           }
+          line = next;
         }
-        line = next;
+        free(buf);
+        return 1;
       }
-      free(buf);
-      return 1;
     }
   }
   MEMORY_BASIC_INFORMATION mi;
@@ -200,26 +218,31 @@ static DWORD WINAPI watchThread(void *unused) {
 }
 
 static int patchSites(char *why, size_t whyLen) {
-  if (!readable(kAvail, sizeof kAvailHead) || memcmp((const void *) kAvail, kAvailHead, sizeof kAvailHead) != 0) {
+  if (!vc_img_eq(kAvail, kAvailHead, sizeof kAvailHead)) {
     snprintf(why, whyLen, "routine at 0x427E40 is not GTA IV 1.2.0.59 yet");
     return 0;
   }
-  const uintptr_t wrap = (uintptr_t) &vcrAvailWrap;
+  const uintptr_t wrap = (uintptr_t) &vcrAvailWrap, avail = VC_VA(kAvail);
   for (int i = 0; i < 13; i++) {
-    uintptr_t s = kSites[i];
+    /* stock: CALL 0x427E40 (a relative call: the same bytes at any base) */
+    uint8_t stock[5] = {0xE8};
+    int32_t rel = (int32_t) (kAvail - (kSites[i] + 5));
+    memcpy(stock + 1, &rel, 4);
+    if (vc_img_eq(kSites[i], stock, sizeof stock)) continue;
+    uintptr_t s = VC_VA(kSites[i]);
     if (!readable(s, 5) || *(const uint8_t *) s != 0xE8) {
-      snprintf(why, whyLen, "0x%X is not a call", (unsigned) s);
+      snprintf(why, whyLen, "0x%X is not a call", (unsigned) kSites[i]);
       return -1;
     }
     uintptr_t t = callTarget(s);
-    if (t != kAvail && t != wrap) {
-      snprintf(why, whyLen, "call at 0x%X already goes to 0x%X", (unsigned) s, (unsigned) t);
+    if (t != wrap) {   /* ours already (a second patchSites) is fine; anything else is another plugin's */
+      snprintf(why, whyLen, "call at 0x%X already goes to 0x%X", (unsigned) kSites[i], (unsigned) VC_LINK(t));
       return -2;
     }
   }
-  vcrAvailTarget = kAvail;
+  vcrAvailTarget = avail;
   for (int i = 0; i < 13; i++) {
-    uintptr_t s = kSites[i];
+    uintptr_t s = VC_VA(kSites[i]);
     DWORD old = 0;
     if (!VirtualProtect((void *) (s + 1), 4, PAGE_EXECUTE_READWRITE, &old)) {
       snprintf(why, whyLen, "VirtualProtect 0x%X failed %lu", (unsigned) s, GetLastError());
@@ -229,7 +252,7 @@ static int patchSites(char *why, size_t whyLen) {
     DWORD ignored = 0;
     VirtualProtect((void *) (s + 1), 4, old, &ignored);
   }
-  FlushInstructionCache(GetCurrentProcess(), (void *) kSites[0], kSites[12] + 5 - kSites[0]);
+  FlushInstructionCache(GetCurrentProcess(), (void *) VC_VA(kSites[0]), kSites[12] + 5 - kSites[0]);
   return 1;
 }
 
@@ -253,13 +276,16 @@ static DWORD WINAPI installThread(void *unused) {
     logline("[budget] VCRender is enabled; it owns the texture budget");
     return 0;
   }
-  wchar_t exe[MAX_PATH];
-  GetModuleFileNameW(NULL, exe, MAX_PATH);
-  const wchar_t *n = wcsrchr(exe, L'\\');
-  n = n ? n + 1 : exe;
-  if (_wcsicmp(n, L"GTAIV.exe") != 0 || (uintptr_t) GetModuleHandleW(NULL) != 0x400000) {
-    logline("[budget] not GTAIV.exe at 0x400000; texture budget unchanged");
+  if (!vc_img_ok()) {
+    char line[260];
+    snprintf(line, sizeof line, "[budget] not GTAIV.exe 1.2.0.59 (%s); texture budget unchanged", vc_img_status());
+    logline(line);
     return 0;
+  }
+  {
+    char line[260];
+    snprintf(line, sizeof line, "[budget] %s", vc_img_status());
+    logline(line);
   }
   g_extraMiB = clampi((int) GetPrivateProfileIntW(L"Streaming", L"ExtraTextureMiB", 256, g_iniPath), 0, 1024);
   g_lowMiB = clampi((int) GetPrivateProfileIntW(L"Streaming", L"LowAddressMiB", 600, g_iniPath), 256, 2048);

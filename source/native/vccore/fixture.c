@@ -20,6 +20,8 @@ static BOOL WINAPI test_close(HANDLE h){(void)h;return TRUE;}
 #define WriteFile test_write
 #define CloseHandle test_close
 #include "vccore.c"
+int vc_img_ok(void){return 0;}
+const char *vc_img_status(void){return "fixture";}
 static BOOL record(unsigned i,DWORD why){seen[count++]=why*10+i;return TRUE;}
 BOOL WINAPI vcaudioheap_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(0,r);}
 BOOL WINAPI vccutscene_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(1,r);}

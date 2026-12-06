@@ -24,8 +24,8 @@
 #define MS_MAXPOS     20
 
 static int ms_entry_ok(uintptr_t entry, uint32_t id, const char *name) {
-    if (!readable(entry, 8)) return 0;
-    const uint32_t *e = (const uint32_t *)entry; size_t n = strlen(name) + 1;
+    if (!readable(VC_VA(entry), 8)) return 0;
+    const uint32_t *e = (const uint32_t *)VC_VA(entry); size_t n = strlen(name) + 1;   /* e[1]: live pointer */
     return e[0] == id && readable(e[1], n) && !memcmp((const char *)(uintptr_t)e[1], name, n);
 }
 static int ms_verify(void) {
@@ -81,7 +81,7 @@ static int ms_save(const char *ini, int pct) {
 
 static DWORD WINAPI ms_thread(LPVOID _) {
     (void)_;
-    volatile int32_t *pref = (volatile int32_t *)(MS_PREFS + 4 * MS_PREF_ID), *scr = (volatile int32_t *)MS_SCREEN;
+    volatile int32_t *pref = (volatile int32_t *)VC_VA(MS_PREFS + 4 * MS_PREF_ID), *scr = (volatile int32_t *)VC_VA(MS_SCREEN);
     int last = ms_pos_of((int)lrintf(ca_spk_vol * 100.f)), dirty = 0, restores = 0; DWORD at = 0;
     *pref = last;
     llog("menu: Settings > Audio speaker slider linked to SpeakerVolume (position %d of %d)", last, MS_MAXPOS);

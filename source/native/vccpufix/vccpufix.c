@@ -22,7 +22,10 @@
  *   spin, calls SwitchToThread through the game's own import (IAT 0xE731BC), exactly as Mjolnir's 25-byte cave did -
  *   here the cave is ordinary code in VCCore rather than a VirtualAlloc'd page.
  *
- * Every byte is checked first. Already patched (Mjolnir_IV.asi present, or loaded first) -> logged and left alone. */
+ * Every byte is checked first. Already patched (Mjolnir_IV.asi present, or loaded first) -> logged and left alone.
+ * 2026-12-06: the addresses above are link-time; GTAIV.exe is found wherever Windows loaded it (vc_image.c). The
+ * original bytes are compared with the loader's relocation fixups taken back out (both IAT operands are fixups);
+ * patched bytes, ours or Mjolnir's, are compared as they are in memory. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdint.h>
@@ -30,6 +33,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "startup_log.h"
+#include "vc_image.h"
 
 static char cf_log[MAX_PATH];
 static void cf_logf(const char *fmt, ...) { va_list a; va_start(a, fmt); vc_log_v(cf_log, "cpu: ", fmt, a); va_end(a); }
@@ -38,8 +42,20 @@ static int cf_readable(uintptr_t a, size_t n) {
     if (!VirtualQuery((void *)a, &mi, sizeof mi) || mi.State != MEM_COMMIT || (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return 0;
     return a + n <= (uintptr_t)mi.BaseAddress + mi.RegionSize;
 }
+#ifdef CF1_SITE                 /* t_cpufix.c defines the sites: a test build */
+#define CF_TEST 1
+#endif
+#ifndef CF_TEST                 /* the real game: link-time addresses through vc_image.c */
+static int cf_eq(uintptr_t a, const unsigned char *b, size_t n) { return vc_img_eq(a, b, n); }        /* original code */
+static int cf_raw_eq(uintptr_t a, const unsigned char *b, size_t n) { return vc_img_raw_eq(a, b, n); } /* patched code */
+#define CF_LIVE(a) VC_VA(a)
+#else                           /* t_cpufix.c lays the real bytes out in its own buffers */
 static int cf_eq(uintptr_t a, const unsigned char *b, size_t n) { return cf_readable(a, n) && !memcmp((const void *)a, b, n); }
+#define cf_raw_eq cf_eq
+#define CF_LIVE(a) (a)
+#endif
 static int cf_write(uintptr_t a, const unsigned char *b, size_t n) {
+    a = CF_LIVE(a);
     DWORD old;
     if (!VirtualProtect((void *)a, n, PAGE_EXECUTE_READWRITE, &old)) return 0;
     memcpy((void *)a, b, n);
@@ -62,7 +78,7 @@ static const unsigned char cf1_orig[18] = { 0x56, 0x6A, 0x01, 0x8B, 0xF1, 0xFF, 
 static const unsigned char cf1_new[18]  = { 0x56, 0x90, 0x90, 0x8B, 0xF1, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90,
                                             0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 };
 static void cf_fix1(void) {
-    if (cf_eq(CF1_SITE, cf1_new, sizeof cf1_new)) { cf_logf("fix 1 (no CPU-0 thread pin): already applied"); return; }
+    if (cf_raw_eq(CF1_SITE, cf1_new, sizeof cf1_new)) { cf_logf("fix 1 (no CPU-0 thread pin): already applied"); return; }
     if (!cf_eq(CF1_SITE, cf1_orig, sizeof cf1_orig)) { cf_logf("fix 1 (no CPU-0 thread pin): code at %08X not as expected - skipped", CF1_SITE); return; }
     cf_logf(cf_write(CF1_SITE, cf1_new, sizeof cf1_new) ? "fix 1 applied: the game no longer pins its thread to CPU 0"
                                                         : "fix 1: could not write at %08X", CF1_SITE);
@@ -87,15 +103,15 @@ static const unsigned char cf2_orig[9] = { 0x80, 0xBE, 0x34, 0x0C, 0x00, 0x00, 0
 static void cf_fix2(void) {
     const unsigned char ctx[] = { 0x8B, 0xCE, 0xE8, 0xC9, 0xF4, 0xFF, 0xFF };          /* loop top, for the jump targets */
     const unsigned char tail[] = { 0x8B, 0xCE, 0xE8, 0xA3, 0xF4, 0xFF, 0xFF };         /* exit */
-    if (cf_readable(CF2_SITE, 9) && *(const unsigned char *)CF2_SITE == 0xE9) { cf_logf("fix 2 (yielding wait loop): already patched (Mjolnir?) - left alone"); return; }
+    if (cf_readable(CF_LIVE(CF2_SITE), 9) && *(const unsigned char *)CF_LIVE(CF2_SITE) == 0xE9) { cf_logf("fix 2 (yielding wait loop): already patched (Mjolnir?) - left alone"); return; }
     if (!cf_eq(CF2_SITE, cf2_orig, sizeof cf2_orig) || !cf_eq(CF2_TOP, ctx, sizeof ctx) || !cf_eq(CF2_EXIT, tail, sizeof tail) ||
-        !cf_readable(CF2_IAT_SWITCH, 4) ||
-        *(void *const *)CF2_IAT_SWITCH != (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SwitchToThread")) {
+        !cf_readable(CF_LIVE(CF2_IAT_SWITCH), 4) ||
+        *(void *const *)CF_LIVE(CF2_IAT_SWITCH) != (void *)GetProcAddress(GetModuleHandleA("kernel32.dll"), "SwitchToThread")) {
         cf_logf("fix 2 (yielding wait loop): code at %08X not as expected - skipped", CF2_SITE); return;
     }
-    vccpu_top = CF2_TOP; vccpu_exit = CF2_EXIT; vccpu_switch = CF2_IAT_SWITCH;
+    vccpu_top = CF_LIVE(CF2_TOP); vccpu_exit = CF_LIVE(CF2_EXIT); vccpu_switch = CF_LIVE(CF2_IAT_SWITCH);
     unsigned char jmp[9] = { 0xE9, 0, 0, 0, 0, 0x90, 0x90, 0x90, 0x90 };
-    int32_t rel = (int32_t)((uintptr_t)vccpu_wait - (CF2_SITE + 5)); memcpy(jmp + 1, &rel, 4);
+    int32_t rel = (int32_t)((uintptr_t)vccpu_wait - (CF_LIVE(CF2_SITE) + 5)); memcpy(jmp + 1, &rel, 4);
     cf_logf(cf_write(CF2_SITE, jmp, sizeof jmp) ? "fix 2 applied: the wait loop at %08X yields (SwitchToThread)"
                                                 : "fix 2: could not write at %08X", CF2_SITE);
 }
@@ -106,7 +122,9 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     char dir[MAX_PATH]; DWORD n = GetModuleFileNameA(inst, dir, MAX_PATH);
     char *slash = (n && n < MAX_PATH) ? strrchr(dir, '\\') : NULL; if (!slash) return TRUE;
     *slash = 0; snprintf(cf_log, sizeof cf_log, "%s\\VCCore.log", dir);
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000) { cf_logf("not GTAIV.exe CE 1.2.0.59 layout - CPU fixes skipped"); return TRUE; }
+#ifndef CF_TEST
+    if (!vc_img_ok()) { cf_logf("not GTAIV.exe CE 1.2.0.59 - CPU fixes skipped (%s)", vc_img_status()); return TRUE; }
+#endif
     if (GetModuleHandleA("Mjolnir_IV.asi")) cf_logf("Mjolnir_IV.asi is loaded too - each fix below is applied once only");
     cf_fix1();
     cf_fix2();

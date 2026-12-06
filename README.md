@@ -5,13 +5,21 @@ the whole story, running on GTA IV's lighting, physics and Euphoria — with HD 
 activities and dialogue restored as native scripts, a native Vice City HUD, native PlayStation 5
 DualSense support, and a wearable parachute.
 
+**Build 2026-12-06** (6 December 2026).
+
 No downgrade. No Games for Windows Live. No .NET runtime. It installs onto a clean, current
 **GTA IV: The Complete Edition 1.2.0.59** and leaves your `GTAIV.exe` alone.
 
 > **You need your own copy of GTA IV: The Complete Edition 1.2.0.59.** The game is not in this
 > download, and no part of the retail game is redistributed here.
 
+Windows and Linux use this same download. Steam and the Rockstar Launcher ship the same `GTAIV.exe`. On Windows that program is loaded at a different address each time, and these plugins follow it. There is no separate Windows patch and no separate Linux patch.
+
 **Both editions are on Nexus:** <https://www.nexusmods.com/gta4/mods/1887>
+
+The same two archives are attached to this repository's releases as numbered parts, because one
+GitHub file has to stay under 2 GB. Open the `.001` file with 7-Zip. Each joined archive is the
+same bytes as the single zip on Nexus.
 
 This repository is the authored source of both of those files. The download has no source archive.
 
@@ -31,7 +39,7 @@ only in how the picture is drawn.
 | CPU | The game thread can use more than one core | The same |
 | 64-bit files | 9 | none. Every file is 32-bit, like GTA IV itself |
 | Files | 359 | 333 |
-| Download | `AVCNG64BITDec5th2026.zip`, about 8.6 GB | `AVCNG32BITDec52026.zip`, about 8.4 GB |
+| Download | `AVCNG64BIT-2026-12-06.zip`, about 8.6 GB | `AVCNG32BIT-2026-12-06.zip`, about 8.4 GB |
 
 **Take the 64 bit edition if your system can run it.** It is the full build: DLSS, XeSS, FSR,
 optional frame generation, and more texture headroom. The graphics driver stays out of the game's
@@ -51,7 +59,7 @@ Each edition is one zip on the Nexus page.
 
 1. Download the edition you want.
 2. Extract it. You get a folder named **`release`**.
-3. Copy everything *inside* it next to `GTAIV.exe`. Do not replace `GTAIV.exe`.
+3. Copy everything *inside* it next to `GTAIV.exe`. Do not replace `GTAIV.exe`. A 5 December 2026 install is replaced by this copy.
 
 The authored source of both editions is the [`source/`](source/) folder.
 [`source/SHA256SUMS.txt`](source/SHA256SUMS.txt) names every file in that export. From a clone:
@@ -67,8 +75,8 @@ not the mod, and the Nexus files do not contain a source archive.
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `AVCNG64BITDec5th2026.zip` | `c17e72367a39b747836d6f24211ce1d320083a9ffb871d60e8120c3c4354d6e2` | 8,615,633,294 |
-| `AVCNG32BITDec52026.zip` | `44d09bf1ad7f13ea33d8d1974276969a47826d566953681d00c4d7c7ba57e228` | 8,404,688,564 |
+| `AVCNG64BIT-2026-12-06.zip` | `4cfedaa5a76d8271299a00cf697c1ba3ca75cabc6eb8d1e4d56b10bac8253f8c` | 8,615,643,635 |
+| `AVCNG32BIT-2026-12-06.zip` | `2c9f4216924dc1b386af4b15ec81041649bffa429ca0b03a8db4b079d6c4cb1e` | 8,404,697,856 |
 
 `SHA256SUMS.txt` inside the extracted `release` folder checksums every installed file. On Linux,
 run `sha256sum -c SHA256SUMS.txt` in that folder.
@@ -77,7 +85,7 @@ run `sha256sum -c SHA256SUMS.txt` in that folder.
 
 ## What you need
 
-- **GTA IV: The Complete Edition 1.2.0.59**, installed, updated, and run once to the main menu.
+- **GTA IV: The Complete Edition 1.2.0.59**, installed, updated, and run once to the main menu. A Steam copy and a Rockstar Launcher copy are the same program.
 - A **64-bit operating system** and a **Vulkan 1.3** GPU with a driver that meets
   [DXVK 3.2's requirements](https://github.com/doitsujin/dxvk/wiki/Driver-support). The game is a
   32-bit program, so it needs your driver's 32-bit Vulkan support.

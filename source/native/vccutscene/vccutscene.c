@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "outfit_select.h"
+#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
 
 #include "startup_log.h"
 #include "profile_snapshot.h"
@@ -23,7 +24,7 @@ static void vlog(const char *fmt, ...) {
 typedef struct { void *ret; uint32_t argc; void *args; uint32_t datacount; uint32_t fix[4]; uint8_t tmp[0x40]; uint32_t buf[32]; } NativeCtx;
 typedef void (__cdecl *NativeFn)(NativeCtx *);
 typedef NativeFn (__stdcall *GetNativeFn)(uint32_t);
-static GetNativeFn g_getNative = (GetNativeFn)0x86FCE0;
+#define g_getNative ((GetNativeFn)VC_VA(0x86FCE0))
 enum { N_GET_PLAYER_CHAR, N_DOES_CHAR_EXIST, N_GET_ID_OF_THIS_THREAD,
        N_IS_THREAD_ACTIVE, N_COUNT };
 static const uint32_t k_hash[N_COUNT] = {
@@ -33,7 +34,7 @@ static NativeFn g_nat[N_COUNT];
 static int natives(void) {
     static int ok;
     if (ok) return ok > 0;
-    if (!**(uint32_t **)(0x86FCE0 + 3)) return 0;            /* native table not built yet */
+    if (!**(uint32_t **)VC_VA(0x86FCE0 + 3)) return 0;            /* native table not built yet */
     for (int i = 0; i < N_COUNT; i++) if (!(g_nat[i] = g_getNative(k_hash[i]))) { vlog("native %08X missing", k_hash[i]); ok = -1; return 0; }
     ok = 1; return 1;
 }
@@ -46,8 +47,8 @@ static uint32_t ncall(int id, int argc, const uint32_t *argv) {
 /* ---------------- engine internals called by the original handlers ---------------- */
 typedef void (__cdecl *StartCutFn)(const char *);
 typedef uint8_t (__cdecl *BoolFn)(void);
-static const StartCutFn start_cutscene = (StartCutFn)0xB8AE30;
-static const BoolFn cutscene_finished = (BoolFn)0xB8ACF0;
+#define start_cutscene ((StartCutFn)VC_VA(0xB8AE30))
+#define cutscene_finished ((BoolFn)VC_VA(0xB8ACF0))
 /* ---------------- settings / state ---------------- */
 static struct { int fallbackMin, outfits; } S;
 static int ini(const char *sec, const char *key, int def) {
@@ -64,21 +65,21 @@ static uint32_t g_outfit_thread;
 static DWORD g_outfit_start;
 static int readable(uintptr_t a, size_t n);
 typedef char *(__cdecl *LowerFn)(char *);
-static const LowerFn cut_model_lower = (LowerFn)0xDFE539;
+#define cut_model_lower ((LowerFn)VC_VA(0xDFE539))
 
 /* These natives dereference initialized CE player data. Validate that chain
  * before making optional outfit queries; do not query intro/menu state. */
 static int outfit_player_ready(uint32_t *player) {
-    if (!readable(0x1036F14,4) || !readable(0x18B6F1C,4)) return 0;
-    uintptr_t pool=*(uintptr_t *)0x18B6F1C;
+    if (!readable(VC_VA(0x1036F14),4) || !readable(VC_VA(0x18B6F1C),4)) return 0;
+    uintptr_t pool=*(uintptr_t *)VC_VA(0x18B6F1C);
     if (!pool || !readable(pool,0x1c)) return 0;
-    int index = *(int32_t *)0x1036F14;
-    if (index < 0 || index > 31 || !readable(0x11A8808 + 4u*(unsigned)index,4)) return 0;
-    uintptr_t info = *(uintptr_t *)(0x11A8808 + 4u*(unsigned)index);
+    int index = *(int32_t *)VC_VA(0x1036F14);
+    if (index < 0 || index > 31 || !readable(VC_VA(0x11A8808 + 4u*(unsigned)index),4)) return 0;
+    uintptr_t info = *(uintptr_t *)VC_VA(0x11A8808 + 4u*(unsigned)index);
     if (!info || !readable(info,0x59c)) return 0;
     int id = *(int8_t *)(info+0x4e6);
-    if (id < 0 || id > 31 || !readable(0x11A8808 + 4u*(unsigned)id,4)) return 0;
-    info = *(uintptr_t *)(0x11A8808 + 4u*(unsigned)id);
+    if (id < 0 || id > 31 || !readable(VC_VA(0x11A8808 + 4u*(unsigned)id),4)) return 0;
+    info = *(uintptr_t *)VC_VA(0x11A8808 + 4u*(unsigned)id);
     if (!info || !readable(info,0x59c)) return 0;
     uintptr_t ped = *(uintptr_t *)(info+0x598);
     if (!ped || !readable(ped,0x220)) return 0;
@@ -124,8 +125,8 @@ static void choose_outfit(const char *name) {
 __attribute__((force_align_arg_pointer)) static char *__cdecl h_cut_model_lower(char *token) {
     char *result=cut_model_lower(token); /* preserve original lowercase and cdecl return */
     const char *model=NULL;
-    if (readable(0x1295764,8) && g_outfit_scene_bytes &&
-        memcmp((const void *)0x1295764,g_outfit_scene,g_outfit_scene_bytes)==0)
+    if (readable(VC_VA(0x1295764),8) && g_outfit_scene_bytes &&
+        memcmp((const void *)VC_VA(0x1295764),g_outfit_scene,g_outfit_scene_bytes)==0)
         model=vc_replace_tommy(token,g_outfit_drawable);
     if (model) {
         memcpy(token,model,strlen(model)+1);
@@ -139,7 +140,7 @@ static void __cdecl h_start_cutscene_now(NativeCtx *c) {
     const char *name = *(const char **)c->args;
     choose_outfit(name);
     start_cutscene(name);
-    if (g_outfit_drawable>=2 && *(uint32_t *)0x129475C) g_outfit_seen_active=1;
+    if (g_outfit_drawable>=2 && *(uint32_t *)VC_VA(0x129475C)) g_outfit_seen_active=1;
 }
 static void __cdecl h_has_cutscene_finished(NativeCtx *c) {
     uint8_t r = cutscene_finished();
@@ -151,7 +152,7 @@ static void __cdecl h_has_cutscene_finished(NativeCtx *c) {
 /* ---------------- per-frame fallback ---------------- */
 static void game_tick(void) {
     if (g_outfit_drawable >= 2 && natives()) {
-        if (*(uint32_t *)0x129475C) g_outfit_seen_active=1;
+        if (*(uint32_t *)VC_VA(0x129475C)) g_outfit_seen_active=1;
         uint32_t owner[1]={g_outfit_thread};
         if (!(ncall(N_IS_THREAD_ACTIVE,1,owner)&0xff) ||
             GetTickCount()-g_outfit_start > (DWORD)S.fallbackMin*60000u) g_outfit_drawable=-1;
@@ -171,24 +172,13 @@ static int readable(uintptr_t a, size_t n) {
     if (!VirtualQuery((void *)a, &mi, sizeof mi) || mi.State != MEM_COMMIT || (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return 0;
     return a + n <= (uintptr_t)mi.BaseAddress + mi.RegionSize;
 }
-static int bytes_eq(uintptr_t a, const char *hex) {
-    const unsigned char *p = (const unsigned char *)a;
-    size_t count=0;
-    for (const char *q=hex; *q;) { while (*q==' ') q++; if (!*q) break; count++; q+=2; }
-    if (!readable(a, count)) return 0;
-    for (int i = 0; *hex; i++) {
-        while (*hex == ' ') hex++;
-        if (!*hex) break;
-        if (hex[0] != '?') { unsigned v; sscanf(hex, "%2x", &v); if (p[i] != v) return 0; }
-        hex += 2;
-    }
-    return 1;
-}
+/* a = link-time address; Windows' relocation fixups are taken back out before comparing (vc_image.h) */
+static int bytes_eq(uintptr_t a, const char *hex) { return vc_img_match(a, hex); }
 /* CE 1.2.0.59 hardcodes the display-language count as six despite the
  * frontend XML listing seven options. Keep the native selector, FusionFix's
  * existing preference handling, and the Japanese-edition branch intact. */
 static int enable_japanese_menu(void) {
-    const uintptr_t address=0x8BB259, immediate=0x8BB266;
+    const uintptr_t address=0x8BB259, immediate=VC_VA(0x8BB266);
     if (!bytes_eq(address,"83 FE 05 75 14 80 3D 53 C2 16 01 00 B9 06 00 00 00 B8 01 00 00 00 0F 45 C8 03 5C 24 18 3B D9")) return 0;
     DWORD old, ignored;
     if (!VirtualProtect((void *)immediate,1,PAGE_EXECUTE_READWRITE,&old)) return 0;
@@ -197,12 +187,14 @@ static int enable_japanese_menu(void) {
     FlushInstructionCache(GetCurrentProcess(),(void *)immediate,1);
     return restored && *(uint8_t *)immediate==7;
 }
-static void write_jmp(uintptr_t at, void *to) {
+static void write_jmp(uintptr_t link, void *to) {
+    uintptr_t at = VC_VA(link);
     DWORD old; VirtualProtect((void *)at, 5, PAGE_EXECUTE_READWRITE, &old);
     *(uint8_t *)at = 0xE9; *(int32_t *)(at + 1) = (int32_t)((uintptr_t)to - (at + 5));
     VirtualProtect((void *)at, 5, old, &old); FlushInstructionCache(GetCurrentProcess(), (void *)at, 5);
 }
-static int write_call(uintptr_t at, void *to) {
+static int write_call(uintptr_t link, void *to) {
+    uintptr_t at = VC_VA(link);
     DWORD old;
     if (!VirtualProtect((void *)at,5,PAGE_EXECUTE_READWRITE,&old)) return 0;
     *(uint8_t *)at=0xE8;
@@ -237,20 +229,21 @@ static void init(void) {
     if (S.fallbackMin < 1) S.fallbackMin = 1;
     S.outfits = ini("Outfits","Enabled",1);
     vlog("VCCutscene 1.0 - outfits=%d fallback=%d min; native streaming lifecycle", S.outfits, S.fallbackMin);
-    if ((uintptr_t)GetModuleHandleA(NULL)==0x400000 && enable_japanese_menu())
+    if (vc_img_ok() && enable_japanese_menu())
         vlog("CE language menu expanded from 6 to 7 choices; FusionFix handles the saved preference");
     else vlog("CE language menu guard failed; no language menu change");
     if (!S.outfits) return;
-    const uintptr_t slot = 0x5C2A41;
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000 ||
+    const uintptr_t slot_link = 0x5C2A41;
+    if (!vc_img_ok() ||
         !bytes_eq(0x86FCE0, "56 8B 35 ?? ?? ?? ?? 85 F6 75 06 33 C0 5E C2 04 00 53 57 8B 7C 24 10") ||
-        !bytes_eq(slot - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") || !bytes_eq(slot + 15, "B9 ?? ?? ?? ?? E8")) { vlog("unsupported GTAIV.exe - inactive"); return; }
+        !bytes_eq(slot_link - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") || !bytes_eq(slot_link + 15, "B9 ?? ?? ?? ?? E8")) { vlog("unsupported GTAIV.exe - inactive"); return; }
+    const uintptr_t slot = VC_VA(slot_link);
     for (unsigned i = 0; i < sizeof HOOKS / sizeof *HOOKS; i++)
         if (!bytes_eq(HOOKS[i].at, HOOKS[i].bytes)) { vlog("%s handler bytes differ - inactive (nothing patched)", HOOKS[i].name); return; }
     if (S.outfits) {
         if (!outfit_code_supported()) vlog("outfit parser/player ABI differs - outfit selection inactive");
         else if (!(g_outfit_ready=write_call(0x9C4CBD,(void *)h_cut_model_lower))) vlog("outfit parser patch failed - outfit selection inactive");
-        else vlog("outfit model parser hooked at 009C4CBD; existing CUT names and animation tokens preserved");
+        else vlog("outfit model parser hooked at 009C4CBD (live %08X); existing CUT names and animation tokens preserved", (unsigned)VC_VA(0x9C4CBD));
     }
     for (unsigned i = 0; i < sizeof HOOKS / sizeof *HOOKS; i++) { write_jmp(HOOKS[i].at, HOOKS[i].to); vlog("hooked %s at %08X", HOOKS[i].name, (unsigned)HOOKS[i].at); }
     DWORD old; VirtualProtect((void *)slot, 5, PAGE_EXECUTE_READWRITE, &old);

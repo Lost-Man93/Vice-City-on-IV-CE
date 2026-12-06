@@ -24,6 +24,7 @@
 #include "vcr_client.h"
 #include <stdio.h>
 #include <map>
+#include "../../../vccore/vc_image.h"
 
 namespace vcr {
 
@@ -45,7 +46,8 @@ typedef uint32_t (TC *SizeFn)(void*, void*);
 typedef bool (TC *ValidFn)(void*, void*);
 typedef uint32_t (TC *StatFn)(void*);
 
-static uintptr_t g_pd;                  // 0 in the game; the isolated test lays stand-ins out elsewhere
+static uintptr_t g_pd;                  // where Windows put GTAIV.exe minus 0x400000 (0 under Wine/Proton), or the test's stand-ins
+static bool g_live;                     // running in GTAIV.exe (not the isolated test)
 static void* g_heap;                    // the engine's resource heap object
 static const uint32_t* g_heapVt;        // its vtable (in .rdata)
 static struct PoolObject { void* const* vt; } g_obj;
@@ -65,7 +67,7 @@ static void* poolAlloc(uint32_t size, bool large) {
   if ((uint32_t) InterlockedExchangeAdd(&g_used, r) + (uint32_t) r > g_maxBytes) {
     InterlockedExchangeAdd(&g_used, -r); InterlockedIncrement(&g_refused); return nullptr;
   }
-  if (!g_pd) {   // keep the address-space floor the texture budget uses
+  if (g_live) {   // keep the address-space floor the texture budget uses
     uint32_t un = 0, gap = 0; budgetAddress(un, gap);
     if (un && (un < g_lowAddrMiB + ((uint32_t) r >> 20) || gap < ((uint32_t) r >> 20) + 64)) {
       InterlockedExchangeAdd(&g_used, -r); InterlockedIncrement(&g_refused); return nullptr;
@@ -81,7 +83,7 @@ static void* poolAlloc(uint32_t size, bool large) {
   InterlockedIncrement(large ? &g_large : &g_fallback);
   for (LONG pk = g_peak, u = g_used; u > pk; pk = g_peak) if (InterlockedCompareExchange(&g_peak, u, pk) == pk) break;
   const LONG k = InterlockedIncrement(&g_logged);
-  if (!g_pd && (k <= 20 || k % 200 == 0))
+  if (g_live && (k <= 20 || k % 200 == 0))
     log("[physpool] block %ld: %.1f MiB %s; pool now %ld blocks, %u MiB", k, size / 1048576.0,
         large ? "(large physical resource)" : "(engine heap could not place it)", n, (uint32_t) g_used >> 20);
   return p;
@@ -134,7 +136,7 @@ static uint32_t TC oSize(void*, void* p) {
 }
 static uint32_t poolRoom() {
   uint32_t room = g_maxBytes > (uint32_t) g_used ? g_maxBytes - (uint32_t) g_used : 0;
-  if (!g_pd) {
+  if (g_live) {
     uint32_t un = 0, gap = 0; budgetAddress(un, gap);
     if (un) {
       const uint32_t a = un > g_lowAddrMiB ? un - g_lowAddrMiB : 0, g = gap > 64 ? gap - 64 : 0;
@@ -201,7 +203,8 @@ void physPoolStart() {
   g_lowAddrMiB = GetPrivateProfileIntW(L"Streaming", L"LowAddressMiB", 600, ini);
   wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
   const wchar_t* nm = wcsrchr(exe, L'\\'); nm = nm ? nm + 1 : exe;
-  if (_wcsicmp(nm, L"GTAIV.exe") != 0 || (uintptr_t) GetModuleHandleW(nullptr) != 0x400000) return;
+  if (_wcsicmp(nm, L"GTAIV.exe") != 0 || !vc_img_ok()) return;   // any load address (vc_image.c); was 0x400000 only
+  g_pd = vc_img_delta(); g_live = true;
   const int r = install();
   if (r != 1) { log("[physpool] not installed (%d): the engine allocators are not the expected 1.2.0.59 layout", r); return; }
   InterlockedExchange(&g_state, 2);

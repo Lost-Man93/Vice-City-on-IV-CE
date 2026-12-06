@@ -20,6 +20,7 @@
 
 /* ---------------- log ---------------- */
 #include "startup_log.h"
+#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
 #include "profile_snapshot.h"
 
 static char g_dir[MAX_PATH];      /* ...\plugins */
@@ -442,38 +443,24 @@ __attribute__((naked)) static void hook_stub(void) {
     __asm__ volatile("pushal\n\tpushfl\n\tcall vcm_tick\n\tpopfl\n\tpopal\n\tjmp *vcm_prev\n");
 }
 
-static int readable(uintptr_t a, size_t n) {
-    MEMORY_BASIC_INFORMATION mi;
-    if (!VirtualQuery((void *)a, &mi, sizeof mi) || mi.State != MEM_COMMIT) return 0;
-    if (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) return 0;
-    return a + n <= (uintptr_t)mi.BaseAddress + mi.RegionSize;
-}
-static int bytes_eq(uintptr_t a, const char *hex) {   /* "56 8B 35 ?? .." */
-    const unsigned char *p = (const unsigned char *)a;
-    if (!readable(a, 32)) return 0;
-    for (int i = 0; *hex; i++) {
-        while (*hex == ' ') hex++;
-        if (!*hex) break;
-        if (hex[0] != '?') { unsigned v; sscanf(hex, "%2x", &v); if (p[i] != v) return 0; }
-        hex += 2;
-    }
-    return 1;
-}
+/* "56 8B 35 ?? .." at link-time address a; Windows' relocation fixups are taken back out first (vc_image.h) */
+static int bytes_eq(uintptr_t a, const char *hex) { return vc_img_match(a, hex); }
 
 static void init(void) {
     settings_load();
     g_rng = GetTickCount() ^ GetCurrentProcessId();
     vlog("VCMusic 1.0 (native port of VWantedMusic/DeathMusicIV/VFlyingMusic)");
     /* CE 1.2.0.59: native lookup and game-loop call slot */
-    const uintptr_t getNative = 0x86FCE0, slot = 0x5C2A41;
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000) { vlog("not GTAIV.exe - inactive"); return; }
-    if (!bytes_eq(getNative, "56 8B 35 ?? ?? ?? ?? 85 F6 75 06 33 C0 5E C2 04 00 53 57 8B 7C 24 10") ||
-        !bytes_eq(slot - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") ||
-        !bytes_eq(slot + 15, "B9 ?? ?? ?? ?? E8")) {
+    const uintptr_t getNative_link = 0x86FCE0, slot_link = 0x5C2A41;
+    if (!vc_img_ok()) { vlog("not GTAIV.exe - inactive (%s)", vc_img_status()); return; }
+    if (!bytes_eq(getNative_link, "56 8B 35 ?? ?? ?? ?? 85 F6 75 06 33 C0 5E C2 04 00 53 57 8B 7C 24 10") ||
+        !bytes_eq(slot_link - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") ||
+        !bytes_eq(slot_link + 15, "B9 ?? ?? ?? ?? E8")) {
         vlog("unsupported GTAIV.exe (byte check failed) - music disabled"); return;
     }
+    const uintptr_t getNative = VC_VA(getNative_link), slot = VC_VA(slot_link);
     g_getNative = (GetNativeFn)getNative;
-    g_nativeSize = *(uint32_t **)(getNative + 3);
+    g_nativeSize = *(uint32_t **)(getNative + 3);   /* the live operand: Windows already relocated it */
     /* chain the call slot (the audio player starts later, on the game thread, never under the loader lock) */
     DWORD old; VirtualProtect((void *)slot, 5, PAGE_EXECUTE_READWRITE, &old);
     vcm_prev = slot + 5 + *(int32_t *)(slot + 1);

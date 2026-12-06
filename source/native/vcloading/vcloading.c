@@ -14,6 +14,7 @@
 #include <string.h>
 #include "startup_log.h"
 #include "engine_contract.h"
+#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR) */
 
 typedef unsigned char (__fastcall *LoadingActive)(uint8_t *, void *);
 typedef void (__fastcall *RenderFlush)(uint8_t *, void *, int);
@@ -51,9 +52,10 @@ static enum vl_result loading_apply(uint8_t *base) {
     DWORD old, ignored;
     uint8_t *first;
     const size_t span = VL_AFTER_RVA + 5 - VL_BEFORE_RVA;
-    /* These CE code contracts contain original absolute addresses. Refuse
-     * relocation as well as a different executable before dereferencing them. */
-    if ((uintptr_t)base != 0x400000u)
+    /* These CE code contracts contain original absolute addresses. Until 2026-12-06 a relocated image was
+     * refused here; Windows relocates every 1.2.0.59 GTAIV.exe (ASLR), so vc_img_eq() now compares them with
+     * the loader's fixups taken back out, and a different executable is still refused. */
+    if (!vc_img_ok() || (uintptr_t)base != vc_img_base())
         return VL_WRONG_IMAGE;
     dos = (IMAGE_DOS_HEADER *)base;
     if (dos->e_magic != IMAGE_DOS_SIGNATURE || dos->e_lfanew <= 0 || dos->e_lfanew > 0x1000)
@@ -71,14 +73,16 @@ static enum vl_result loading_apply(uint8_t *base) {
      * +0x0a onward and leave that loading FPS limiter's entry hook alone. */
     static const uint8_t stock_entry[10] = {0x83,0xec,0x28,0x83,0x3d,0x24,0x0c,0x16,0x01,0x34};
     static const uint8_t detour_tail[5] = {0x90,0x90,0x90,0x90,0x90};
+    const uintptr_t link = VC_LINK_BASE;
     uint8_t *entry = base + VL_SET_LOADING_RVA - 10;
-    int supported_entry = memcmp(entry, stock_entry, sizeof stock_entry) == 0 ||
+    /* stock bytes (with an absolute operand) compare un-relocated; FusionFix's detour is its own live bytes */
+    int supported_entry = vc_img_eq(link + VL_SET_LOADING_RVA - 10, stock_entry, sizeof stock_entry) ||
         (entry[0] == 0xe9 && memcmp(entry + 5, detour_tail, sizeof detour_tail) == 0);
     if (!supported_entry ||
-        memcmp(base + VL_SET_LOADING_RVA, vl_set_loading_code, sizeof vl_set_loading_code) ||
-        memcmp(base + VL_LOADING_ACTIVE_RVA, vl_loading_active_code, sizeof vl_loading_active_code) ||
-        memcmp(base + VL_FLUSH_RVA, vl_flush_code, sizeof vl_flush_code) ||
-        memcmp(base + VL_SET_RENDER_RVA, vl_set_render_code, sizeof vl_set_render_code))
+        !vc_img_eq(link + VL_SET_LOADING_RVA, vl_set_loading_code, sizeof vl_set_loading_code) ||
+        !vc_img_eq(link + VL_LOADING_ACTIVE_RVA, vl_loading_active_code, sizeof vl_loading_active_code) ||
+        !vc_img_eq(link + VL_FLUSH_RVA, vl_flush_code, sizeof vl_flush_code) ||
+        !vc_img_eq(link + VL_SET_RENDER_RVA, vl_set_render_code, sizeof vl_set_render_code))
         return VL_WRONG_CODE;
     first = base + VL_BEFORE_RVA;
     if (!VirtualProtect(first, span, PAGE_EXECUTE_READWRITE, &old))
@@ -101,7 +105,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
         DWORD n;
         enum vl_result result;
         DisableThreadLibraryCalls(instance);
-        result = loading_apply((uint8_t *)GetModuleHandleA(NULL));
+        result = loading_apply((uint8_t *)vc_img_base());
         n = GetModuleFileNameA(instance, path, MAX_PATH);
         slash = n && n < MAX_PATH ? strrchr(path, '\\') : NULL;
         if (slash && (size_t)(slash - path) + sizeof "\\VCCore.log" <= sizeof path) {

@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+#include "../../../vccore/vc_image.h"
 
 namespace vcr {
 
@@ -54,15 +55,11 @@ bool readable(uintptr_t a, size_t n, bool write = false) {
   }
   return true;
 }
-bool bytesEq(uintptr_t a, const char* hex) {
-  uint8_t want[64]; size_t n = 0;
-  for (const char* p = hex; *p && n < sizeof want; ) {
-    if (*p == ' ') { ++p; continue; }
-    char two[3] = { p[0], p[1], 0 }; want[n++] = (uint8_t) strtoul(two, nullptr, 16); p += 2;
-  }
-  return readable(a, n) && !memcmp((const void*) a, want, n);
-}
-bool entryOk(uintptr_t entry, uint32_t id, const char* name) {
+// Addresses below are GTAIV.exe's link-time ones; VC_VA() is where they are now (Windows relocates the exe), and the code
+// contracts are compared with Windows' relocation fixups taken back out (vc_img_match), as in VCCore (2026-12-06).
+bool bytesEq(uintptr_t a, const char* hex) { return vc_img_match(a, hex) != 0; }
+bool entryOk(uintptr_t link, uint32_t id, const char* name) {
+  const uintptr_t entry = VC_VA(link);   // e[1] is a live pointer (relocated by the loader)
   if (!readable(entry, 8)) return false;
   const uint32_t* e = (const uint32_t*) entry; const size_t n = strlen(name) + 1;
   return e[0] == id && readable(e[1], n) && !memcmp((const char*) (uintptr_t) e[1], name, n);
@@ -72,10 +69,10 @@ bool tablesOk() {
          bytesEq(0x8B5966, "B9 A5 00 00 00 BF 48 0C 16 01 F3 AB") &&                    // zero all prefs
          bytesEq(0x8B97DB, "B9 A5 00 00 00 8D 74 24 14 BF 48 0C 16 01 F3 A5") &&          // load all prefs
          bytesEq(0x8BB33F, "A1 40 0C 16 01 83 C4 04 8D 04 40 8B 04 C5 A0 33 9D 01") &&     // screens[current]
-         readable(FGM_PREFS, 4, true) && readable(FGM_SCREEN, 4);
+         readable(VC_VA(FGM_PREFS), 4, true) && readable(VC_VA(FGM_SCREEN), 4);
 }
 bool prefOk(uint32_t id, const char* name) {
-  return entryOk(0xF8DD48 + id * 8, id, name) && readable(FGM_PREFS + 4 * id, 4, true);
+  return entryOk(0xF8DD48 + id * 8, id, name) && readable(VC_VA(FGM_PREFS + 4 * id), 4, true);
 }
 
 bool readFile(const wchar_t* path, std::vector<char>& out) {
@@ -142,9 +139,9 @@ DWORD WINAPI menuThread(void*) {
   if (!upOk) log("[menu] upscaling row: PREF_NETWORK_GAME_PARAM_6 is not where 1.2.0.59 keeps it; that row does nothing");
   if (upOk && !g_ini[0]) { log("[menu] upscaling row: VCRender.ini path is not known; that row does nothing"); upOk = false; }
   if (!fgOk && !upOk) return 0;
-  volatile int32_t* pref = (volatile int32_t*) (uintptr_t) (FGM_PREFS + 4 * kFgPref);
-  volatile int32_t* up = (volatile int32_t*) (uintptr_t) (FGM_PREFS + 4 * kUpPref);
-  volatile int32_t* scr = (volatile int32_t*) (uintptr_t) FGM_SCREEN;
+  volatile int32_t* pref = (volatile int32_t*) VC_VA(FGM_PREFS + 4 * kFgPref);
+  volatile int32_t* up = (volatile int32_t*) VC_VA(FGM_PREFS + 4 * kUpPref);
+  volatile int32_t* scr = (volatile int32_t*) VC_VA(FGM_SCREEN);
   int last = 0, dirty = 0, restores = 0; DWORD at = 0;
   int upLast = 1, upBoot = 1, upDirty = 0, upRestores = 0; DWORD upAt = 0;
   if (fgOk) {

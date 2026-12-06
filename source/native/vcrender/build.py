@@ -47,6 +47,10 @@ def main():
         run([zig, 'c++', '-target', 'x86-windows-gnu', *COMMON,
              '-I', ROOT / 'src/third_party/vulkan', '-c', ROOT / 'src/client' / name, '-o', obj])
         objects.append(obj)
+    # GTAIV.exe at any load address (Windows relocates it); shared with VCCore and VCBudget (2026-12-06)
+    image = output / 'vc_image.x86.o'
+    run([zig, 'cc', '-target', 'x86-windows-gnu', '-O2', '-Wall', '-c', ROOT.parent / 'vccore/vc_image.c', '-o', image])
+    objects.append(image)
     client = output / 'VCRender.asi'
     run([zig, 'c++', '-target', 'x86-windows-gnu', '-shared', '-s', '-o', client,
          *objects, '-luser32', '-lgdi32', '-luuid'])

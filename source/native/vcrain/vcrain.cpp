@@ -26,6 +26,7 @@
 #undef dllexport
 #undef InitializeASI
 #undef DllMain
+#include "../vccore/vc_image.h"   /* 2026-12-06: identity of GTAIV.exe at any base */
 
 #include <cstdarg>
 #include <cstdio>
@@ -84,7 +85,8 @@ extern "C" BOOL WINAPI vcrain_DllMain(HINSTANCE inst, DWORD reason, LPVOID reser
     char *slash = (n && n < MAX_PATH) ? strrchr(dir, '\\') : NULL;
     if (!slash) return TRUE;
     *slash = 0; snprintf(vcrain_log_path, sizeof vcrain_log_path, "%s\\VCCore.log", dir);
-    if ((uintptr_t)GetModuleHandleA(NULL) != 0x400000) { vcrain_log("not GTAIV.exe - rain droplets off"); return TRUE; }
+    /* 2026-12-06: upstream finds its code by pattern at any base; only the identity check stays (vc_image.c) */
+    if (!vc_img_ok()) { vcrain_log("not GTAIV.exe 1.2.0.59 - rain droplets off (%s)", vc_img_status()); return TRUE; }
     char which[MAX_PATH + 16];
     if (vcrain_separate_plugin(dir, which, sizeof which)) {
         vcrain_log("a separate rain droplets plugin is installed (%s) - the built-in copy stays off", which);

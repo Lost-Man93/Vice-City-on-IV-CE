@@ -62,8 +62,8 @@ static uint32_t dn_hash_of(const char *name) {
 }
 #ifndef DN_TEST                                  /* fixtures (local/ds5native-2026-12-02/fixtures) supply these three */
 #define DN_LOOKUP 0x86FCE0u
-static void *dn_lookup(uint32_t id) { return ((void *(__stdcall *)(uint32_t))DN_LOOKUP)(id); }
-static int dn_bind(void) { return readable(DN_LOOKUP + 3, 4) && **(uint32_t *const *)(DN_LOOKUP + 3) != 0; }
+static void *dn_lookup(uint32_t id) { return ((void *(__stdcall *)(uint32_t))VC_VA(DN_LOOKUP))(id); }
+static int dn_bind(void) { return readable(VC_VA(DN_LOOKUP + 3), 4) && **(uint32_t *const *)VC_VA(DN_LOOKUP + 3) != 0; }
 #endif
 static DNatFn dn_find(const char *name) {
     unsigned h = 2166136261u; for (const char *p = name; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;
@@ -81,12 +81,12 @@ static DNatFn dn_find(const char *name) {
 #ifndef DN_TEST
 /* the player exists (same validated chain as VCCutscene / ScriptHook.dll): natives that take the player are safe */
 static int x_player_ready(void) {
-    if (!readable(0x1036F14, 4) || !readable(0x18B6F1C, 4)) return 0;
-    uintptr_t pool = *(uintptr_t *)0x18B6F1C;
+    if (!readable(VC_VA(0x1036F14), 4) || !readable(VC_VA(0x18B6F1C), 4)) return 0;
+    uintptr_t pool = *(uintptr_t *)VC_VA(0x18B6F1C);
     if (!pool || !readable(pool, 0x1c)) return 0;
-    int index = *(int32_t *)0x1036F14;
-    if (index < 0 || index > 31 || !readable(0x11A8808 + 4u * (unsigned)index, 4)) return 0;
-    uintptr_t info = *(uintptr_t *)(0x11A8808 + 4u * (unsigned)index);
+    int index = *(int32_t *)VC_VA(0x1036F14);
+    if (index < 0 || index > 31 || !readable(VC_VA(0x11A8808 + 4u * (unsigned)index), 4)) return 0;
+    uintptr_t info = *(uintptr_t *)VC_VA(0x11A8808 + 4u * (unsigned)index);
     if (!info || !readable(info, 0x59c)) return 0;
     uintptr_t ped = *(uintptr_t *)(info + 0x598);
     return ped && readable(ped, 0x220);
