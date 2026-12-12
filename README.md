@@ -28,7 +28,7 @@ The install download has no source archive. Each edition is one zip on Nexus:
 - `AVCNG64BIT-2026-12-12.zip`
 - `AVCNG32BIT-2026-12-12.zip`
 
-The SHA-256 of each zip is published with that file. `SHA256SUMS.txt` inside the extracted `release` folder checksums every installed file.
+`SHA256SUMS.txt` inside the extracted `release` folder checksums every installed file. The archive checksums are in [Download and extract](#download-and-extract).
 
 ---
 
@@ -62,7 +62,14 @@ GTA IV itself is a 32-bit program in **both** editions. Neither replaces `GTAIV.
 2. Extract it. You get a folder named **`release`**.
 3. Copy everything inside it next to `GTAIV.exe`. Do not replace `GTAIV.exe`.
 
-On Nexus each edition is one zip. A GitHub release of the same archive may be split into numbered parts, because one GitHub file has to stay under 2 GB. Open the `.001` file with 7-Zip. The joined bytes are the Nexus zip.
+On Nexus each edition is one zip. A GitHub release of the same archive is that zip split into numbered parts, because one GitHub file has to stay under 2 GB. Open the `.001` file with 7-Zip. The joined bytes are the Nexus zip.
+
+### Checksums
+
+| File | SHA-256 | Bytes |
+|---|---|---|
+| `AVCNG64BIT-2026-12-12.zip` | `98c268187296540dc1a124f9a551e09d69f08d124bebdb67cb9aa9167d0a78c5` | 8,615,791,254 |
+| `AVCNG32BIT-2026-12-12.zip` | `3087dbdb85d04cbd51e4837a7cc547260eb9fb262cc56ce99ce2238dfd5a9653` | 8,404,841,094 |
 
 ---
 

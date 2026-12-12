@@ -12,7 +12,7 @@ Nexus: https://www.nexusmods.com/gta4/mods/1887
 
 GitHub: https://github.com/Lost-Man93/Vice-City-on-IV-CE
 
-The Nexus download is one archive, `AVCNG32BIT-2026-12-12.zip`. Its SHA-256 is published with the file. GitHub's automatic Source code buttons are not the mod. This archive does not contain a source tree. The source is the `source/` folder in that repository, **Build 2026-12-12**.
+The Nexus download is one archive, `AVCNG32BIT-2026-12-12.zip`, 8,404,841,094 bytes, SHA-256 `3087dbdb85d04cbd51e4837a7cc547260eb9fb262cc56ce99ce2238dfd5a9653`. GitHub's automatic Source code buttons are not the mod. This archive does not contain a source tree. The source is the `source/` folder in that repository, **Build 2026-12-12**.
 
 ## This edition
 
