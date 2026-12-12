@@ -2224,7 +2224,7 @@ extern _native32(0x0DA146AA) int GET_FRAME_COUNT(void)l
 extern _native32(0x67B725B2) int GET_NUMBER_LINES(float Unk703, float Unk704, const char* str)l
 extern _native32(0x71DE26A3) int GET_NUMBER_LINES_WITH_LITERAL_STRINGS(float Unk705, float Unk706, const char* str1, const char* str2, const char* str3)l
 extern _native32(0x00541084) int GET_NUMBER_LINES_WITH_SUBSTRINGS(float Unk707, float Unk708, const char* str1, const char* str2, const char* str3)l
-extern _native32(0x41F27499) uint CREATE_CHECKPOINT(int type, float x, float y, float z, float Unk709, float Unk710)l
+extern _native32(0x41F27499) uint CREATE_CHECKPOINT(int type, float x, float y, float z, float Unk709, float Unk710, float Unk711, float radius)l  /* CE: 8 in, 1 out (ScriptingDirty.h; IV-Network native table); the 31 scripts that call it push 8 */
 extern _native32(0x1293731D) void DELETE_CHECKPOINT(uint checkpoint)l
 extern _native32(0x21B45EC1) void DISABLE_END_CREDITS_FADE(void)l
 extern _native32(0x04D72200) void DO_SCREEN_FADE_IN(uint timeMS)l

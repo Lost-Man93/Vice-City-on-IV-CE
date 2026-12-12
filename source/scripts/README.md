@@ -1,20 +1,13 @@
-# Current VCANGCE game scripts
+# Advanced Vice City Next Gen game scripts
 
-Current snapshot: **Build 287**, matching **VCANGCE-287.zip**. The current
-96-script tree includes the grouped alphabetical F7 selections. VCCore now
-includes the contextual litter controller and exact paired asset/input pins.
-Public defaults retain water droplets with BloodDrops=0; original lighting
-and surface-blood assets match Build279. Earlier dated sections below retain
-their historical scope. See VALIDATION.json for current build evidence.
+**Build 2026-12-12** (12 December 2026).
 
-
-These 96 editable `.scasm` files are the current checkpoint 279 gameplay
-sources used by `VCANGCE-279.zip`. They preserve the installed SCO bytecode,
+These 96 editable `.scasm` files are the gameplay sources for this build. They preserve the installed SCO bytecode,
 including mission, parachute, Pole Position dancer, lap dance and pizza changes.
-They are assembly source, not the original high level source of the port.
+They are assembly source, not the original high level source of the mod.
 Earlier recovered C variants cannot rebuild the current missions wholesale.
 
-The checkpoint 279 `script.img` is a mixed resource container: 96 current
+Each release `script.img` is a mixed resource container: 96 current
 gameplay SCOs, 21 unchanged network SCOs and 4,179 other resources, 4,296
 members in total. A new build **requires the matching release's script.img**
 as its read-only resource baseline. The builder replaces only the 96 named
@@ -26,9 +19,11 @@ that operation for this snapshot.
 `members.txt` preserves the canonical script order, IMG3 resource header and
 each canonical member's resource type. `manifest.json` records source hashes,
 the full mixed release image and every member's allocation hash, plus the
-96-script canonical projection used for focused VM audits. Non-SCO directory
-fields can encode resource flags; they are not treated as ordinary byte
-lengths. All 96 sources are byte-for-byte copies of the maintained current
+96-script canonical projection used for focused VM audits. The `image` record
+is the packaged Build 287 mixed container; `source_files` and the
+`canonical_projection` are recomputed from the exported sources. Non-SCO
+directory fields can encode resource flags; they are not treated as ordinary
+byte lengths. All 96 sources are byte-for-byte copies of the maintained current
 sources. No gameplay code was changed for this export.
 
 Use Python 3.11 or newer, `openssl` in PATH, and `fourfury==0.13.3`. From the
@@ -39,11 +34,12 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python tools/build_scripts.py --help
-python tools/build_scripts.py --exe "/path/to/GTAIV.exe" --resources-from "/path/to/release/update/common/data/cdimages/script.img" --out "../VCANGCE-build/scripts" --compare "/path/to/release/update/common/data/cdimages/script.img"
+python tools/build_scripts.py --exe "/path/to/GTAIV.exe" --resources-from "/path/to/release/update/common/data/cdimages/script.img" --out "../avcng-build/scripts" --compare "/path/to/release/update/common/data/cdimages/script.img"
 ```
 
-The resource baseline must have checkpoint 279 SHA256
-`69b55542bcd25366415166441065ffb086ab23c88cb63c4c4fa3105a0888a421`.
+The resource baseline must have checkpoint 287 SHA256
+`831962b3b4ee89c46c8a9093dd9cda7d7b3633de1810b620354010790f5cefb3`
+(863,868,928 bytes).
 On Windows, activate `.venv\Scripts\activate` and ensure `openssl.exe` is
 available in PATH. The assembler reads the encryption key from your own game
 executable; no executable, game asset or key is shipped in this source export.
@@ -53,8 +49,10 @@ the requested external directory. It rejects output inside this export or
 the game directory and does not install anything. `--compare` is optional;
 it requires the complete image, all 4,296 members, order, types, flags,
 offsets and allocated padding to match. A mismatch exits with status 1 and
-leaves the new output for review. An unchanged fresh rebuild is byte-identical
-to the packaged 859,693,056-byte mixed IMG.
+leaves the new output for review. A rebuild preserves every noncanonical
+allocation. The packaged 863,868,928-byte mixed IMG is the Build 287 baseline;
+the exported canonical sources were refreshed after it, so a rebuild replaces
+only the members whose assembled bytes differ.
 
 For development, edit a `.scasm` file and rebuild without `--compare`, while
 still supplying the matching release baseline with `--resources-from`.

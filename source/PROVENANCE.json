@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "project": "Vice City Actual Next Gen CE",
+  "project": "Advanced Vice City Next Gen",
   "snapshot_date": "2026-11-16",
   "game_version": "GTA IV Complete Edition1.2.0.59",
   "release_checkpoint": 287,
@@ -24,8 +24,8 @@
       "path": "BUILDING.md",
       "origin": "export-generated: BUILDING.md",
       "original_sha256": null,
-      "export_sha256": "67856152a6e356a87c49a3e6d4caec994bf61ae773114d31b18fd4e4548aa3fe",
-      "bytes": 10249
+      "export_sha256": "4f58f5e7279e396abbcc9988c4b7f37d4d4c2c0db5a4bc5fe48a8dd2e671cc66",
+      "bytes": 10935
     },
     {
       "path": "CONTRIBUTING.md",
@@ -36,31 +36,31 @@
     },
     {
       "path": "CREDITS.md",
-      "origin": "release/VCANGCE-279/CREDITS.md",
+      "origin": "release/earlier archive/CREDITS.md",
       "original_sha256": "c1937d2c036edc349c802378f9f8d42f4b985ce69cce1bd8e31e9c4c97855472",
-      "export_sha256": "c1937d2c036edc349c802378f9f8d42f4b985ce69cce1bd8e31e9c4c97855472",
-      "bytes": 11556
+      "export_sha256": "70cc816fcf22bedb2fda8a5b4a78f1d83f1c055db15cf525937b337299fcc6d4",
+      "bytes": 12197
     },
     {
       "path": "README.md",
       "origin": "export-generated: README.md",
       "original_sha256": null,
-      "export_sha256": "4a88c1643556988ce022d11617add25e9e3c7c3d9e424ad6c6fad082dd34c6d4",
-      "bytes": 8812
+      "export_sha256": "686d542ff5a5f11c55e0e4792c6fa6a75262ecbedd698fbb569302114143df7f",
+      "bytes": 8980
     },
     {
       "path": "SOURCE-STATUS.md",
       "origin": "export-generated: SOURCE-STATUS.md",
       "original_sha256": null,
-      "export_sha256": "9951651c5f8e6311be38ae117aa2d525dfc2fc99c2cafbfe31a5d8dfb949793c",
-      "bytes": 16483
+      "export_sha256": "8069b796ee2fa0b0148ea8fc491a8e9e092f342232be37e8a34e6512bcac17e8",
+      "bytes": 18673
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
       "origin": "export-generated: THIRD-PARTY-NOTICES.md",
       "original_sha256": null,
-      "export_sha256": "59c603c30683c713a4e5631f6526216082aee9032a75ebd632c14fa1c4c14d9a",
-      "bytes": 4256
+      "export_sha256": "90d7d791c1f846ff8ee3ff403195ca9de9f2081d1b2db455a3db393314bc929b",
+      "bytes": 4242
     },
     {
       "path": "assets/contextual-litter/README.md",
@@ -136,152 +136,152 @@
       "path": "config/README.md",
       "origin": "export-generated: config/README.md",
       "original_sha256": null,
-      "export_sha256": "530e9738abe96dcc0342059d9c3b7dea5b2ed4b1e44649ae962d048f0a10fead",
-      "bytes": 4912
+      "export_sha256": "fd4aec7b3e0e9c42cb3d75bc36973a2dfbe60fd7aa28fcf1c23bcbf55dd59aa4",
+      "bytes": 4987
     },
     {
       "path": "config/game/DLSS-IV.cfg",
-      "origin": "release/VCANGCE-287/release/DLSS-IV.cfg",
+      "origin": "release/2026-12-06/release/DLSS-IV.cfg",
       "original_sha256": "27d83df684dc6b6c821dc898a2df2f2761adee499791c896cfdb37a02e10246a",
       "export_sha256": "27d83df684dc6b6c821dc898a2df2f2761adee499791c896cfdb37a02e10246a",
       "bytes": 8570
     },
     {
       "path": "config/game/d3d9.cfg",
-      "origin": "release/VCANGCE-287/release/d3d9.cfg",
+      "origin": "release/2026-12-06/release/d3d9.cfg",
       "original_sha256": "e8b090ca6093b98ddc1eb48e2bc767d370809cdb505b073b51464c16047c23f9",
       "export_sha256": "e8b090ca6093b98ddc1eb48e2bc767d370809cdb505b073b51464c16047c23f9",
       "bytes": 14
     },
     {
       "path": "config/game/plugins/AudioMap.ini",
-      "origin": "release/VCANGCE-287/release/plugins/AudioMap.ini",
+      "origin": "release/2026-12-06/release/plugins/AudioMap.ini",
       "original_sha256": "8aee0e309f048b9a1460ce205dff6e571a7e67adf68a155aebafdfc414c8290e",
       "export_sha256": "8aee0e309f048b9a1460ce205dff6e571a7e67adf68a155aebafdfc414c8290e",
       "bytes": 5979
     },
     {
       "path": "config/game/plugins/GTAIV.EFLC.FusionFix.ini",
-      "origin": "release/VCANGCE-287/release/plugins/GTAIV.EFLC.FusionFix.ini",
+      "origin": "release/2026-12-06/release/plugins/GTAIV.EFLC.FusionFix.ini",
       "original_sha256": "d9368f2c67383bb966fd84b340575403e2e20fd83a0d328ff45f2c4cf670ac72",
       "export_sha256": "d9368f2c67383bb966fd84b340575403e2e20fd83a0d328ff45f2c4cf670ac72",
       "bytes": 8949
     },
     {
       "path": "config/game/plugins/GTAIV.XboxRainDroplets.ini",
-      "origin": "release/VCANGCE-287/release/plugins/GTAIV.XboxRainDroplets.ini",
+      "origin": "release/2026-12-06/release/plugins/GTAIV.XboxRainDroplets.ini",
       "original_sha256": "4208b6f4405835d963ca96d9bccb47601a1faf4fdd8088b679110b1ba4f6e142",
       "export_sha256": "4208b6f4405835d963ca96d9bccb47601a1faf4fdd8088b679110b1ba4f6e142",
       "bytes": 184
     },
     {
       "path": "config/game/plugins/ProjectThunderCE.ini",
-      "origin": "release/VCANGCE-287/release/plugins/ProjectThunderCE.ini",
+      "origin": "release/2026-12-06/release/plugins/ProjectThunderCE.ini",
       "original_sha256": "7bb784f77e7f79d15a1695ac1eb94f3bfc8110cc4497c753714996cc7b066bb5",
       "export_sha256": "7bb784f77e7f79d15a1695ac1eb94f3bfc8110cc4497c753714996cc7b066bb5",
       "bytes": 8849
     },
     {
       "path": "config/game/plugins/VCCutscene.ini",
-      "origin": "release/VCANGCE-287/release/plugins/VCCutscene.ini",
+      "origin": "release/2026-12-06/release/plugins/VCCutscene.ini",
       "original_sha256": "905dc60b6257b0830b1b15c8edf19d6096df56de365b74468fbd8428ea73238c",
       "export_sha256": "905dc60b6257b0830b1b15c8edf19d6096df56de365b74468fbd8428ea73238c",
       "bytes": 178
     },
     {
       "path": "config/game/plugins/VCMusic.ini",
-      "origin": "release/VCANGCE-287/release/plugins/VCMusic.ini",
+      "origin": "release/2026-12-06/release/plugins/VCMusic.ini",
       "original_sha256": "8d1b68b4b945b9d9f05dd5e5db11ac073dbb36861e0d5ad9e615c510713840e8",
       "export_sha256": "8d1b68b4b945b9d9f05dd5e5db11ac073dbb36861e0d5ad9e615c510713840e8",
       "bytes": 854
     },
     {
       "path": "config/game/plugins/VCRender/dxvk.conf",
-      "origin": "release/VCANGCE-287/release/plugins/VCRender/dxvk.conf",
+      "origin": "release/2026-12-06/release/plugins/VCRender/dxvk.conf",
       "original_sha256": "6c1de84974ffba7df6a9cf7476bf08907f2b91865a2f6a6bd3ee2edb64ebbeff",
       "export_sha256": "6c1de84974ffba7df6a9cf7476bf08907f2b91865a2f6a6bd3ee2edb64ebbeff",
       "bytes": 239
     },
     {
       "path": "config/game/plugins/VCRender.ini",
-      "origin": "release/VCANGCE-287/release/plugins/VCRender.ini",
+      "origin": "release/2026-12-06/release/plugins/VCRender.ini",
       "original_sha256": "d67683ad4872958ad39c1d6dbe77adc8930cb370c20f97d6dd049ec967982c9c",
-      "export_sha256": "d67683ad4872958ad39c1d6dbe77adc8930cb370c20f97d6dd049ec967982c9c",
-      "bytes": 3251
+      "export_sha256": "35af3cff66364dd312c6467400b56713ad8dcfefe7b97e7a4202b95be71597ee",
+      "bytes": 3576
     },
     {
       "path": "config/game/plugins/VCScriptHook.ini",
-      "origin": "release/VCANGCE-287/release/plugins/VCScriptHook.ini",
+      "origin": "release/2026-12-06/release/plugins/VCScriptHook.ini",
       "original_sha256": "78df286076f128633656825e13d6161a5d6565616ebe0edfbbaae31c099f0aec",
       "export_sha256": "78df286076f128633656825e13d6161a5d6565616ebe0edfbbaae31c099f0aec",
       "bytes": 2068
     },
     {
       "path": "config/game/plugins/global.ini",
-      "origin": "release/VCANGCE-287/release/plugins/global.ini",
+      "origin": "release/2026-12-06/release/plugins/global.ini",
       "original_sha256": "23131273ab91fb85bb3f1b67c86a90efda5e0d93cd161a8febc5ddeec7279a3a",
       "export_sha256": "23131273ab91fb85bb3f1b67c86a90efda5e0d93cd161a8febc5ddeec7279a3a",
       "bytes": 325
     },
     {
       "path": "config/game/update/common/data/default.dat",
-      "origin": "release/VCANGCE-287/release/update/common/data/default.dat",
+      "origin": "release/2026-12-06/release/update/common/data/default.dat",
       "original_sha256": "252000cafdab833502f5852bcc24d958284b27201ec1c11f393c02a81ed9ade5",
       "export_sha256": "252000cafdab833502f5852bcc24d958284b27201ec1c11f393c02a81ed9ade5",
       "bytes": 1013
     },
     {
       "path": "config/game/update/common/data/default.ide",
-      "origin": "release/VCANGCE-287/release/update/common/data/default.ide",
+      "origin": "release/2026-12-06/release/update/common/data/default.ide",
       "original_sha256": "5182c201313c96faf95d191b41c2210407a4c945a14ce487473e9cbc2c72cbc6",
       "export_sha256": "5182c201313c96faf95d191b41c2210407a4c945a14ce487473e9cbc2c72cbc6",
       "bytes": 13250
     },
     {
       "path": "config/game/update/common/data/gta.dat",
-      "origin": "release/VCANGCE-287/release/update/common/data/gta.dat",
+      "origin": "release/2026-12-06/release/update/common/data/gta.dat",
       "original_sha256": "56f29aac99d7049e4a79b046091c3dcdb9d76c4ee43c7a1dd263a747c9d4aeb2",
       "export_sha256": "56f29aac99d7049e4a79b046091c3dcdb9d76c4ee43c7a1dd263a747c9d4aeb2",
       "bytes": 2264
     },
     {
       "path": "config/game/update/common/data/handling.dat",
-      "origin": "release/VCANGCE-287/release/update/common/data/handling.dat",
+      "origin": "release/2026-12-06/release/update/common/data/handling.dat",
       "original_sha256": "0e67f5fc72ec35315eaaccf8ac739b701849bdbe04c6c5ba516fb8fd8e485829",
       "export_sha256": "0e67f5fc72ec35315eaaccf8ac739b701849bdbe04c6c5ba516fb8fd8e485829",
       "bytes": 49419
     },
     {
       "path": "config/game/update/common/data/peds.ide",
-      "origin": "release/VCANGCE-287/release/update/common/data/peds.ide",
+      "origin": "release/2026-12-06/release/update/common/data/peds.ide",
       "original_sha256": "1977723fae7d88c67a00f5882f1556f0da6f39ec792d5c1bcdcf79af51b4260a",
       "export_sha256": "1977723fae7d88c67a00f5882f1556f0da6f39ec792d5c1bcdcf79af51b4260a",
       "bytes": 99608
     },
     {
       "path": "config/game/update/common/data/vehicles.ide",
-      "origin": "release/VCANGCE-287/release/update/common/data/vehicles.ide",
+      "origin": "release/2026-12-06/release/update/common/data/vehicles.ide",
       "original_sha256": "12ceebf3a087006b7f3f1d2f4d1abfd16afaf5f506182a43a89a1112c271ec1f",
       "export_sha256": "12ceebf3a087006b7f3f1d2f4d1abfd16afaf5f506182a43a89a1112c271ec1f",
       "bytes": 22908
     },
     {
       "path": "config/game/update/pc/audio/Config/stationslimit.txt",
-      "origin": "release/VCANGCE-287/release/update/pc/audio/Config/stationslimit.txt",
+      "origin": "release/2026-12-06/release/update/pc/audio/Config/stationslimit.txt",
       "original_sha256": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
       "export_sha256": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
       "bytes": 2
     },
     {
       "path": "config/game/update/pc/data/maps/vc_world/vc_models.ide",
-      "origin": "release/VCANGCE-287/release/update/pc/data/maps/vc_world/vc_models.ide",
+      "origin": "release/2026-12-06/release/update/pc/data/maps/vc_world/vc_models.ide",
       "original_sha256": "23471ff2607d04dd231b82e4f7255d0c90babbba107f556881cb3d5f5db170a6",
-      "export_sha256": "23471ff2607d04dd231b82e4f7255d0c90babbba107f556881cb3d5f5db170a6",
-      "bytes": 720110
+      "export_sha256": "16439d5dc5a7c3615ae4013b11102bb7b008252704314794c30d0d7128fddaf4",
+      "bytes": 713824
     },
     {
       "path": "config/game/update/pc/data/maps/vc_world/vc_props.ide",
-      "origin": "release/VCANGCE-287/release/update/pc/data/maps/vc_world/vc_props.ide",
+      "origin": "release/2026-12-06/release/update/pc/data/maps/vc_world/vc_props.ide",
       "original_sha256": "dacc1fd0cc536f84e50f803352d4b20b17240e7d2f551cc5fa6353339792e048",
       "export_sha256": "dacc1fd0cc536f84e50f803352d4b20b17240e7d2f551cc5fa6353339792e048",
       "bytes": 173772
@@ -290,7 +290,7 @@
       "path": "config/manifest.json",
       "origin": "export-generated: config/manifest.json",
       "original_sha256": null,
-      "export_sha256": "b9c22182c98243983ea7e4362a245db7cd7e196e1c47af6fde753f7bef8d8f2e",
+      "export_sha256": "be002b568d021cb4c60db0dd46cdd820996501c72402c3d82db66d7371fec421",
       "bytes": 5214
     },
     {
@@ -304,7 +304,7 @@
       "path": "config/runtime-defaults.json",
       "origin": "export-generated: config/runtime-defaults.json",
       "original_sha256": null,
-      "export_sha256": "40a4feafd692bca39ae924a9a5e5619160d3c58e01d1b7291f1e05b9637d65eb",
+      "export_sha256": "52c032555d5c5fd96cd9d549271c696032e0c480517cd9fccb5b5eb5f1520839",
       "bytes": 2924
     },
     {
@@ -2306,8 +2306,8 @@
       "path": "native/README.md",
       "origin": "export-generated: native/README.md",
       "original_sha256": null,
-      "export_sha256": "04b7d5c7a762150e28940e813a9e1a5ca9ccad2b94f670a3fc0ed0b0699b3e12",
-      "bytes": 6956
+      "export_sha256": "3b684c001bb1aeb2ec76810bb929f39f7eb8975500ac1511fa1cde2999474e00",
+      "bytes": 7970
     },
     {
       "path": "native/dualsense-patches/patch_165.py",
@@ -2341,15 +2341,15 @@
       "path": "native/paired-dlssiv/README.md",
       "origin": "export-generated: native/paired-dlssiv/README.md",
       "original_sha256": null,
-      "export_sha256": "e2f1542fee6e7e3cc8e0f38eb645b88c37dbd9e4bf9d88af62b3fc301dbb7ff1",
-      "bytes": 5578
+      "export_sha256": "cbff8e746bbc6d56282c2184c69cda2b4275394d7b98dac7774e9e37479d6b2f",
+      "bytes": 5789
     },
     {
       "path": "native/paired-dlssiv/REPRODUCIBILITY.json",
       "origin": "export-generated: native/paired-dlssiv/REPRODUCIBILITY.json",
       "original_sha256": null,
-      "export_sha256": "213b4433ca61115b310d0e96f35dc7e75f1ae7992f4c0a17aba556fc66876d22",
-      "bytes": 2371
+      "export_sha256": "42b3a913fa88af785db45d4489832050862a60ea9c6c022a220ab7f266f8ea19",
+      "bytes": 3174
     },
     {
       "path": "native/paired-dlssiv/SDK-PINS.json",
@@ -2362,8 +2362,8 @@
       "path": "native/paired-dlssiv/build.py",
       "origin": "export-generated: native/paired-dlssiv/build.py",
       "original_sha256": null,
-      "export_sha256": "acf6e261c1e23be08190b63816259dd0818e53eae9707d677bf65a1893c80c33",
-      "bytes": 5178
+      "export_sha256": "aa38bcc3f774f4926e5b2e35661964ebee332bb8106b279f02e3674436e846ef",
+      "bytes": 5666
     },
     {
       "path": "native/paired-dlssiv/fetch-sdks.py",
@@ -3419,8 +3419,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/host/dlssiv-helper.cpp",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/host/dlssiv-helper.cpp",
       "original_sha256": "8385e9466af04853e7698e9887861ea24a91aebc349aee7707b2bda23bb1812d",
-      "export_sha256": "8385e9466af04853e7698e9887861ea24a91aebc349aee7707b2bda23bb1812d",
-      "bytes": 166074
+      "export_sha256": "ffab2e1ea84494655d04615185f23b8dccbd91a55e6e402bae96ad58b0ea4cca",
+      "bytes": 166665
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/host/dlssiv-helper.rc",
@@ -3496,8 +3496,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/DLSS-IV.cpp",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/DLSS-IV.cpp",
       "original_sha256": "5121a463ae01ba8c325943eba610730f5cd19b8e42f6e81698bc38342d7e6ac8",
-      "export_sha256": "5121a463ae01ba8c325943eba610730f5cd19b8e42f6e81698bc38342d7e6ac8",
-      "bytes": 735722
+      "export_sha256": "59ec7d6ba0bf81ef35d6662fa12c0c9910bc96c14ac8e324a8ec18ab76dca068",
+      "bytes": 723968
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/DLSS-IV.rc",
@@ -3636,8 +3636,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/fg/fg_client.h",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/fg/fg_client.h",
       "original_sha256": "89421d2e73ebb53e5f4c01b230f10e1f039f65d774235a9ed31ec7b1aee19240",
-      "export_sha256": "89421d2e73ebb53e5f4c01b230f10e1f039f65d774235a9ed31ec7b1aee19240",
-      "bytes": 25644
+      "export_sha256": "6d170d772e07c43cb44a0f8a3cb2445627e38fedf0c7d1350e467afd4132a93c",
+      "bytes": 25940
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/fg/fg_cond.h",
@@ -3811,8 +3811,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/fg/fg_xport.h",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/fg/fg_xport.h",
       "original_sha256": "5244d58df5c712007221e7ed7186fb20d0a7fb1c145fc6d5ed83cf4bfacb2d00",
-      "export_sha256": "5244d58df5c712007221e7ed7186fb20d0a7fb1c145fc6d5ed83cf4bfacb2d00",
-      "bytes": 31058
+      "export_sha256": "2dff1ffb3af5791124e6c9cb04c1dfa278b8af2e173e9ed6e172bbdfc71c8b7e",
+      "bytes": 31434
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/fg/shaders/hdr_fgmrt_cga_g10_ps.h",
@@ -3944,8 +3944,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/hdr_encode.h",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/hdr_encode.h",
       "original_sha256": "bb922806fb97b48f2ff5ab0ecb83c30ca0c70e1d29931c77e259a8a36a319030",
-      "export_sha256": "bb922806fb97b48f2ff5ab0ecb83c30ca0c70e1d29931c77e259a8a36a319030",
-      "bytes": 73518
+      "export_sha256": "3dd38282603479306711d33baaf067035ba1b141e9ae91452a8aa23e51b42a9f",
+      "bytes": 72335
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/hdr_xbox_gamma.h",
@@ -4469,8 +4469,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/transport/DlssIvTransport.h",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/transport/DlssIvTransport.h",
       "original_sha256": "00ad911268741ac5a83668694d92cd90f7e644aad7bf1ed7f21042776ac2a152",
-      "export_sha256": "00ad911268741ac5a83668694d92cd90f7e644aad7bf1ed7f21042776ac2a152",
-      "bytes": 364196
+      "export_sha256": "0f3ca1adba3189e384c020a9ee66d9c8ad30acfdedaf3d72ac7a0045903044d1",
+      "bytes": 370840
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/transport/LICENSE-DLSS5-Feeder.txt",
@@ -4511,8 +4511,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/transport/feed_ipc.h",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/transport/feed_ipc.h",
       "original_sha256": "db1f9d62d1ad392016a9b083ebfa474e2a702f2f5f73665b794799b44540a260",
-      "export_sha256": "db1f9d62d1ad392016a9b083ebfa474e2a702f2f5f73665b794799b44540a260",
-      "bytes": 21577
+      "export_sha256": "61c3f59228dddb49045247421cc7ae51ba5a0580236e35e0e845bef44ea25931",
+      "bytes": 21854
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/transport/feed_vk.h",
@@ -4574,8 +4574,8 @@
       "path": "native/paired-dlssiv/source/dlssiv/source/vc_server_upscale.h",
       "origin": "research/codex-bbridge-standalone-2026-11-11/source/dlssiv/source/vc_server_upscale.h",
       "original_sha256": "5c31fc740be5eb90c0d4164f83762c3836b2bfde325456137585d6af223aa5f4",
-      "export_sha256": "5c31fc740be5eb90c0d4164f83762c3836b2bfde325456137585d6af223aa5f4",
-      "bytes": 8394
+      "export_sha256": "1aa08ff4c89e0c34f0f9e77c1ae9818d78186358a2e60bc6ac5612c4dbbfedc8",
+      "bytes": 8853
     },
     {
       "path": "native/paired-dlssiv/source/dlssiv/source/vel_dmg.h",
@@ -4634,74 +4634,53 @@
       "bytes": 5238
     },
     {
-      "path": "native/vcapc/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
-    },
-    {
       "path": "native/vcapc/vcapc.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vcapc.c",
       "original_sha256": "d03e7498d27a6da6366492deebd131a995aad27313cd70cbd8d93f53913601e4",
-      "export_sha256": "d03e7498d27a6da6366492deebd131a995aad27313cd70cbd8d93f53913601e4",
-      "bytes": 12319
+      "export_sha256": "a4cab4f4183828bd9e18b2cea4572440c412aacf8d05be723974006c7492c21c",
+      "bytes": 12975
     },
     {
       "path": "native/vcaudioheap/audio_heap.h",
       "origin": "steps/220-native-startup-locks/src/audio_heap.h",
       "original_sha256": "f787c5694702a2bd79627cbdf196f395453bb1ff7b95b29bff8acf8d5f7f5c05",
-      "export_sha256": "f787c5694702a2bd79627cbdf196f395453bb1ff7b95b29bff8acf8d5f7f5c05",
-      "bytes": 3069
+      "export_sha256": "1a412a434b2cfa5ddd16d944cbf09c18ffab6201e2d9552bb4ca675a621d2120",
+      "bytes": 3385
     },
     {
       "path": "native/vcaudioheap/fixture.c",
       "origin": "steps/215-shared-audio-heap/src/fixture.c",
       "original_sha256": "739bbeb0845f21e18e17e2768ea61c775de7f6b13e240d0a863819bb36d9a30f",
-      "export_sha256": "739bbeb0845f21e18e17e2768ea61c775de7f6b13e240d0a863819bb36d9a30f",
-      "bytes": 3236
-    },
-    {
-      "path": "native/vcaudioheap/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
+      "export_sha256": "5c5609f6b4496f8085f11cd0e5e9621cf03c79305d23d6cd577bdeda0bc1106d",
+      "bytes": 5253
     },
     {
       "path": "native/vcaudioheap/vcaudioheap.c",
       "origin": "steps/220-native-startup-locks/src/vcaudioheap.c",
       "original_sha256": "075257dadd4442e286cdf55be4760cee5ecf83b55b96b46706e5e3e83fce7c84",
-      "export_sha256": "075257dadd4442e286cdf55be4760cee5ecf83b55b96b46706e5e3e83fce7c84",
-      "bytes": 1313
+      "export_sha256": "ab4939a0025139dd48683e223bb8f970c3ec05afab8dc061b9753ea27172a1d1",
+      "bytes": 1515
     },
     {
       "path": "native/vccore/fixture.c",
       "origin": "research/codex-source-241-2026-11-10/staging/Source/native/vccore/fixture.c",
       "original_sha256": "a35861af697a3c05efdb809853acc215a2fddcb77acf35428edc0d0d4698881a",
-      "export_sha256": "2fe4caf32d808c9655cb1c537ac970761b3e17dc4049c7615ee732c6b8f34317",
-      "bytes": 3351
-    },
-    {
-      "path": "native/vccore/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
+      "export_sha256": "6f8b02a75f927d0b4eb679299edc6fc2dba0e974ee37d07445531c0b8d0b4850",
+      "bytes": 4166
     },
     {
       "path": "native/vccore/vccore.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vccore.c",
       "original_sha256": "dd5e3ce4d63d9aa593b6dd1b6491176b4e85fdd0a50d667b03b6bae0b6f24485",
-      "export_sha256": "dd5e3ce4d63d9aa593b6dd1b6491176b4e85fdd0a50d667b03b6bae0b6f24485",
-      "bytes": 5026
+      "export_sha256": "e9d664e1d598577ae072563ed67c19ba9698dd1bcc412390707de3ab05cf5807",
+      "bytes": 6973
     },
     {
       "path": "native/vccore/vclitter.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vclitter.c",
       "original_sha256": "20ccbf52a0206cb09689fdfad31c2bed184f6e28384920c25416f986d0d86c82",
-      "export_sha256": "20ccbf52a0206cb09689fdfad31c2bed184f6e28384920c25416f986d0d86c82",
-      "bytes": 8821
+      "export_sha256": "383024d892ad888a4ae5333487a3d3325116ca3eab3246f3f61980c9c48e980c",
+      "bytes": 9279
     },
     {
       "path": "native/vccore/vclitter_contract.h",
@@ -4714,8 +4693,8 @@
       "path": "native/vccore/vclitter_inputs.h",
       "origin": "steps/282-grouped-menu-selections/native/src/vclitter_inputs.h",
       "original_sha256": "0eb1676f5e512d0524195dca5f960591aadde1de1f3a01e36a3519e1668be83d",
-      "export_sha256": "0eb1676f5e512d0524195dca5f960591aadde1de1f3a01e36a3519e1668be83d",
-      "bytes": 35696
+      "export_sha256": "7e1184099278df06ee6b62011e35362769aa7e078ad07130078bf51a81a88a20",
+      "bytes": 36108
     },
     {
       "path": "native/vccore/vclitter_integrity.c",
@@ -4760,39 +4739,11 @@
       "bytes": 385
     },
     {
-      "path": "native/vccutscene/known_scenes.h",
-      "origin": "steps/220-native-startup-locks/src/known_scenes.h",
-      "original_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
-      "export_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
-      "bytes": 2110
-    },
-    {
-      "path": "native/vccutscene/outfit_select.h",
-      "origin": "steps/220-native-startup-locks/src/outfit_select.h",
-      "original_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
-      "export_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
-      "bytes": 1910
-    },
-    {
-      "path": "native/vccutscene/profile_snapshot.h",
-      "origin": "steps/220-native-startup-locks/src/profile_snapshot.h",
-      "original_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "export_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "bytes": 4112
-    },
-    {
-      "path": "native/vccutscene/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
-    },
-    {
       "path": "native/vccutscene/vccutscene.c",
       "origin": "steps/248-native-streaming-lifecycle/src/vccutscene.c",
       "original_sha256": "d0d27272dcf872b393e93befe30ee48e5de514413acbebf521d5e7da8c611bb3",
-      "export_sha256": "d0d27272dcf872b393e93befe30ee48e5de514413acbebf521d5e7da8c611bb3",
-      "bytes": 14934
+      "export_sha256": "2c90703c5cf9c00b75674598ebb178534612146d4734ed543270ea5e0e6342cc",
+      "bytes": 15066
     },
     {
       "path": "native/vcloading/engine_contract.h",
@@ -4800,13 +4751,6 @@
       "original_sha256": "9c9cc50935081260fe5e4cca7ebf9e36e37b1ac4ecbb6c86f8819779f3fa5c38",
       "export_sha256": "9c9cc50935081260fe5e4cca7ebf9e36e37b1ac4ecbb6c86f8819779f3fa5c38",
       "bytes": 5448
-    },
-    {
-      "path": "native/vcloading/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
     },
     {
       "path": "native/vcloading/upstream/LICENSE",
@@ -4833,64 +4777,22 @@
       "path": "native/vcloading/vcloading.c",
       "origin": "steps/251-native-loading-handoff/src/vcloading.c",
       "original_sha256": "11a7049117779b9503c64fa0f6a9709e9cf63ca23e575fe7b376a0a640aa943f",
-      "export_sha256": "11a7049117779b9503c64fa0f6a9709e9cf63ca23e575fe7b376a0a640aa943f",
-      "bytes": 5949
-    },
-    {
-      "path": "native/vcmemory/known_scenes.h",
-      "origin": "steps/220-native-startup-locks/src/known_scenes.h",
-      "original_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
-      "export_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
-      "bytes": 2110
-    },
-    {
-      "path": "native/vcmemory/outfit_select.h",
-      "origin": "steps/220-native-startup-locks/src/outfit_select.h",
-      "original_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
-      "export_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
-      "bytes": 1910
-    },
-    {
-      "path": "native/vcmemory/profile_snapshot.h",
-      "origin": "steps/220-native-startup-locks/src/profile_snapshot.h",
-      "original_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "export_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "bytes": 4112
-    },
-    {
-      "path": "native/vcmemory/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
+      "export_sha256": "67e4b5b27f4eb19559387f888dfeedba98be817fbb8dd666cbc2a05133c753a7",
+      "bytes": 6618
     },
     {
       "path": "native/vcmemory/vcmemory.c",
       "origin": "steps/220-native-startup-locks/src/vcmemory.c",
       "original_sha256": "91d87fae988567e12c51f76c36c5e9d42e40b4810cd80a0f74dccc13daa8fe07",
-      "export_sha256": "91d87fae988567e12c51f76c36c5e9d42e40b4810cd80a0f74dccc13daa8fe07",
-      "bytes": 20038
-    },
-    {
-      "path": "native/vcmusic/profile_snapshot.h",
-      "origin": "steps/220-native-startup-locks/src/profile_snapshot.h",
-      "original_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "export_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "bytes": 4112
-    },
-    {
-      "path": "native/vcmusic/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
+      "export_sha256": "5547bb6fbf056776140a3d94a76b4e2f94d6b7f33a90e3c153f25be68853cf0a",
+      "bytes": 20068
     },
     {
       "path": "native/vcmusic/vcmusic.c",
       "origin": "steps/220-native-startup-locks/src/vcmusic.c",
       "original_sha256": "208e04666b3afe697b1018094a40320ef0041ab16bbe7044d498eb703d73530e",
-      "export_sha256": "208e04666b3afe697b1018094a40320ef0041ab16bbe7044d498eb703d73530e",
-      "bytes": 23450
+      "export_sha256": "031a6259c47a73e5375a07e0555ef746acfc4bb350340f17bc149d106a62129a",
+      "bytes": 28772
     },
     {
       "path": "native/vcrender/.gitignore",
@@ -4910,29 +4812,29 @@
       "path": "native/vcrender/README.md",
       "origin": "export-generated: native/vcrender/README.md",
       "original_sha256": null,
-      "export_sha256": "8b7d48c51c7a07688ee07a5abe512b421cdfee9e985be91540f87366a0ac6636",
-      "bytes": 5256
+      "export_sha256": "cdddabd930952d35ef06a7c882eaca08690bace42273a6ab464a56901de7e567",
+      "bytes": 5744
     },
     {
       "path": "native/vcrender/REPRODUCIBILITY.json",
       "origin": "export-generated: native/vcrender/REPRODUCIBILITY.json",
       "original_sha256": null,
-      "export_sha256": "d61a34ffda36e0b5fdadb8bee1550326438940452cc7e38b778e334188f1b7d0",
-      "bytes": 1618
+      "export_sha256": "eee190148ccb9e1ffe808ccffc6673bc5c76d76942216c25d337ca69de213a79",
+      "bytes": 4858
     },
     {
       "path": "native/vcrender/build.py",
       "origin": "export-generated: native/vcrender/build.py",
       "original_sha256": null,
-      "export_sha256": "b4a8ae964a66a1e4825a689db22e5efb50f4ae25c6db4086dbc90a0cc775e4ea",
-      "bytes": 4191
+      "export_sha256": "c0ad4701911eb71ac5b9e1f889dcd899f035660158861844a704193379ec2e0f",
+      "bytes": 4499
     },
     {
       "path": "native/vcrender/defaults/VCRender.ini",
       "origin": "steps/264-vcrender-physical-pool/src/VCRender.ini",
       "original_sha256": "d67683ad4872958ad39c1d6dbe77adc8930cb370c20f97d6dd049ec967982c9c",
-      "export_sha256": "d67683ad4872958ad39c1d6dbe77adc8930cb370c20f97d6dd049ec967982c9c",
-      "bytes": 3251
+      "export_sha256": "35af3cff66364dd312c6467400b56713ad8dcfefe7b97e7a4202b95be71597ee",
+      "bytes": 3576
     },
     {
       "path": "native/vcrender/defaults/dxvk.conf",
@@ -4952,22 +4854,22 @@
       "path": "native/vcrender/src/client/vcr_budget.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_budget.cpp",
       "original_sha256": "490bc827ae4bab369f62f24ca217401427cf74cdd0681719472d166b55f28555",
-      "export_sha256": "490bc827ae4bab369f62f24ca217401427cf74cdd0681719472d166b55f28555",
-      "bytes": 10617
+      "export_sha256": "f255f5dac66a8efa047c17ccf9976952e8d4a509364cf5067c2e6518a607151d",
+      "bytes": 11093
     },
     {
       "path": "native/vcrender/src/client/vcr_channel.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_channel.cpp",
       "original_sha256": "d550268ab71c8bb5644c9536a9c2b81e24ae014f38d276682375eab3f21ba1c9",
-      "export_sha256": "d550268ab71c8bb5644c9536a9c2b81e24ae014f38d276682375eab3f21ba1c9",
-      "bytes": 23521
+      "export_sha256": "9ce91bb9faf516e7fff5ea1aa1bdd628bd9446be6bf7d19b29a5bf604531bf44",
+      "bytes": 24666
     },
     {
       "path": "native/vcrender/src/client/vcr_client.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_client.h",
       "original_sha256": "f8b940586638c4b4fce94902c13a48fd3feaa11582b93bf8e5e8d25cdbb6ca4e",
-      "export_sha256": "f8b940586638c4b4fce94902c13a48fd3feaa11582b93bf8e5e8d25cdbb6ca4e",
-      "bytes": 39738
+      "export_sha256": "de28bf894fd6a246669d6e7a0cef7842e29e7b1222c035d2db0bc16347d5e9d1",
+      "bytes": 41355
     },
     {
       "path": "native/vcrender/src/client/vcr_d3d9.cpp",
@@ -4980,8 +4882,8 @@
       "path": "native/vcrender/src/client/vcr_device.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_device.cpp",
       "original_sha256": "3761d3fea7eb60ce6d7b6abd4d12b72f60d4f9ab5604a1333db2308e1a93eef3",
-      "export_sha256": "3761d3fea7eb60ce6d7b6abd4d12b72f60d4f9ab5604a1333db2308e1a93eef3",
-      "bytes": 77722
+      "export_sha256": "56377dab183e7c27b2ebb8fe80838d5214930a460d4a7dbfd025bc07f38aff3a",
+      "bytes": 87903
     },
     {
       "path": "native/vcrender/src/client/vcr_dxgi.cpp",
@@ -4994,22 +4896,22 @@
       "path": "native/vcrender/src/client/vcr_interop.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_interop.cpp",
       "original_sha256": "52e5551d62a3fdfa9a449aed7f5feac7d11ec325fad4d1fd0997af1bf752abfe",
-      "export_sha256": "52e5551d62a3fdfa9a449aed7f5feac7d11ec325fad4d1fd0997af1bf752abfe",
-      "bytes": 34754
+      "export_sha256": "fe50ff943f11aa86853f1a4f14bf0efd3fb8688206c793ca3a97cbd9df12abac",
+      "bytes": 40093
     },
     {
       "path": "native/vcrender/src/client/vcr_physpool.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_physpool.cpp",
       "original_sha256": "f440ea65fd360d07150248ca24222455ec2ee02ab638b66298ff26889faa95a4",
-      "export_sha256": "f440ea65fd360d07150248ca24222455ec2ee02ab638b66298ff26889faa95a4",
-      "bytes": 13205
+      "export_sha256": "01baac8b77233e41f5a187437fbe65dd32a41a5365918cac56c281035ddf9dd9",
+      "bytes": 13419
     },
     {
       "path": "native/vcrender/src/client/vcr_present.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_present.cpp",
       "original_sha256": "dedf381f251094e030ec53b0d331b0dc375417f1b9816518195d9fe9670d5f32",
-      "export_sha256": "dedf381f251094e030ec53b0d331b0dc375417f1b9816518195d9fe9670d5f32",
-      "bytes": 11610
+      "export_sha256": "3e9dec628a9ec97dce458c1872533ef2f0efedbf8bf15a86ab3028c409fcb791",
+      "bytes": 19234
     },
     {
       "path": "native/vcrender/src/client/vcr_resources.cpp",
@@ -5022,8 +4924,8 @@
       "path": "native/vcrender/src/client/vcr_streamdiag.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_streamdiag.cpp",
       "original_sha256": "0c1b8440fcccf7d7002c2b3f4689871fe6d34027e65d1986daf7819e067cd6b7",
-      "export_sha256": "0c1b8440fcccf7d7002c2b3f4689871fe6d34027e65d1986daf7819e067cd6b7",
-      "bytes": 8009
+      "export_sha256": "3acb3e2dd3b22c288c0ba13b5d5443f0a6a14e955677ab735632da9604d75b23",
+      "bytes": 8210
     },
     {
       "path": "native/vcrender/src/client/vcr_util.cpp",
@@ -5036,29 +4938,29 @@
       "path": "native/vcrender/src/client/vcr_window.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_window.cpp",
       "original_sha256": "27cee4a73ff7b09e8200c56168da9074ee7797fe610e807ff228a913829835d7",
-      "export_sha256": "27cee4a73ff7b09e8200c56168da9074ee7797fe610e807ff228a913829835d7",
-      "bytes": 14434
+      "export_sha256": "ed1a06b05a73e2c67941ac9544467f4c4f2db18083efc8c989a914bb5ca8e52a",
+      "bytes": 15158
     },
     {
       "path": "native/vcrender/src/server/vcr_host.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/server/vcr_host.cpp",
       "original_sha256": "fe1b541236a5c5dd6a24c08f865a7b1d0c1b1ea788722caf46dd2babe9786576",
-      "export_sha256": "fe1b541236a5c5dd6a24c08f865a7b1d0c1b1ea788722caf46dd2babe9786576",
-      "bytes": 64754
+      "export_sha256": "f2779ad2a11cd73f139ce74fb6929a347541b45e43de3412837bf73d4a189660",
+      "bytes": 71125
     },
     {
       "path": "native/vcrender/src/server/vcr_host_vk.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/server/vcr_host_vk.cpp",
       "original_sha256": "f2254f01af397a16cdf0e9283a5fc7859ffeb22aa6e3c88910ea40ebe978de96",
-      "export_sha256": "f2254f01af397a16cdf0e9283a5fc7859ffeb22aa6e3c88910ea40ebe978de96",
-      "bytes": 25440
+      "export_sha256": "4ee65e6c5350028f3d30dceefeafaa4eb2d7357479243ee1f11875d8754b0b45",
+      "bytes": 33326
     },
     {
       "path": "native/vcrender/src/server/vcr_host_vk.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/server/vcr_host_vk.h",
       "original_sha256": "c5973b683ea9c0dbc4b3e53be8f34c1438e216a402b399e8398aeaaf6db514bf",
-      "export_sha256": "c5973b683ea9c0dbc4b3e53be8f34c1438e216a402b399e8398aeaaf6db514bf",
-      "bytes": 1150
+      "export_sha256": "94ee24bd11f26dc3a26153c2c73c9b853421f9633da44d605d0fa80e9bdb9f42",
+      "bytes": 1284
     },
     {
       "path": "native/vcrender/src/shared/vcr_maps.h",
@@ -5071,15 +4973,15 @@
       "path": "native/vcrender/src/shared/vcr_proto.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/shared/vcr_proto.h",
       "original_sha256": "97d895c3672595c1a88702ba101d4d46997f95fe90b48bd909860ee39a28c768",
-      "export_sha256": "97d895c3672595c1a88702ba101d4d46997f95fe90b48bd909860ee39a28c768",
-      "bytes": 10409
+      "export_sha256": "ff76083c5c53f3503bdf2380041bee96c4895e7ed623a188138fdf3a87525378",
+      "bytes": 13036
     },
     {
       "path": "native/vcrender/src/shared/vcr_vk_wire.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/shared/vcr_vk_wire.h",
       "original_sha256": "154336a179e147ae40489ed5e76d6ed9b30ff4597f8d5594bbc9a2be4d8fba97",
-      "export_sha256": "154336a179e147ae40489ed5e76d6ed9b30ff4597f8d5594bbc9a2be4d8fba97",
-      "bytes": 3507
+      "export_sha256": "0f1cb29843e20d7092e399f0f3cfc10cd27107fc92e4b7cc98f4e6aa88049a87",
+      "bytes": 4460
     },
     {
       "path": "native/vcrender/src/third_party/LICENSE-DXVK.txt",
@@ -5379,8 +5281,8 @@
       "path": "native/vcrender/src/upscale/feed_ipc.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/upscale/feed_ipc.h",
       "original_sha256": "db1f9d62d1ad392016a9b083ebfa474e2a702f2f5f73665b794799b44540a260",
-      "export_sha256": "db1f9d62d1ad392016a9b083ebfa474e2a702f2f5f73665b794799b44540a260",
-      "bytes": 21577
+      "export_sha256": "61c3f59228dddb49045247421cc7ae51ba5a0580236e35e0e845bef44ea25931",
+      "bytes": 21854
     },
     {
       "path": "native/vcrender/src/upscale/feed_vk.h",
@@ -5393,29 +5295,29 @@
       "path": "native/vcrender/src/upscale/vc_upscale_server.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/upscale/vc_upscale_server.cpp",
       "original_sha256": "2c4350eede5e22ca37fa2214d8b2567f4a8fa5c55060ed65b2201f37425d723c",
-      "export_sha256": "2c4350eede5e22ca37fa2214d8b2567f4a8fa5c55060ed65b2201f37425d723c",
-      "bytes": 41557
+      "export_sha256": "3f388eaf6257170b40ea3f7507966544b31e11694ae19397f885705277dc742e",
+      "bytes": 81776
     },
     {
       "path": "native/vcrender/src/upscale/vc_upscale_server.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/upscale/vc_upscale_server.h",
       "original_sha256": "355d2a4d400308351a2e4a5d90f835f0618d510f8389049895251f4a2db83459",
-      "export_sha256": "355d2a4d400308351a2e4a5d90f835f0618d510f8389049895251f4a2db83459",
-      "bytes": 1163
+      "export_sha256": "5afa80d58227d2b219c299a41b76efb2d73bf39e554b0f4d449da4564fe77b9e",
+      "bytes": 3775
     },
     {
       "path": "native/vcrender/src/upscale/vc_upscale_wire.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/upscale/vc_upscale_wire.h",
       "original_sha256": "3452e32f8aa20bb5e41f15c57085f85d6da8464cb3731595bf16ca9c9adf3b98",
-      "export_sha256": "3452e32f8aa20bb5e41f15c57085f85d6da8464cb3731595bf16ca9c9adf3b98",
-      "bytes": 5075
+      "export_sha256": "7627c68a499d2336462f4fad4c6e4e6c0e48b29be04ad3bc901e7da6199aa773",
+      "bytes": 5508
     },
     {
       "path": "native/vcrender/tests/REVIEW-TESTS.md",
       "origin": "export-generated: native/vcrender/tests/REVIEW-TESTS.md",
       "original_sha256": null,
-      "export_sha256": "b0d0c463781d3b8849991ba6ae7b39050d6551a7f05a15be674d3ce3ac67f4a8",
-      "bytes": 1938
+      "export_sha256": "e555be004464f2714c0a4c79f803ed464dd9f022b15efa0e749dee2dd099114c",
+      "bytes": 3193
     },
     {
       "path": "native/vcrender/tests/borderless_regression.cpp",
@@ -5435,8 +5337,8 @@
       "path": "native/vcrender/tests/capture_slot.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/capture_slot.cpp",
       "original_sha256": "cf368d7e15192bea0a5c050259236efe72847c1fd606b795ed4b3278cfac766e",
-      "export_sha256": "02a7dc6a48e87e259d47247b93564da3fc8d0f65db53d1805c50069064d841db",
-      "bytes": 2295
+      "export_sha256": "82a77cc47e3872a31e0457551be4e68392b87934c999004134b760ca7aad0c07",
+      "bytes": 2543
     },
     {
       "path": "native/vcrender/tests/dxgi_test.cpp",
@@ -5558,60 +5460,32 @@
       "bytes": 34523
     },
     {
-      "path": "native/vcsh_loader/ctlaudio.h",
-      "origin": "steps/220-native-startup-locks/src/ctlaudio.h",
-      "original_sha256": "215f82b3cba7a9fe48ddb6e7aa6e32b257c3cf403be98a18010abe1ba9665823",
-      "export_sha256": "215f82b3cba7a9fe48ddb6e7aa6e32b257c3cf403be98a18010abe1ba9665823",
-      "bytes": 27262
-    },
-    {
       "path": "native/vcsh_loader/ds5extra.h",
       "origin": "steps/220-native-startup-locks/src/ds5extra.h",
       "original_sha256": "00d2bf8e66f7cd7a9da58f293234a36cbb3a2c738635952a23907c13cb284b8f",
-      "export_sha256": "00d2bf8e66f7cd7a9da58f293234a36cbb3a2c738635952a23907c13cb284b8f",
-      "bytes": 27144
+      "export_sha256": "a46ef835c93c429f7a0d2ae8c41f23dc5d43fac32b2283a09c4edfd79488d72f",
+      "bytes": 18600
     },
     {
       "path": "native/vcsh_loader/menusync.h",
       "origin": "steps/220-native-startup-locks/src/menusync.h",
       "original_sha256": "e145fe31d2cfb68e37267c7ff49f4b37b548b255ea84841f6374bc2fc6f2c48d",
-      "export_sha256": "e145fe31d2cfb68e37267c7ff49f4b37b548b255ea84841f6374bc2fc6f2c48d",
-      "bytes": 6108
-    },
-    {
-      "path": "native/vcsh_loader/modpatch.h",
-      "origin": "steps/220-native-startup-locks/src/modpatch.h",
-      "original_sha256": "d916a322fb72d479997f8bb6a74310c3f750b49856f5794a8d5357b7e4d60ec3",
-      "export_sha256": "d916a322fb72d479997f8bb6a74310c3f750b49856f5794a8d5357b7e4d60ec3",
-      "bytes": 1957
-    },
-    {
-      "path": "native/vcsh_loader/profile_snapshot.h",
-      "origin": "steps/220-native-startup-locks/src/profile_snapshot.h",
-      "original_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "export_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "bytes": 4112
-    },
-    {
-      "path": "native/vcsh_loader/startup_log.h",
-      "origin": "steps/220-native-startup-locks/src/startup_log.h",
-      "original_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
+      "export_sha256": "279db752ff7228d63dab0df7719854dfb8784d14fd116986e993747bf6eee13e",
+      "bytes": 6414
     },
     {
       "path": "native/vcsh_loader/vcsh_loader.c",
       "origin": "steps/220-native-startup-locks/src/vcsh_loader.c",
       "original_sha256": "2c25e6e0aa97c587084fd8c8aa98747c0281c312353441f2982ca6fd6ab3c49b",
-      "export_sha256": "2c25e6e0aa97c587084fd8c8aa98747c0281c312353441f2982ca6fd6ab3c49b",
-      "bytes": 6628
+      "export_sha256": "72b04960ea1c75afe494dca1d6568007cf6a549ef5fc5f1a2b4eb7e6dee4907c",
+      "bytes": 6257
     },
     {
       "path": "native/vcsh_loader/vpad.h",
       "origin": "steps/220-native-startup-locks/src/vpad.h",
       "original_sha256": "5a1cc1021b0d13cf3d3ac9e7161f8a6d3b4d16550392422d2b976d706a7fd980",
-      "export_sha256": "5a1cc1021b0d13cf3d3ac9e7161f8a6d3b4d16550392422d2b976d706a7fd980",
-      "bytes": 9417
+      "export_sha256": "a30c1812ef595505c59db5fad2cc40861c5b8d6df628ecd38401cfbbb5c27732",
+      "bytes": 8112
     },
     {
       "path": "requirements.txt",
@@ -5736,8 +5610,8 @@
       "path": "scripts/README.md",
       "origin": "export-generated: scripts/README.md",
       "original_sha256": null,
-      "export_sha256": "56892d48ed89998b274fc091985e1a5040e66d907bfc864f8dc5d06f39ceaafd",
-      "bytes": 7788
+      "export_sha256": "3e287706654f7b8b224f8bdc74035f29ca29776c07f0cb077fea97e1233a5fea",
+      "bytes": 8112
     },
     {
       "path": "scripts/ROCK.scasm",
@@ -5764,8 +5638,8 @@
       "path": "scripts/ambstreams.scasm",
       "origin": "project/sources/scripts-live/ambstreams.scasm",
       "original_sha256": "c4c421c5f65ac811b110e0512d3e8e108541d38f84f1fd9639c2aab4e200005d",
-      "export_sha256": "c4c421c5f65ac811b110e0512d3e8e108541d38f84f1fd9639c2aab4e200005d",
-      "bytes": 324483
+      "export_sha256": "067fc6c81c2a74fc289bb7e62e6446c512bbdef3b71fe8c1321fa7f7c6bce21e",
+      "bytes": 324745
     },
     {
       "path": "scripts/ambulance.scasm",
@@ -5876,8 +5750,8 @@
       "path": "scripts/manifest.json",
       "origin": "export-generated: scripts/manifest.json",
       "original_sha256": null,
-      "export_sha256": "a645efa0237b6830eb0f31ab80df3faed167219d0ad61b91bcf235e354490d70",
-      "bytes": 1480082
+      "export_sha256": "1536d8bf662e409619851e8a577172d38d2afd25edcc48b67ac77fbc5ed5ddcb",
+      "bytes": 1480084
     },
     {
       "path": "scripts/map_bounds.scasm",
@@ -6121,8 +5995,8 @@
       "path": "scripts/vc_army.scasm",
       "origin": "project/sources/scripts-live/vc_army.scasm",
       "original_sha256": "e162cd17704a47cdf2e7201d369b3619c101102102e139f869b183db6333b27b",
-      "export_sha256": "e162cd17704a47cdf2e7201d369b3619c101102102e139f869b183db6333b27b",
-      "bytes": 126515
+      "export_sha256": "396b7deb2c82ba72eec91b2c0010f66b7dad363d2491be1c1c8d1fd330d9943d",
+      "bytes": 134392
     },
     {
       "path": "scripts/vc_classichud.scasm",
@@ -6302,8 +6176,8 @@
     {
       "path": "scripts/wanted_progression.scasm",
       "origin": "project/sources/scripts-live/wanted_progression.scasm",
-      "original_sha256": "7d647d4097e62b1af262bbf920634615c160ffac9076711c55e09a35c5a2168b",
-      "export_sha256": "7d647d4097e62b1af262bbf920634615c160ffac9076711c55e09a35c5a2168b",
+      "original_sha256": "934bdfee25ee8c2cb9cb2af9c36ffa628e0aafa54533af3f1b0a65fc76f3c0da",
+      "export_sha256": "934bdfee25ee8c2cb9cb2af9c36ffa628e0aafa54533af3f1b0a65fc76f3c0da",
       "bytes": 13176
     },
     {
@@ -6317,8 +6191,8 @@
       "path": "tools/build_native.py",
       "origin": "export-generated: tools/build_native.py",
       "original_sha256": null,
-      "export_sha256": "452f1d6e4b63d1bdefa9329a7027f39e951bd62fd2b981207e75b317eda02a2a",
-      "bytes": 9039
+      "export_sha256": "c5b3c92e62b1ecb751888176b3ee4047d1ca7f4760acf092e092017e604c2f37",
+      "bytes": 14804
     },
     {
       "path": "tools/build_scripts.py",
@@ -6366,8 +6240,8 @@
       "path": "tools/scoasm/natives32.h",
       "origin": "tools/scoasm/natives32.h",
       "original_sha256": "0d191ae5200328238f3d1c8c0dad7eb9a5f5fbc79fd32920d7bdfd7447c54892",
-      "export_sha256": "0d191ae5200328238f3d1c8c0dad7eb9a5f5fbc79fd32920d7bdfd7447c54892",
-      "bytes": 266069
+      "export_sha256": "368fa081612c0a37d27e6143829869d000b7bc54abc11f0ef9eb0c88d765b050",
+      "bytes": 266200
     },
     {
       "path": "tools/scoasm/project_scripts.py",
@@ -6389,6 +6263,48 @@
       "original_sha256": null,
       "export_sha256": "11b733563f903d419aa8595260d3a15942f66566d40b72687aa0a99c09e4b1c4",
       "bytes": 1447
+    },
+    {
+      "path": "native/vcfusion/README.md",
+      "origin": "project:2026-12-12 FusionFix camera-centering port",
+      "original_sha256": null,
+      "export_sha256": "facbc623d3403e1123c8faf85abdf235c1b0b3ddd8440d54b2aa2b17842efe68",
+      "bytes": 2038
+    },
+    {
+      "path": "native/vcfusion/vcfusion.cpp",
+      "origin": "project:2026-12-12 FusionFix camera-centering port",
+      "original_sha256": null,
+      "export_sha256": "9ecda4377cdd677c2f9f867ed450fb7fa89ebe85962a2e781e7009c9a0b82ff3",
+      "bytes": 11596
+    },
+    {
+      "path": "native/common/startup_log.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
+      "bytes": 1371
+    },
+    {
+      "path": "native/common/profile_snapshot.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
+      "bytes": 4112
+    },
+    {
+      "path": "native/common/outfit_select.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
+      "bytes": 1910
+    },
+    {
+      "path": "native/common/known_scenes.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
+      "bytes": 2110
     }
   ],
   "export_adaptations": [

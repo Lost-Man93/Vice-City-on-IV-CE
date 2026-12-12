@@ -37,9 +37,14 @@ void VCB_ServerFgClose(uint64_t hostHandle);
 // - doPresent calls VCB_ServerFgPresent with the frame's final picture before its own readback. True: a generated frame
 //   that goes BEFORE this one is queued. *generated is the service's render target holding it once the GPU has run the
 //   queued work (read it back first, then the real frame), and *pair is its number.
+// - the client calls VCB_ServerFgHudless once a frame, before the first 3D overlay that is not the scene camera
+//   (the phone) or, when that draw does not come, before the first blended interface draw. The host copies the
+//   picture as it stands. Generated frames keep the real frame's pixel wherever the two differ: the overlay and the
+//   interface. 1 copied, 0 not ready (ask again next frame), 2 do not ask again this session.
 // - after that readback completed, the copier asks VCB_ServerFgAnswer(pair): 1 the helper generated it, 0 it did not
 //   (the image is stale and must not be shown), -1 not known. Safe from any thread.
 bool VCB_ServerFgPresent(IDirect3DDevice9* device, IDirect3DSurface9* picture, IDirect3DSurface9** generated, uint64_t* pair);
+uint32_t VCB_ServerFgHudless();
 // The settings menu's switch (Settings > Graphics > Frame Generation; the game side saves it as fg in DLSS-IV.cfg). Off stops
 // the pairs at once; on starts them once the rate allows. Returns VCB_FG_SWITCH_LIVE, or VCB_FG_SWITCH_NEXT where frame
 // generation cannot run in this session. Takes the same lock.

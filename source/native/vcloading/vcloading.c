@@ -12,7 +12,7 @@
 #include <windows.h>
 #include <stdint.h>
 #include <string.h>
-#include "startup_log.h"
+#include "../common/startup_log.h"
 #include "engine_contract.h"
 #include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR) */
 

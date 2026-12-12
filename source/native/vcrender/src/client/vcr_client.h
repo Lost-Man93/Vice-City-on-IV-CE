@@ -1,6 +1,8 @@
 // VCRender game-side client (32-bit): Direct3D 9 objects whose calls are carried to the 64-bit host.
 // Design rules learned from b-bridge (see research/claude-bbridge-followup-2026-11-12):
-//  * every setter is forwarded; nothing is skipped as "redundant";
+//  * a setter the mirror already satisfies is dropped, except while a state block is
+//    recording (the server must capture the call); the count is logged with each
+//    [present] statistics line so the saving is measured, not assumed;
 //  * getters read a mirror kept with DXVK's exact semantics (state blocks, UP draws, render target 0);
 //  * no permanent copies of texture or static buffer data live in this process;
 //  * one global lock serializes all devices and the channel.
@@ -29,6 +31,7 @@ void* rec(uint16_t op, uint32_t payload, uint16_t flags = 0);   // reserve a rec
 template<class T> inline T* rec(uint16_t op, uint32_t extra = 0, uint16_t flags = 0) { return (T*) rec(op, sizeof(T) + extra, flags); }
 void flush();
 uint32_t pushedSeq();                           // non-PAD records pushed so far
+uint32_t takeSkippedSetters();                  // duplicate setter calls dropped since the last call
 HRESULT call(uint16_t op, const void* payload, uint32_t bytes, void* out = nullptr, uint32_t outCap = 0, uint32_t* outBytes = nullptr);
 uint32_t respCap();
 uint32_t maxInline();                           // largest payload a single record may carry
@@ -196,7 +199,7 @@ struct SBMask {
   std::bitset<6> clip;
   std::vector<bool> vsF, vsI, vsB; std::bitset<224> psF; std::bitset<16> psI, psB;
   std::bitset<kStreams> freq;
-  std::vector<bool> lightEnable;
+  std::vector<bool> lightEnable, lightSet;   // enable flags vs. recorded light data (LightEnable alone keeps the device light)
 };
 
 // ---------------------------------------------------------------- COM objects
@@ -440,6 +443,15 @@ public:
   // replace the host sampler without going through syncWorldMip.
   DWORD hostLodBias[16] = {};
   bool hostLodBiasInit = false;
+  // Frame generation's interface boundary. One copy a frame: ahead of the first 3D overlay that is
+  // not the scene camera (the phone), otherwise ahead of the first blended HUD draw.
+  uint32_t hudSceneDraws = 0;
+  bool hudNoted = false;
+  bool hudStop = false;
+  bool hudSceneCam = false;          // c12..c15 of the largest full-viewport perspective draw this frame
+  bool hudOverlayTried = false;      // the first non-scene overlay already asked for a copy
+  uint32_t hudSceneCamArea = 0;
+  float hudSceneCamM[16] = {};
   // fullscreen emulation
   bool fsActive = false, modeChanged = false, fsWindowManaged = false, savedDisplayValid = false, fsPresentRect = false;
   HWND fsWindow = nullptr;  // independent of implicitSc, which Reset replaces before window cleanup

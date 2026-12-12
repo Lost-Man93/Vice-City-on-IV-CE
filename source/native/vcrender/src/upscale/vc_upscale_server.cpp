@@ -90,10 +90,16 @@ struct State {
     bool tried = false, built = false, off = false;
     uint64_t epoch = 0;                // this state's number in the pair ids handed out (VCB_ServerFgAnswer)
     VkSemaphore in = VK_NULL_HANDLE, prep = VK_NULL_HANDLE, out = VK_NULL_HANDLE;   // fgIn, fgPrep, fgOut: made here
-    VkImage img[2] = {}; VkDeviceMemory mem[2] = {}; HANDLE handle[2] = {};          // PRESENT and GEN: the helper's
-    bool released[2] = {};
+    VkImage img[3] = {}; VkDeviceMemory mem[3] = {}; HANDLE handle[3] = {};          // PRESENT, GEN, HUDLESS: the helper's
+    bool released[3] = {};
+    bool hudless = false;             // the set has HUDLESS; AMD keeps the real frame's pixel where it differs
     IDirect3DTexture9* srcTex = nullptr; IDirect3DTexture9* genTex = nullptr;      // the picture's copy; the generated frame
     IDirect3DSurface9* srcSurf = nullptr; IDirect3DSurface9* genSurf = nullptr;
+    IDirect3DTexture9* hudTex = nullptr; IDirect3DSurface9* hudSurf = nullptr;     // the picture before the interface draw
+    uint64_t hudN = 0;                 // the upscaled frame that copy belongs to
+    UINT hudW = 0, hudH = 0; D3DFORMAT hudFmt = D3DFMT_UNKNOWN;
+    unsigned hudFail = 0;
+    bool hudSaid = false;
     UINT w = 0, h = 0; D3DFORMAT format = D3DFMT_UNKNOWN;
     VkCommandBuffer ring[kRing][2] = {}; uint64_t ringValue[kRing] = {}; uint64_t pairs = 0;
     uint64_t lastQ = 0, lastG = 0;     // the last pair given its 'Q' (the next copy-in waits for its prepare) and its 'G'
@@ -105,7 +111,7 @@ struct State {
     LONGLONG lastPresent = 0; double ivl[15] = {}; unsigned nIvl = 0, iIvl = 0;
     bool engaged = false; int floorFps = 20, ceilFps = 36, refreshHz = 60, keyFps = 0; unsigned saidRate = 0, saidFail = 0;
     // counts: a line every 600 presents
-    uint32_t cPresents = 0, cPairs = 0, cGen = 0, cNone = 0, cWithheld = 0, cBusy = 0, cRate = 0, cSwitch = 0;
+    uint32_t cPresents = 0, cPairs = 0, cGen = 0, cNone = 0, cWithheld = 0, cBusy = 0, cRate = 0, cSwitch = 0, cHud = 0;
     uint64_t allGen = 0;               // generated frames this state made (pairs counts its pairs), for the switch's lines
   } fg;
   // timing
@@ -330,7 +336,7 @@ bool Destroy(State* s, bool bounded = false) {
     if (s->memory[i]) s->vk.FreeMemory(s->vkDevice, s->memory[i], nullptr);
     if (s->imageHandles[i]) CloseHandle(s->imageHandles[i]);
   }
-  for (unsigned i = 0; i < 2; ++i) {
+  for (unsigned i = 0; i < 3; ++i) {
     if (s->fg.img[i]) s->vk.DestroyImage(s->vkDevice, s->fg.img[i], nullptr);
     if (s->fg.mem[i]) s->vk.FreeMemory(s->vkDevice, s->fg.mem[i], nullptr);
     if (s->fg.handle[i]) CloseHandle(s->fg.handle[i]);
@@ -338,8 +344,10 @@ bool Destroy(State* s, bool bounded = false) {
   for (VkSemaphore fs : { s->fg.in, s->fg.prep, s->fg.out }) if (fs) s->vk.DestroySemaphore(s->vkDevice, fs, nullptr);
   if (s->fg.srcSurf) s->fg.srcSurf->Release();
   if (s->fg.genSurf) s->fg.genSurf->Release();
+  if (s->fg.hudSurf) s->fg.hudSurf->Release();
   if (s->fg.srcTex) s->fg.srcTex->Release();
   if (s->fg.genTex) s->fg.genTex->Release();
+  if (s->fg.hudTex) s->fg.hudTex->Release();
   if (s->pool) s->destroyPool(s->vkDevice, s->pool, nullptr);
   if (s->retired) s->vk.DestroySemaphore(s->vkDevice, s->retired, nullptr);
   if (s->semIn) s->vk.DestroySemaphore(s->vkDevice, s->semIn, nullptr);
@@ -705,7 +713,7 @@ bool SameBuild(const State& s, const VCBConfig& c, const VCBFrame& f, const Imag
 // DLSS-IV's game side runs frame generation where DXVK is, and on this path DXVK is here: the game side's refusal said
 // "the latency instrument or its pacer is off", because its timelines are this service's. So this host speaks the
 // helper's frame-generation wire itself (feed_ipc.h, feed_fg.h), with the game side's own message layouts and values:
-// 'g' at the first pair (wire 2, no HUD-less image, the three fences made here), then per present 'Q'(n) and 'G'(n) for
+// 'g' at the first pair (wire 2, with a HUD-less image, the three fences made here), then per present 'Q'(n) and 'G'(n) for
 // the frame the upscaler last evaluated (its 'F'(n)). The picture goes into PRESENT behind a submit that signals fgIn = n;
 // the generated frame comes back from GEN behind fgOut >= 2n and is read back before the real frame. The client's
 // presenter shows it first and holds the real frame to the middle of the interval (vcr_present.cpp).
@@ -747,18 +755,36 @@ bool FgRule(bool engaged, double fps, int floorFps, int ceilFps) {
   if (fps <= 0) return false;
   return engaged ? fps >= floorFps - 2 && fps <= ceilFps + 2 : fps >= floorFps && fps <= ceilFps;
 }
+// RefreshRate 0 means the adapter default, not a measured rate:
+// https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3ddisplaymode
+// DXVK's GetDisplayMode reads the swap chain's monitor, on Windows and on Wine:
+// https://github.com/doitsujin/dxvk/blob/master/src/d3d9/d3d9_swapchain.cpp
+static int fgRefreshHz(IDirect3DDevice9* device, const char** from) {
+  D3DDISPLAYMODE mode = {};
+  if (device && SUCCEEDED(device->GetDisplayMode(0, &mode)) && mode.RefreshRate > 1) {
+    *from = "the swap chain";
+    return (int)mode.RefreshRate;
+  }
+  DEVMODEW dm = {}; dm.dmSize = sizeof dm;
+  if (EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &dm) && dm.dmDisplayFrequency > 1) {
+    *from = "EnumDisplaySettings";
+    return (int)dm.dmDisplayFrequency;
+  }
+  *from = "an assumption of 60";
+  return 60;
+}
 void FgArm(State& s) {
   State::Fg& g = s.fg;
   g.wanted = true; g.epoch = ++fgEpochs;
-  DEVMODEW dm = {}; dm.dmSize = sizeof dm;
-  g.refreshHz = EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &dm) && dm.dmDisplayFrequency > 1 ? (int)dm.dmDisplayFrequency : 60;
+  const char* refreshFrom = "";
+  g.refreshHz = fgRefreshHz(s.device, &refreshFrom);
   g.floorFps = g.keyFps ? g.keyFps : kFgFloorFps;
   g.ceilFps = g.refreshHz * 3 / 5;
-  char m[400];
+  char m[512];
   _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: run by this host (the game side cannot on this path). It runs while the game makes %d to %d fps "
-              "(%s; the display runs at %d Hz), one generated frame between each two real ones. The settings menu's switch is %s "
+              "(%s; the display runs at %d Hz, from %s), one generated frame between each two real ones. The settings menu's switch is %s "
               "(Settings > Graphics > Frame Generation, saved as fg in DLSS-IV.cfg)", g.floorFps, g.ceilFps,
-              g.keyFps ? "fg_min_fps in DLSS-IV.cfg" : "the floor of this path; fg_min_fps=30 in DLSS-IV.cfg would raise it", g.refreshHz,
+              g.keyFps ? "fg_min_fps in DLSS-IV.cfg" : "the floor of this path; fg_min_fps=30 in DLSS-IV.cfg would raise it", g.refreshHz, refreshFrom,
               fgSwitch == 1 ? "on" : "off");
   Trace(m);
   if (!s.fast) FgOff(s, "the helper's sync is BRIDGE (the CPU relays each frame), and frame generation needs FAST");
@@ -824,48 +850,66 @@ bool FgBuild(State& s, IDirect3DDevice9* device, const D3DSURFACE_DESC& d) {
   VkSemaphoreSignalInfo probe = { VK_STRUCTURE_TYPE_SEMAPHORE_SIGNAL_INFO }; probe.semaphore = g.in; probe.value = FEED_FG_WINE_PROBE_N;
   if (!s.signal || s.signal(s.vkDevice, &probe) != VK_SUCCESS) return FgOff(s, "its in-fence could not be signalled");
   // 3. 'g' and the fences in one write. No FEED_FG_BUILD_WIRE3, so the ack is wire 2's (one generated frame a pair).
+  // HUDLESS is asked for. AMD keeps the real frame's pixel wherever it differs from the presented picture, so the
+  // interface, and a 3D overlay the client copied ahead of (the phone), are not interpolated. A video-memory refusal is asked
+  // again without that image (the old behaviour).
+  // https://gpuopen.com/manuals/fsr_sdk/techniques/frame-interpolation-swap-chain/
   FeedFgBuildIvt b = {}; b.tag = 'g'; b.disp_w = d.Width; b.disp_h = d.Height; b.present_fmt = DXGI_FORMAT_R8G8B8A8_UNORM;
   b.render_w = s.shape.render_width; b.render_h = s.shape.render_height; b.shape = 0;
-  b.flags = FEED_FG_BUILD_NO_HUDLESS | FEED_FG_BUILD_GAMEFENCES;
-  unsigned char msg[sizeof b + sizeof fx]; memcpy(msg, &b, sizeof b); memcpy(msg + sizeof b, &fx, sizeof fx);
+  bool wantHud = true;
   FeedFgAck2Ivt a = {};
   LARGE_INTEGER t0, t1, qf; QueryPerformanceCounter(&t0);
-  if (!Send(s, msg, sizeof msg, 5000) || !Receive(s, &a, sizeof a, FEED_FG_BUILD_DEADLINE_MS)) {
-    Unstick(s, "frame generation's build exchange broke the helper's pipe");
-    return FgOff(s, "the helper did not answer its build");
-  }
-  QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&qf);
-  char why[300];
-  if (a.status != FEED_FG_ST_CREATED) {
+  for (int attempt = 0; attempt < 2; ++attempt) {
+    b.flags = FEED_FG_BUILD_GAMEFENCES | (wantHud ? 0u : FEED_FG_BUILD_NO_HUDLESS);
+    unsigned char msg[sizeof b + sizeof fx]; memcpy(msg, &b, sizeof b); memcpy(msg + sizeof b, &fx, sizeof fx);
+    a = {};
+    if (!Send(s, msg, sizeof msg, 5000) || !Receive(s, &a, sizeof a, FEED_FG_BUILD_DEADLINE_MS)) {
+      Unstick(s, "frame generation's build exchange broke the helper's pipe");
+      return FgOff(s, "the helper did not answer its build");
+    }
+    if (a.status == FEED_FG_ST_CREATED) break;
+    if (attempt == 0 && wantHud && a.status == FEED_FG_ST_VRAM) {
+      wantHud = false;
+      Trace("frame generation: HUD-less picture refused by the video memory rule; the interface will be interpolated with the scene");
+      continue;
+    }
+    char why[300];
     _snprintf_s(why, sizeof why, _TRUNCATE, "the helper refused its set: %s (status %d, AMD's code %d; the helper's log says more)",
                 FgStatusName(a.status), a.status, a.ffx_rc);
     return FgOff(s, why);
   }
+  QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&qf);
+  if (a.status != FEED_FG_ST_CREATED) return FgOff(s, "the helper refused its set");
   // 4. the fences connected both ways
   if (!FeedVkWaitTimeline(&s.vk, g.prep, FEED_FG_WINE_PROBE_N, FEED_FG_WINE_PROBE_MS) ||
       !FeedVkWaitTimeline(&s.vk, g.out, FEED_FG_WINE_PROBE_N, FEED_FG_WINE_PROBE_MS)) {
     FgReleaseSet(s); return FgOff(s, "the helper's test signal on its fences did not arrive");
   }
-  // 5. PRESENT and GEN, imported as the upscaler's set is
+  // 5. PRESENT, GEN and, when the set has one, HUDLESS, imported as the upscaler's set is
   const bool wine = GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr;
   const VkExternalMemoryHandleTypeFlagBits type = (VkExternalMemoryHandleTypeFlagBits)s.shareType;
-  for (int i = 0; i < 2; ++i) {
-    const FeedFgImageIvt& im = a.img[i == 0 ? FEED_FG_PRESENT : FEED_FG_GEN];
+  g.hudless = false;
+  for (int i = 0; i < 3; ++i) {
+    if (i == FEED_FG_HUDLESS && !wantHud) continue;
+    const FeedFgImageIvt& im = a.img[i];
+    if (i == FEED_FG_HUDLESS && !im.handle) continue;
     g.handle[i] = (HANDLE)(uintptr_t)im.handle;
     if (!g.handle[i] || im.format != (uint32_t)DXGI_FORMAT_R8G8B8A8_UNORM ||
         !FeedVkImportImage(&s.vk, g.handle[i], d.Width, d.Height, VK_FORMAT_R8G8B8A8_UNORM, (im.flags & FEED_FG_IMG_UAV) != 0, type,
                            !wine && type == VK_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE_BIT, &g.img[i], &g.mem[i])) {
       FgReleaseSet(s); return FgOff(s, "the helper's images could not be imported");
     }
+    if (i == FEED_FG_HUDLESS) g.hudless = true;
   }
-  // 6. both to GENERAL and over to the helper, once (the upscaler's set is set up the same way at its first frame)
+  // 6. to GENERAL and over to the helper, once (the upscaler's set is set up the same way at its first frame)
   s.deadline = GetTickCount64() + 5000;
   if (!Begin(s)) { FgReleaseSet(s); return FgOff(s, "a command buffer could not begin"); }
-  VkImage both[2] = { g.img[0], g.img[1] };
-  FeedVkBarrierN(&s.vk, s.cb, both, 2, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
-  FeedVkExternalTransferN(&s.vk, s.cb, both, 2, s.family, true);
+  VkImage laid[3]; uint32_t nLaid = 0;
+  for (int i = 0; i < 3; ++i) if (g.img[i]) laid[nLaid++] = g.img[i];
+  FeedVkBarrierN(&s.vk, s.cb, laid, nLaid, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+  FeedVkExternalTransferN(&s.vk, s.cb, laid, nLaid, s.family, true);
   if (!SubmitAndWait(s)) return FgOff(s, "the first layout of its images did not retire");
-  g.released[0] = g.released[1] = true;
+  for (int i = 0; i < 3; ++i) if (g.img[i]) g.released[i] = true;
   VkCommandBufferAllocateInfo ai = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
   ai.commandPool = s.pool; ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY; ai.commandBufferCount = State::kRing * 2;
   if (s.allocateBuffers(s.vkDevice, &ai, &g.ring[0][0]) != VK_SUCCESS) { FgReleaseSet(s); return FgOff(s, "its command buffers could not be made"); }
@@ -875,9 +919,10 @@ bool FgBuild(State& s, IDirect3DDevice9* device, const D3DSURFACE_DESC& d) {
   ReleaseSRWLockExclusive(&fgAnsLock);
   g.built = true; g.first = true;
   char m[400];
-  _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: created at %ux%u (guides %ux%u), provider 0x%llX, the context %.1f MiB, %.0f ms with its warm-up",
+  _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: created at %ux%u (guides %ux%u), provider 0x%llX, the context %.1f MiB, %.0f ms with its warm-up%s",
               d.Width, d.Height, b.render_w, b.render_h, (unsigned long long)a.provider, a.ctx_bytes / 1048576.0,
-              (double)(t1.QuadPart - t0.QuadPart) * 1000.0 / (double)qf.QuadPart);
+              (double)(t1.QuadPart - t0.QuadPart) * 1000.0 / (double)qf.QuadPart,
+              g.hudless ? "; the interface is kept from the real frame" : "; no HUD-less picture");
   Trace(m);
   return true;
 }
@@ -887,13 +932,14 @@ void FgStats(State& s, double fps) {
   char m[400];
   if (g.built)
     _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: 600 presents: %u pairs, %u generated, %u not (%u of them withheld at a cut or "
-                "without guides), %u skipped with the helper busy, %u outside the rate, %u with the settings menu's switch off; the game at %.1f fps",
-                g.cPairs, g.cGen, g.cNone, g.cWithheld, g.cBusy, g.cRate, g.cSwitch, fps);
+                "without guides), %u skipped with the helper busy, %u outside the rate, %u with the settings menu's switch off, "
+                "%u kept the interface; the game at %.1f fps",
+                g.cPairs, g.cGen, g.cNone, g.cWithheld, g.cBusy, g.cRate, g.cSwitch, g.cHud, fps);
   else
     _snprintf_s(m, sizeof m, _TRUNCATE, "frame generation: %s; the game at %.1f fps, it runs from %d to %d",
                 g.off ? "off" : fgSwitch != 1 ? "switched off in the settings menu" : "not started yet", fps, g.floorFps, g.ceilFps);
   if (g.built || !g.off) Trace(m);
-  g.cPresents = g.cPairs = g.cGen = g.cNone = g.cWithheld = g.cBusy = g.cRate = g.cSwitch = 0;
+  g.cPresents = g.cPairs = g.cGen = g.cNone = g.cWithheld = g.cBusy = g.cRate = g.cSwitch = g.cHud = 0;
 }
 } // namespace
 
@@ -1116,7 +1162,45 @@ void VCB_ServerFgClose(uint64_t hostHandle) {
   CloseHandle((HANDLE)(uintptr_t)hostHandle);
 }
 
-// ---- Frame generation in this process: the host's two calls (vc_upscale_server.h) ----
+// ---- Frame generation in this process: the host's calls (vc_upscale_server.h) ----
+// 1 copied, 0 ask again next frame, 2 do not ask again this session.
+uint32_t VCB_ServerFgHudless() {
+  std::lock_guard<std::mutex> guard(serviceMutex);
+  if (!active || !active->fg.wanted || !active->device) return 0;
+  State& s = *active; State::Fg& g = s.fg;
+  if (g.off || s.poisoned || s.unstuck) return 2;
+  if (!g.frameN) return 0;
+  IDirect3DSurface9* rt = nullptr;
+  if (FAILED(s.device->GetRenderTarget(0, &rt)) || !rt) return 0;
+  D3DSURFACE_DESC d = {};
+  if (FAILED(rt->GetDesc(&d)) || !d.Width || !d.Height) { rt->Release(); return 0; }
+  if (!g.hudTex || (g.w && (d.Width != g.w || d.Height != g.h || d.Format != g.format)) ||
+      (!g.w && (d.Width != g.hudW || d.Height != g.hudH || d.Format != g.hudFmt))) {
+    if (g.hudSurf) { g.hudSurf->Release(); g.hudSurf = nullptr; }
+    if (g.hudTex) { g.hudTex->Release(); g.hudTex = nullptr; }
+    g.hudN = 0;
+    if (FAILED(s.device->CreateTexture(d.Width, d.Height, 1, D3DUSAGE_RENDERTARGET, d.Format, D3DPOOL_DEFAULT, &g.hudTex, nullptr)) ||
+        !g.hudTex || FAILED(g.hudTex->GetSurfaceLevel(0, &g.hudSurf)) || !g.hudSurf) {
+      if (g.hudTex) { g.hudTex->Release(); g.hudTex = nullptr; }
+      rt->Release();
+      if (g.hudFail++ >= 8) return 2;
+      if (g.hudFail <= 3) Trace("frame generation: the pre-interface copy could not be made; this frame keeps the interface in the interpolation");
+      return 0;
+    }
+    g.hudW = d.Width; g.hudH = d.Height; g.hudFmt = d.Format;
+  }
+  const HRESULT hr = s.device->StretchRect(rt, nullptr, g.hudSurf, nullptr, D3DTEXF_NONE);
+  rt->Release();
+  if (FAILED(hr)) {
+    g.hudN = 0;
+    if (g.hudFail++ <= 3) Trace("frame generation: the pre-interface copy failed; this frame keeps the interface in the interpolation");
+    return g.hudFail >= 8 ? 2u : 0u;
+  }
+  g.hudN = g.frameN; g.hudFail = 0;
+  if (!g.hudSaid) { g.hudSaid = true; Trace("frame generation: the picture is copied before the interface or a 3D overlay; generated frames keep those pixels from the real frame"); }
+  return 1;
+}
+
 bool VCB_ServerFgPresent(IDirect3DDevice9* device, IDirect3DSurface9* picture, IDirect3DSurface9** generated, uint64_t* pair) {
   if (generated) *generated = nullptr;
   if (pair) *pair = 0;
@@ -1174,13 +1258,17 @@ bool VCB_ServerFgPresent(IDirect3DDevice9* device, IDirect3DSurface9* picture, I
     if (g.saidFail++ < 3) Trace("frame generation: the picture could not be copied (StretchRect); this present has no pair");
     g.gap = true; return false;
   }
-  Image src, gen; bool ok;
+  Image src, gen, hud; bool ok, haveHud = false;
   {
     DeviceLock lock(device);
     ok = GetImage(g.srcTex, src) && GetImage(g.genTex, gen);
     if (ok) { Settle(s, g.srcTex, src); Settle(s, g.genTex, gen); }
+    haveHud = ok && g.hudless && g.hudTex && g.hudN == n && GetImage(g.hudTex, hud) &&
+              hud.info.extent.width == g.w && hud.info.extent.height == g.h;
+    if (haveHud) Settle(s, g.hudTex, hud);
     s.interop->FlushRenderingCommands();
     ok = ok && GetImage(g.srcTex, src) && GetImage(g.genTex, gen);
+    if (haveHud) haveHud = GetImage(g.hudTex, hud);
   }
   if (!ok) return FgOff(s, "its render targets' Vulkan images could not be read");
   // A cut, or a frame without depth and vectors, is withheld: its inputs go, no dispatch is asked (the game side's
@@ -1188,15 +1276,30 @@ bool VCB_ServerFgPresent(IDirect3DDevice9* device, IDirect3DSurface9* picture, I
   const bool cut = (g.frame.flags & VCB_FRAME_RESET) != 0;
   const bool withheld = cut || !g.guides;
   const uint32_t why = (g.gap ? FEED_FG_Q_RESET_GAP : 0u) | (g.first ? FEED_FG_Q_RESET_BUILD : 0u) | (cut ? FEED_FG_Q_RESET_CUT : 0u);
-  // 1. the picture into PRESENT behind the pair before's answer; the submit signals fgIn = n
+  // 1. the picture into PRESENT, and the pre-overlay copy into HUDLESS, behind the pair before's answer.
+  //    The same picture goes into both when this frame has no copy: AMD then interpolates all of it.
+  //    The submit signals fgIn = n.
   VkCommandBuffer c1 = g.ring[k][0], c2 = g.ring[k][1];
   if (!BeginCb(s, c1)) return FgOff(s, "a command buffer could not begin");
-  FgOwn(s, c1, 0, true);
+  FgOwn(s, c1, FEED_FG_PRESENT, true);
+  if (g.img[FEED_FG_HUDLESS]) FgOwn(s, c1, FEED_FG_HUDLESS, true);
   const VkImageLayout srcL = src.layout == VK_IMAGE_LAYOUT_GENERAL ? src.layout : VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
   Barrier(s, c1, src, src.layout, srcL);
-  FeedVkBlitImage(&s.vk, c1, src.image, srcL, g.img[0], VK_IMAGE_LAYOUT_GENERAL, g.w, g.h);
+  FeedVkBlitImage(&s.vk, c1, src.image, srcL, g.img[FEED_FG_PRESENT], VK_IMAGE_LAYOUT_GENERAL, g.w, g.h);
+  if (g.img[FEED_FG_HUDLESS]) {
+    if (haveHud) {
+      const VkImageLayout hudL = hud.layout == VK_IMAGE_LAYOUT_GENERAL ? hud.layout : VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+      Barrier(s, c1, hud, hud.layout, hudL);
+      FeedVkBlitImage(&s.vk, c1, hud.image, hudL, g.img[FEED_FG_HUDLESS], VK_IMAGE_LAYOUT_GENERAL, g.w, g.h);
+      Barrier(s, c1, hud, hudL, hud.layout);
+      g.cHud++;
+    } else {
+      FeedVkBlitImage(&s.vk, c1, src.image, srcL, g.img[FEED_FG_HUDLESS], VK_IMAGE_LAYOUT_GENERAL, g.w, g.h);
+    }
+  }
   Barrier(s, c1, src, srcL, src.layout);
-  FgOwn(s, c1, 0, false);
+  FgOwn(s, c1, FEED_FG_PRESENT, false);
+  if (g.img[FEED_FG_HUDLESS]) FgOwn(s, c1, FEED_FG_HUDLESS, false);
   const uint64_t r1 = s.submitted + 1;
   if (s.end(c1) != VK_SUCCESS || !SubmitTimeline(s, c1, g.lastG ? g.out : VK_NULL_HANDLE, g.lastG ? FEED_FG_OUT_GEN(g.lastG) : 0,
                                                  g.in, n, s.retired, r1)) {

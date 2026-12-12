@@ -6,6 +6,9 @@ namespace vcr {
 
 void setFullscreenDevice(VDevice* d, bool on);
 static inline DWORD fbits(float f) { DWORD d; memcpy(&d, &f, 4); return d; }
+static LONG g_skippedSetters;
+static inline void noteSkipped() { InterlockedIncrement(&g_skippedSetters); }
+uint32_t takeSkippedSetters() { return (uint32_t) InterlockedExchange(&g_skippedSetters, 0); }
 static const D3DMATRIX kIdentity = {{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}}};
 static int samplerIndex(DWORD s) {
   if (s < 16) return (int) s;
@@ -112,6 +115,8 @@ void VDevice::resetState(const D3DPRESENT_PARAMETERS& pp) {
   npatch = 0.f; swvp = (cp.BehaviorFlags & D3DCREATE_SOFTWARE_VERTEXPROCESSING) ? TRUE : FALSE;
   clipStatus = {};
   hostLodBiasInit = false;
+  hudSceneDraws = 0; hudNoted = false; hudStop = false;
+  hudSceneCam = false; hudSceneCamArea = 0; hudOverlayTried = false;
 }
 
 void VDevice::bindImplicitTargets() {
@@ -335,6 +340,8 @@ HRESULT STDMETHODCALLTYPE VDevice::ResetEx(D3DPRESENT_PARAMETERS* pp, D3DDISPLAY
 
 HRESULT VDevice::presentImpl(VSwapChain* sc, const RECT* src, const RECT* dst, HWND wnd, DWORD flags) {
   Guard g;
+  hudSceneDraws = 0; hudNoted = false;
+  hudSceneCam = false; hudSceneCamArea = 0; hudOverlayTried = false;
   // Present reports DEVICELOST until a successful reset, including NOTRESET state.
   if (FAILED(TestCooperativeLevel())) return D3DERR_DEVICELOST;
   if (!sc || !sc->id) return D3DERR_INVALIDCALL;
@@ -717,7 +724,9 @@ HRESULT STDMETHODCALLTYPE VDevice::Clear(DWORD n, const D3DRECT* rects, DWORD fl
 // ================================================================ fixed-function state
 HRESULT STDMETHODCALLTYPE VDevice::SetTransform(D3DTRANSFORMSTATETYPE t, const D3DMATRIX* m) {
   if (!m || (UINT) t >= kXforms) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.xf[t] = *m; if (mk) { mk->f.set(SB_XF); mk->xf.set(t); }
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && !memcmp(&ts.xf[t], m, sizeof(D3DMATRIX))) { noteSkipped(); return D3D_OK; }
+  ts.xf[t] = *m; if (mk) { mk->f.set(SB_XF); mk->xf.set(t); }
   auto* r = rec<PSetTransform>(OP_SET_TRANSFORM); r->devId = id; r->state = t; memcpy(r->m, m, 64); return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetTransform(D3DTRANSFORMSTATETYPE t, D3DMATRIX* m) {
@@ -726,21 +735,25 @@ HRESULT STDMETHODCALLTYPE VDevice::GetTransform(D3DTRANSFORMSTATETYPE t, D3DMATR
 HRESULT STDMETHODCALLTYPE VDevice::MultiplyTransform(D3DTRANSFORMSTATETYPE t, const D3DMATRIX* m) {
   if (!m || (UINT) t >= kXforms) return D3DERR_INVALIDCALL;
   Guard g; SBMask* mk; VState& ts = target(mk);
-  D3DMATRIX a = *m, b = ts.xf[t], o;
+  D3DMATRIX a = *m, b = st.xf[t], o;   // MultiplyTransform reads the device state even while a block records calls
   for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { float v = 0; for (int k = 0; k < 4; k++) v += a.m[i][k] * b.m[k][j]; o.m[i][j] = v; }
-  ts.xf[t] = o; if (mk) { mk->f.set(SB_XF); mk->xf.set(t); }
+  st.xf[t] = o; if (mk) { ts.xf[t] = o; mk->f.set(SB_XF); mk->xf.set(t); }
   auto* r = rec<PSetTransform>(OP_MULTIPLY_TRANSFORM); r->devId = id; r->state = t; memcpy(r->m, m, 64); return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetViewport(const D3DVIEWPORT9* v) {
   if (!v) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.vp = *v; if (mk) mk->f.set(SB_VIEWPORT);
-  if (!mk) liftViewport(ts.vp);   // DXVK on the device: MaxZ = MinZ + 0.001 when MinZ >= MaxZ (a block records it raw)
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  D3DVIEWPORT9 nv = *v; if (!mk) liftViewport(nv);   // DXVK on the device: MaxZ = MinZ + 0.001 when MinZ >= MaxZ (a block records it raw)
+  if (!mk && !memcmp(&ts.vp, &nv, sizeof nv)) { noteSkipped(); return D3D_OK; }
+  ts.vp = nv; if (mk) mk->f.set(SB_VIEWPORT);
   auto* r = rec<PViewport>(OP_SET_VIEWPORT); r->devId = id; r->x = v->X; r->y = v->Y; r->w = v->Width; r->h = v->Height; r->mn = v->MinZ; r->mx = v->MaxZ; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetViewport(D3DVIEWPORT9* v) { if (!v) return D3DERR_INVALIDCALL; Guard g; *v = st.vp; return D3D_OK; }
 HRESULT STDMETHODCALLTYPE VDevice::SetMaterial(const D3DMATERIAL9* m) {
   if (!m) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.mat = *m; if (mk) mk->f.set(SB_MATERIAL);
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && !memcmp(&ts.mat, m, sizeof(D3DMATERIAL9))) { noteSkipped(); return D3D_OK; }
+  ts.mat = *m; if (mk) mk->f.set(SB_MATERIAL);
   auto* r = rec<PMaterial>(OP_SET_MATERIAL); r->devId = id; memcpy(r->v, m, sizeof(D3DMATERIAL9)); return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetMaterial(D3DMATERIAL9* m) { if (!m) return D3DERR_INVALIDCALL; Guard g; *m = st.mat; return D3D_OK; }
@@ -748,8 +761,10 @@ static D3DLIGHT9 defaultLight() { D3DLIGHT9 l = {}; l.Type = D3DLIGHT_DIRECTIONA
 HRESULT STDMETHODCALLTYPE VDevice::SetLight(DWORD i, const D3DLIGHT9* l) {
   if (!l || i > 65535) return D3DERR_INVALIDCALL;
   Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && i < ts.lights.size() && ts.lights[i].valid && !memcmp(&ts.lights[i].light, l, sizeof(D3DLIGHT9))) { noteSkipped(); return D3D_OK; }
   if (i >= ts.lights.size()) ts.lights.resize(i + 1);
-  ts.lights[i].valid = true; ts.lights[i].light = *l; if (mk) mk->f.set(SB_LIGHTS);
+  ts.lights[i].valid = true; ts.lights[i].light = *l;
+  if (mk) { mk->f.set(SB_LIGHTS); if (i >= mk->lightSet.size()) mk->lightSet.resize(i + 1); mk->lightSet[i] = true; }
   auto* r = rec<PLight>(OP_SET_LIGHT); r->devId = id; r->index = i; r->type = l->Type; memcpy(r->v, &l->Diffuse, sizeof(float) * 25); return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetLight(DWORD i, D3DLIGHT9* l) {
@@ -760,6 +775,7 @@ HRESULT STDMETHODCALLTYPE VDevice::GetLight(DWORD i, D3DLIGHT9* l) {
 HRESULT STDMETHODCALLTYPE VDevice::LightEnable(DWORD i, BOOL e) {
   if (i > 65535) return D3DERR_INVALIDCALL;
   Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && i < ts.lights.size() && ts.lights[i].valid && ts.lights[i].enabled == (e != FALSE)) { noteSkipped(); return D3D_OK; }
   if (i >= ts.lights.size()) ts.lights.resize(i + 1);
   if (!ts.lights[i].valid) { ts.lights[i].valid = true; ts.lights[i].light = defaultLight(); }
   ts.lights[i].enabled = e != FALSE;
@@ -773,13 +789,17 @@ HRESULT STDMETHODCALLTYPE VDevice::GetLightEnable(DWORD i, BOOL* e) {
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetClipPlane(DWORD i, const float* p) {
   if (!p || i >= 6) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); memcpy(ts.clip[i], p, 16); if (mk) { mk->f.set(SB_CLIP); mk->clip.set(i); }
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && !memcmp(ts.clip[i], p, 16)) { noteSkipped(); return D3D_OK; }
+  memcpy(ts.clip[i], p, 16); if (mk) { mk->f.set(SB_CLIP); mk->clip.set(i); }
   auto* r = rec<PClipPlane>(OP_SET_CLIP_PLANE); r->devId = id; r->index = i; memcpy(r->p, p, 16); return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetClipPlane(DWORD i, float* p) { if (!p || i >= 6) return D3DERR_INVALIDCALL; Guard g; memcpy(p, st.clip[i], 16); return D3D_OK; }
 HRESULT STDMETHODCALLTYPE VDevice::SetRenderState(D3DRENDERSTATETYPE s, DWORD v) {
   if ((UINT) s >= 256) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.rs[s] = v; if (mk) { mk->f.set(SB_RS); mk->rs.set(s); }
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.rs[s] == v) { noteSkipped(); return D3D_OK; }
+  ts.rs[s] = v; if (mk) { mk->f.set(SB_RS); mk->rs.set(s); }
   auto* r = rec<PRS>(OP_SET_RS); r->devId = id; r->state = s; r->value = v; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetRenderState(D3DRENDERSTATETYPE s, DWORD* v) {
@@ -796,7 +816,9 @@ HRESULT STDMETHODCALLTYPE VDevice::GetTexture(DWORD stage, IDirect3DBaseTexture9
 HRESULT STDMETHODCALLTYPE VDevice::SetTexture(DWORD stage, IDirect3DBaseTexture9* tIf) {
   int i = samplerIndex(stage); if (i < 0) return D3DERR_INVALIDCALL;
   Guard g; VBaseTexture* t = asTexture(tIf); if (tIf && !t) return D3DERR_INVALIDCALL;
-  SBMask* mk; VState& ts = target(mk); setRef<VBase>(ts.tex[i], t); if (mk) { mk->f.set(SB_TEX); mk->tex.set(i); }
+  SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.tex[i] == t) { noteSkipped(); return D3D_OK; }
+  setRef<VBase>(ts.tex[i], t); if (mk) { mk->f.set(SB_TEX); mk->tex.set(i); }
   auto* r = rec<PSetTexture>(OP_SET_TEXTURE); r->devId = id; r->stage = stage; r->id = t ? t->id : 0; r->kind = t ? t->kind : 0; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetTextureStageState(DWORD stage, D3DTEXTURESTAGESTATETYPE t, DWORD* v) {
@@ -805,7 +827,9 @@ HRESULT STDMETHODCALLTYPE VDevice::GetTextureStageState(DWORD stage, D3DTEXTURES
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetTextureStageState(DWORD stage, D3DTEXTURESTAGESTATETYPE t, DWORD v) {
   if (stage >= kStages || (UINT) t >= kStageStates) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.tss[stage][t] = v; if (mk) { mk->f.set(SB_TSS); mk->stages.set(stage); mk->stageStates[stage].set(t); }
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.tss[stage][t] == v) { noteSkipped(); return D3D_OK; }
+  ts.tss[stage][t] = v; if (mk) { mk->f.set(SB_TSS); mk->stages.set(stage); mk->stageStates[stage].set(t); }
   auto* r = rec<PTSS>(OP_SET_TSS); r->devId = id; r->stage = stage; r->type = t; r->value = v; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetSamplerState(DWORD s, D3DSAMPLERSTATETYPE t, DWORD* v) {
@@ -814,7 +838,9 @@ HRESULT STDMETHODCALLTYPE VDevice::GetSamplerState(DWORD s, D3DSAMPLERSTATETYPE 
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetSamplerState(DWORD s, D3DSAMPLERSTATETYPE t, DWORD v) {
   int i = samplerIndex(s); if (i < 0 || (UINT) t >= kSamplerStates) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.ss[i][t] = v; if (mk) { mk->f.set(SB_SS); mk->samplers.set(i); mk->samplerStates[i].set(t); }
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.ss[i][t] == v) { noteSkipped(); return D3D_OK; }
+  ts.ss[i][t] = v; if (mk) { mk->f.set(SB_SS); mk->samplers.set(i); mk->samplerStates[i].set(t); }
   auto* r = rec<PSS>(OP_SET_SS); r->devId = id; r->sampler = s; r->type = t; r->value = v;
   if (t == D3DSAMP_MIPMAPLODBIAS && !recording && i < 16 && hostLodBiasInit) hostLodBias[i] = v;
   return D3D_OK;
@@ -831,19 +857,29 @@ HRESULT STDMETHODCALLTYPE VDevice::GetPaletteEntries(UINT n, PALETTEENTRY* e) {
   if (!e) return D3DERR_INVALIDCALL; Guard g; auto it = palettes.find(n); if (it == palettes.end()) return D3DERR_INVALIDCALL;
   memcpy(e, it->second.data(), 1024); return D3D_OK;
 }
-HRESULT STDMETHODCALLTYPE VDevice::SetCurrentTexturePalette(UINT n) { Guard g; curPalette = n; auto* r = rec<PGeneric>(OP_SET_CUR_PALETTE); r->devId = id; r->a = n; return D3D_OK; }
+HRESULT STDMETHODCALLTYPE VDevice::SetCurrentTexturePalette(UINT n) {
+  Guard g;
+  if (curPalette == n) { noteSkipped(); return D3D_OK; }
+  curPalette = n; auto* r = rec<PGeneric>(OP_SET_CUR_PALETTE); r->devId = id; r->a = n; return D3D_OK;
+}
 HRESULT STDMETHODCALLTYPE VDevice::GetCurrentTexturePalette(UINT* n) { if (!n) return D3DERR_INVALIDCALL; *n = curPalette; return D3D_OK; }
 HRESULT STDMETHODCALLTYPE VDevice::SetScissorRect(const RECT* rc) {
   if (!rc) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.scissor = *rc; if (mk) mk->f.set(SB_SCISSOR);
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && !memcmp(&ts.scissor, rc, sizeof(RECT))) { noteSkipped(); return D3D_OK; }
+  ts.scissor = *rc; if (mk) mk->f.set(SB_SCISSOR);
   auto* r = rec<PScissor>(OP_SET_SCISSOR); r->devId = id; r->l = rc->left; r->t = rc->top; r->r = rc->right; r->b = rc->bottom; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetScissorRect(RECT* rc) { if (!rc) return D3DERR_INVALIDCALL; Guard g; *rc = st.scissor; return D3D_OK; }
 HRESULT STDMETHODCALLTYPE VDevice::SetSoftwareVertexProcessing(BOOL b) {
-  Guard g; swvp = b; auto* r = rec<PGeneric>(OP_SET_SWVP); r->devId = id; r->a = b; return D3D_OK;
+  Guard g;
+  if (swvp == b) { noteSkipped(); return D3D_OK; }
+  swvp = b; auto* r = rec<PGeneric>(OP_SET_SWVP); r->devId = id; r->a = b; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetNPatchMode(float n) {
-  Guard g; npatch = n; auto* r = rec<PGeneric>(OP_SET_NPATCH); r->devId = id; memcpy(&r->a, &n, 4); return D3D_OK;
+  Guard g;
+  if (npatch == n) { noteSkipped(); return D3D_OK; }
+  npatch = n; auto* r = rec<PGeneric>(OP_SET_NPATCH); r->devId = id; memcpy(&r->a, &n, 4); return D3D_OK;
 }
 
 // One mip coarser on world textures. Ped sheets stay on mip 0: story atlases are
@@ -895,13 +931,106 @@ static void syncWorldMip(VDevice* d) {
 }
 
 // ================================================================ draws
+// The interface boundary DLSS-IV uses (DLSS-IV.cpp, c8..c11 of gWorldViewProj): an orthographic
+// matrix has WVP[2][3] == 0 and WVP[3][3] == 1. The first blended draw of one onto a back buffer,
+// after a perspective draw, is the HUD. The phone is a 3D model with its own camera, drawn into a
+// viewport that is not the whole back buffer, before that HUD draw (fg_hud.h, FgHudOverlay3dRule).
+// c12..c15 is gViewInverse. A draw that matches the scene camera (a corona) stays in both pictures.
+// AMD's HUD-less image keeps the real frame's pixel wherever the two pictures differ, so the copy
+// has to be taken before the phone and the HUD.
+// https://gpuopen.com/manuals/fsr_sdk/techniques/frame-interpolation-swap-chain/
+static bool isBackBuffer(VDevice* d, VBase* rt) {
+  if (!rt) return false;
+  auto has = [&](VSwapChain* sc) {
+    if (!sc) return false;
+    for (VSurface* s : sc->bb) if (s == rt) return true;
+    return false;
+  };
+  if (has(d->implicitSc)) return true;
+  for (VSwapChain* sc : d->extraSc) if (has(sc)) return true;
+  return false;
+}
+static bool surfaceSize(VBase* rt, uint32_t* w, uint32_t* h) {
+  if (!rt || rt->kind != K_SURFACE) return false;
+  ImgSub* img = static_cast<VSurface*>(rt)->img;
+  if (!img || !img->w || !img->h) return false;
+  *w = img->w; *h = img->h;
+  return true;
+}
+// DLSS-IV's CamDiffMax thresholds: rotation rows 0..11 under 1e-4 and position 12..14 under 0.05.
+// A NaN element fails the comparison and is skipped, as that function skips an unordered lane.
+static bool camPlausible(const float* m) {
+  float peak = 0.f;
+  for (int i = 0; i < 12; i++) { float e = fabsf(m[i]); if (e > peak) peak = e; }
+  return peak > 0.1f;
+}
+static bool sameCam(const float* a, const float* b) {
+  float rot = 0.f, pos = 0.f;
+  for (int i = 0; i < 12; i++) { float e = fabsf(a[i] - b[i]); if (e > rot) rot = e; }
+  for (int i = 12; i < 15; i++) { float e = fabsf(a[i] - b[i]); if (e > pos) pos = e; }
+  return rot < 1e-4f && pos < 0.05f;
+}
+static void askHudless(VDevice* d) {
+  d->hudNoted = true;
+  uint32_t status = 0, got = 0;
+  const HRESULT hr = call(OP_FG_HUDLESS, nullptr, 0, &status, sizeof status, &got);
+  if (FAILED(hr) || got < sizeof status || status == 2) d->hudStop = true;
+}
+static void noteHudless(VDevice* d) {
+  if (d->hudStop || d->recording) return;
+  if (d->st.vsF.size() < 64) return;
+  const float* w = d->st.vsF.data() + 32;   // c8..c11
+  const bool ortho = fabsf(w[11]) < 1e-6f && fabsf(w[15] - 1.0f) < 1e-3f;
+  uint32_t tw = 0, th = 0;
+  const bool sized = surfaceSize(d->rt[0], &tw, &th);
+  const D3DVIEWPORT9& vp = d->st.vp;
+  const bool full = sized && vp.X == 0 && vp.Y == 0 && vp.Width >= tw && vp.Height >= th;
+  const bool partial = sized && vp.Width && vp.Height && (vp.X || vp.Y || vp.Width < tw || vp.Height < th);
+  const bool colour = (d->st.rs[D3DRS_COLORWRITEENABLE] & 0xF) != 0;
+  const bool bb = isBackBuffer(d, d->rt[0]);
+  if (!ortho) {
+    const uint32_t sceneBefore = d->hudSceneDraws++;
+    const float* cam = d->st.vsF.data() + 48;   // c12..c15
+    if (colour && full && camPlausible(cam)) {
+      const uint32_t area = tw * th;
+      if (!d->hudSceneCam || area >= d->hudSceneCamArea) {
+        memcpy(d->hudSceneCamM, cam, sizeof d->hudSceneCamM);
+        d->hudSceneCam = true;
+        d->hudSceneCamArea = area;
+      }
+    }
+    // The host's upscale writes the back buffer without a game draw, so the phone can be the first
+    // game draw into it. A matching camera is the scene (coronas) and stays in the interpolated picture.
+    // A refused copy leaves the later HUD draw free to ask, which is the previous behaviour.
+    if (d->hudNoted || d->hudOverlayTried || !bb || !partial || !colour || !sceneBefore || !d->hudSceneCam) return;
+    if (sameCam(cam, d->hudSceneCamM)) return;
+    d->hudOverlayTried = true;
+    uint32_t status = 0, got = 0;
+    const HRESULT hr = call(OP_FG_HUDLESS, nullptr, 0, &status, sizeof status, &got);
+    if (FAILED(hr) || got < sizeof status || status == 2) { d->hudStop = true; return; }
+    if (status == 1) {
+      d->hudNoted = true;
+      static bool said = false;
+      if (!said) {
+        said = true;
+        log("frame generation: copied the picture before a 3D overlay (the phone); generated frames keep that region from the real frame");
+      }
+    }
+    return;
+  }
+  if (d->hudNoted || d->hudSceneDraws == 0 || !bb) return;
+  if (!d->st.rs[D3DRS_ALPHABLENDENABLE] && (d->st.rs[D3DRS_COLORWRITEENABLE] & 0xF) == 0xF) return;
+  askHudless(d);
+}
 HRESULT STDMETHODCALLTYPE VDevice::DrawPrimitive(D3DPRIMITIVETYPE t, UINT start, UINT count) {
   Guard g; if (!st.decl) return D3DERR_INVALIDCALL; if (!count) return D3D_OK;
+  noteHudless(this);
   syncWorldMip(this);
   auto* r = rec<PDraw>(OP_DRAW); r->devId = id; r->prim = t; r->a = start; r->b = count; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::DrawIndexedPrimitive(D3DPRIMITIVETYPE t, INT base, UINT minIdx, UINT numV, UINT startIdx, UINT count) {
   Guard g; if (!st.decl) return D3DERR_INVALIDCALL; if (!count) return D3D_OK;
+  noteHudless(this);
   syncWorldMip(this);
   auto* r = rec<PDraw>(OP_DRAW_INDEXED); r->devId = id; r->prim = t; r->a = (uint32_t) base; r->b = minIdx; r->c = numV; r->d = startIdx; r->e = count; return D3D_OK;
 }
@@ -910,6 +1039,7 @@ HRESULT STDMETHODCALLTYPE VDevice::DrawPrimitiveUP(D3DPRIMITIVETYPE t, UINT coun
   if (!stride || !data) return D3DERR_INVALIDCALL;
   if (!st.decl) return D3DERR_INVALIDCALL;
   if (!count) return D3D_OK;
+  noteHudless(this);
   syncWorldMip(this);
   uint32_t bytes = vertexCount(t, count) * stride;
   if (bytes + 64 > maxInline()) { log("DrawPrimitiveUP with %u bytes of vertices is larger than one record; skipped", bytes); }
@@ -925,6 +1055,7 @@ HRESULT STDMETHODCALLTYPE VDevice::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE t, UI
   if (!stride || !data || !idx) return D3DERR_INVALIDCALL;
   if (!st.decl) return D3DERR_INVALIDCALL;
   if (!count) return D3D_OK;
+  noteHudless(this);
   syncWorldMip(this);
   uint32_t ib = vertexCount(t, count) * (fmt == D3DFMT_INDEX32 ? 4 : 2), ibAligned = (ib + 7) & ~7u;
   uint32_t vb = (minIdx + numV) * stride;
@@ -970,7 +1101,9 @@ HRESULT STDMETHODCALLTYPE VDevice::SetVertexDeclaration(IDirect3DVertexDeclarati
   Guard g; VDecl* d = dIf ? static_cast<VDecl*>(dIf) : nullptr;
   if (d && static_cast<VBase*>(d)->magic != 0x4F524356) return D3DERR_INVALIDCALL;
   if (d) { HRESULT hr = d->ensureHost(); if (FAILED(hr)) return hr; }
-  SBMask* mk; VState& ts = target(mk); setRef<VBase>(ts.decl, d); if (mk) mk->f.set(SB_DECL);
+  SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.decl == static_cast<VBase*>(d)) { noteSkipped(); return D3D_OK; }
+  setRef<VBase>(ts.decl, d); if (mk) mk->f.set(SB_DECL);
   auto* r = rec<PSetObj>(OP_SET_DECL); r->devId = id; r->id = d ? d->id : 0; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetVertexDeclaration(IDirect3DVertexDeclaration9** out) {
@@ -982,7 +1115,9 @@ HRESULT STDMETHODCALLTYPE VDevice::GetVertexDeclaration(IDirect3DVertexDeclarati
 HRESULT STDMETHODCALLTYPE VDevice::SetFVF(DWORD fvf) {
   if (fvf == 0) return D3D_OK;   // DXVK ignores FVF 0
   Guard g; VDecl* d = declForFvf(fvf);
-  SBMask* mk; VState& ts = target(mk); setRef<VBase>(ts.decl, d); if (mk) mk->f.set(SB_DECL);
+  SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.decl == static_cast<VBase*>(d)) { noteSkipped(); return D3D_OK; }
+  setRef<VBase>(ts.decl, d); if (mk) mk->f.set(SB_DECL);
   auto* r = rec<PSetObj>(OP_SET_FVF); r->devId = id; r->id = fvf; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetFVF(DWORD* fvf) { if (!fvf) return D3DERR_INVALIDCALL; Guard g; *fvf = st.decl ? static_cast<VDecl*>(st.decl)->fvf : 0; return D3D_OK; }
@@ -1009,7 +1144,9 @@ HRESULT STDMETHODCALLTYPE VDevice::CreatePixelShader(const DWORD* code, IDirect3
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetVertexShader(IDirect3DVertexShader9* sIf) {
   Guard g; VVertexShader* s = sIf ? static_cast<VVertexShader*>(sIf) : nullptr;
-  SBMask* mk; VState& ts = target(mk); setRef<VBase>(ts.vs, s); if (mk) mk->f.set(SB_VS);
+  SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.vs == static_cast<VBase*>(s)) { noteSkipped(); return D3D_OK; }
+  setRef<VBase>(ts.vs, s); if (mk) mk->f.set(SB_VS);
   auto* r = rec<PSetObj>(OP_SET_VS); r->devId = id; r->id = s ? s->id : 0; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetVertexShader(IDirect3DVertexShader9** out) {
@@ -1017,7 +1154,9 @@ HRESULT STDMETHODCALLTYPE VDevice::GetVertexShader(IDirect3DVertexShader9** out)
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetPixelShader(IDirect3DPixelShader9* sIf) {
   Guard g; VPixelShader* s = sIf ? static_cast<VPixelShader*>(sIf) : nullptr;
-  SBMask* mk; VState& ts = target(mk); setRef<VBase>(ts.ps, s); if (mk) mk->f.set(SB_PS);
+  SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.ps == static_cast<VBase*>(s)) { noteSkipped(); return D3D_OK; }
+  setRef<VBase>(ts.ps, s); if (mk) mk->f.set(SB_PS);
   auto* r = rec<PSetObj>(OP_SET_PS); r->devId = id; r->id = s ? s->id : 0; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetPixelShader(IDirect3DPixelShader9** out) {
@@ -1029,8 +1168,10 @@ template<class V> static HRESULT setConsts(VDevice* d, uint16_t op, UINT start, 
                                            V* mirror, std::vector<bool>* maskVec, size_t maskBitsFixed, void (*mark)(SBMask*, UINT)) {
   if (!data || start + n > limit || start + n < start) return D3DERR_INVALIDCALL;
   (void) maskVec; (void) maskBitsFixed;
-  memcpy(mirror + (size_t) start * elem, data, (size_t) n * elem * sizeof(V));
   SBMask* mk = d->recording ? &d->recording->m : nullptr;
+  const size_t bytes = (size_t) n * elem * sizeof(V);
+  if (!mk && !memcmp(mirror + (size_t) start * elem, data, bytes)) { noteSkipped(); return D3D_OK; }
+  memcpy(mirror + (size_t) start * elem, data, bytes);
   if (mk) for (UINT i = 0; i < n; i++) mark(mk, start + i);
   auto* r = rec<PConst>(op, n * elem * (uint32_t) sizeof(V)); r->devId = d->id; r->start = start; r->count = n;
   memcpy(r + 1, data, (size_t) n * elem * sizeof(V));
@@ -1074,6 +1215,7 @@ HRESULT STDMETHODCALLTYPE VDevice::SetStreamSource(UINT i, IDirect3DVertexBuffer
   if (vb && static_cast<VBase*>(vb)->magic != 0x4F524356) return D3DERR_INVALIDCALL;
   SBMask* mk; VState& ts = target(mk);
   if (!mk && !vb) { off = 0; stride = 0; }   // DXVK: a null stream on the device keeps neither offset nor stride (a block records them raw)
+  if (!mk && ts.streams[i].vb == static_cast<VBase*>(vb) && ts.streams[i].off == off && ts.streams[i].stride == stride) { noteSkipped(); return D3D_OK; }
   setRef<VBase>(ts.streams[i].vb, vb); ts.streams[i].off = off; ts.streams[i].stride = stride;
   if (mk) { mk->f.set(SB_VB); mk->vbs.set(i); }
   auto* r = rec<PStream>(OP_SET_STREAM); r->devId = id; r->stream = i; r->id = vb ? vb->id : 0; r->offset = off; r->stride = stride; return D3D_OK;
@@ -1085,14 +1227,18 @@ HRESULT STDMETHODCALLTYPE VDevice::GetStreamSource(UINT i, IDirect3DVertexBuffer
 }
 HRESULT STDMETHODCALLTYPE VDevice::SetStreamSourceFreq(UINT i, UINT div) {
   if (i >= kStreams) return D3DERR_INVALIDCALL;
-  Guard g; SBMask* mk; VState& ts = target(mk); ts.freq[i] = div; if (mk) { mk->f.set(SB_FREQ); mk->freq.set(i); }
+  Guard g; SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.freq[i] == div) { noteSkipped(); return D3D_OK; }
+  ts.freq[i] = div; if (mk) { mk->f.set(SB_FREQ); mk->freq.set(i); }
   auto* r = rec<PStreamFreq>(OP_SET_STREAM_FREQ); r->devId = id; r->stream = i; r->setting = div; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetStreamSourceFreq(UINT i, UINT* div) { if (!div || i >= kStreams) return D3DERR_INVALIDCALL; Guard g; *div = st.freq[i]; return D3D_OK; }
 HRESULT STDMETHODCALLTYPE VDevice::SetIndices(IDirect3DIndexBuffer9* ibIf) {
   Guard g; VIndexBuffer* ib = ibIf ? static_cast<VIndexBuffer*>(ibIf) : nullptr;
   if (ib && static_cast<VBase*>(ib)->magic != 0x4F524356) return D3DERR_INVALIDCALL;
-  SBMask* mk; VState& ts = target(mk); setRef<VBase>(ts.ib, ib); if (mk) mk->f.set(SB_INDICES);
+  SBMask* mk; VState& ts = target(mk);
+  if (!mk && ts.ib == static_cast<VBase*>(ib)) { noteSkipped(); return D3D_OK; }
+  setRef<VBase>(ts.ib, ib); if (mk) mk->f.set(SB_INDICES);
   auto* r = rec<PSetObj>(OP_SET_INDICES); r->devId = id; r->id = ib ? ib->id : 0; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VDevice::GetIndices(IDirect3DIndexBuffer9** out) {
@@ -1178,7 +1324,9 @@ static void transfer(const SBMask& m, const VState& src, VState& dst, bool ignor
     for (uint32_t i = 0; i < 16; i++) { if (m.psI[i]) memcpy(&dst.psI[i * 4], &src.psI[i * 4], 16); if (m.psB[i]) dst.psB[i] = src.psB[i]; }
   }
   if (m.f[SB_LIGHTS]) {
-    for (size_t i = 0; i < src.lights.size(); i++) if (src.lights[i].valid) {
+    // light data only where the mask records a SetLight (or a capture); a LightEnable-only
+    // call keeps the device's light, which is what the server's Apply does too
+    for (size_t i = 0; i < src.lights.size() && i < m.lightSet.size(); i++) if (m.lightSet[i] && src.lights[i].valid) {
       if (i >= dst.lights.size()) dst.lights.resize(i + 1);
       dst.lights[i].valid = true; dst.lights[i].light = src.lights[i].light;
     }
@@ -1191,6 +1339,10 @@ static void transfer(const SBMask& m, const VState& src, VState& dst, bool ignor
 }
 void VDevice::capture(VStateBlock* sb, bool creation) {
   if (sb->m.f[SB_DECL]) setRef<VBase>(sb->st.decl, st.decl);
+  if (sb->m.f[SB_LIGHTS]) {
+    sb->m.lightSet.assign(st.lights.size(), false);
+    for (size_t i = 0; i < st.lights.size(); i++) sb->m.lightSet[i] = st.lights[i].valid;
+  }
   transfer(sb->m, st, sb->st, !creation, this);
 }
 void VDevice::apply(VStateBlock* sb) {
@@ -1229,6 +1381,11 @@ HRESULT STDMETHODCALLTYPE VDevice::EndStateBlock(IDirect3DStateBlock9** out) {
   VStateBlock* sb = recording; recording = nullptr; sb->ownedByDevice = false; sb->id = newId();
   PSB r = {id, sb->id, 0}; HRESULT hr = call(OP_END_SB, &r, sizeof r);
   if (FAILED(hr)) { freeId(sb->id); sb->id = 0; delete sb; return hr; }
+  // The calls made while recording reached the device; bring the device mirror up to date
+  // so duplicate elimination and the getters stay exact (D3D applies recorded calls too).
+  if (sb->m.f[SB_DECL]) setRef<VBase>(st.decl, sb->st.decl);
+  transfer(sb->m, sb->st, st, false, this, true);
+  if (sb->m.f[SB_SS]) hostLodBiasInit = false;
   sb->addRef(); *out = sb; return hr;
 }
 

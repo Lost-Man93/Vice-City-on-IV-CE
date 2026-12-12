@@ -1,5 +1,5 @@
 ; vc_army.sco - GTA IV SCO assembly source (scoasm). Rebuild: scoasm.py asm vc_army.scasm --exe GTAIV.exe
-; original sha256 0646921d973d27899056b8582346770d78013140b634a9fc943f8397d193ba94
+; original sha256 59ac79b52e1c2df3bd8c7cdedce18bcf47db86d6c1da3dd3773619a3640fa1e3
 .script vc_army.sco
 .encrypted 1
 .statics 24
@@ -9,11 +9,11 @@
 
 .code
 
-    Function 0 5
+    Function 0 15
     Push 0
-    Call @L_0012e2
+    Call @L_001314
     Push 1
-    Call @L_0012e2
+    Call @L_001314
     Push 0
     Push 20
     GetStaticPs
@@ -34,13 +34,55 @@
     Push 15
     GetStaticPs
     pSet
-L_000054:
+    Push_0
+    GetLocalPv5
+    pSet
+    Push_0
+    GetLocalPv6
+    pSet
+    Push_0
+    GetLocalPv7
+    pSet
+    Push_0
+    Push_8
+    GetLocalPs
+    pSet
+    Push_0
+    Push_9
+    GetLocalPs
+    pSet
+    Push_0
+    Push_10
+    GetLocalPs
+    pSet
+    Push_0
+    Push_11
+    GetLocalPs
+    pSet
+    Push_0
+    Push_12
+    GetLocalPs
+    pSet
+    Push_0
+    Push_13
+    GetLocalPs
+    pSet
+    Push_0
+    Push_14
+    GetLocalPs
+    pSet
+L_000079:
     Push 200
     CallNative WAIT 1 0
+    GetLocalPv5
+    Call @L_0064be
+    Push_10
+    GetLocalPs
+    Call @L_0064be
     Push 2
     GetLocalPs
     CallNative GET_GAME_TIMER 1 0
-    Call @L_000c36
+    Call @L_000c68
     Push 3
     GetLocalPs
     pSet
@@ -57,11 +99,11 @@ L_000054:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0000a4
-    Jump @L_000165
-L_0000a4:
+    JumpFalse @L_0000d6
+    Jump @L_000197
+L_0000d6:
     Push 0
-    Call @L_004af9
+    Call @L_004b2b
     Push 3
     GetLocalPs
     pSet
@@ -69,9 +111,9 @@ L_0000a4:
     Push 3
     GetLocalPs
     pGet
-    Call @L_001e15
+    Call @L_001e47
     Push 1
-    Call @L_004af9
+    Call @L_004b2b
     Push 3
     GetLocalPs
     pSet
@@ -79,7 +121,7 @@ L_0000a4:
     Push 3
     GetLocalPs
     pGet
-    Call @L_001e15
+    Call @L_001e47
     Push 0
     Push 20
     GetStaticPs
@@ -128,8 +170,8 @@ L_0000a4:
     Push 23
     GetStaticPs
     pSet
-    Jump @L_0004b5
-L_000165:
+    Jump @L_0004e7
+L_000197:
     Push 2
     GetLocalPs
     pGet
@@ -140,7 +182,7 @@ L_000165:
     Push 3
     GetLocalPs
     pGet
-    Call @L_004e3a
+    Call @L_004e6c
     Push 2
     GetLocalPs
     pGet
@@ -151,7 +193,7 @@ L_000165:
     Push 3
     GetLocalPs
     pGet
-    Call @L_004e3a
+    Call @L_004e6c
     Push 20
     GetStaticPs
     pGet
@@ -171,9 +213,9 @@ L_000165:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0001dc
-    Jump @L_00030a
-L_0001dc:
+    JumpFalse @L_00020e
+    Jump @L_00033c
+L_00020e:
     Push 0
     GetStaticPs
     pGet
@@ -193,9 +235,9 @@ L_0001dc:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000215
-    Jump @L_00030a
-L_000215:
+    JumpFalse @L_000247
+    Jump @L_00033c
+L_000247:
     Push 2
     GetStaticPs
     pGet
@@ -215,9 +257,9 @@ L_000215:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00024e
-    Jump @L_00030a
-L_00024e:
+    JumpFalse @L_000280
+    Jump @L_00033c
+L_000280:
     Push 4
     GetStaticPs
     pGet
@@ -237,9 +279,9 @@ L_00024e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000287
-    Jump @L_00030a
-L_000287:
+    JumpFalse @L_0002b9
+    Jump @L_00033c
+L_0002b9:
     Push 2
     GetLocalPs
     pGet
@@ -275,9 +317,9 @@ L_000287:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0002e4
-    Jump @L_00030a
-L_0002e4:
+    JumpFalse @L_000316
+    Jump @L_00033c
+L_000316:
     Push 2
     GetLocalPs
     pGet
@@ -291,12 +333,12 @@ L_0002e4:
     GetStaticPs
     pSet
     Push 0
-    Call @L_00376d
-L_00030a:
+    Call @L_00379f
+L_00033c:
     Push 2
     GetLocalPs
     CallNative GET_GAME_TIMER 1 0
-    Call @L_000c36
+    Call @L_000c68
     Push 3
     GetLocalPs
     pSet
@@ -313,9 +355,9 @@ L_00030a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00034e
-    Jump @L_0004b5
-L_00034e:
+    JumpFalse @L_000380
+    Jump @L_0004e7
+L_000380:
     Push 21
     GetStaticPs
     pGet
@@ -335,9 +377,9 @@ L_00034e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000387
-    Jump @L_0004b5
-L_000387:
+    JumpFalse @L_0003b9
+    Jump @L_0004e7
+L_0003b9:
     Push 1
     GetStaticPs
     pGet
@@ -357,9 +399,9 @@ L_000387:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0003c0
-    Jump @L_0004b5
-L_0003c0:
+    JumpFalse @L_0003f2
+    Jump @L_0004e7
+L_0003f2:
     Push 3
     GetStaticPs
     pGet
@@ -379,9 +421,9 @@ L_0003c0:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0003f9
-    Jump @L_0004b5
-L_0003f9:
+    JumpFalse @L_00042b
+    Jump @L_0004e7
+L_00042b:
     Push 5
     GetStaticPs
     pGet
@@ -401,9 +443,9 @@ L_0003f9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000432
-    Jump @L_0004b5
-L_000432:
+    JumpFalse @L_000464
+    Jump @L_0004e7
+L_000464:
     Push 2
     GetLocalPs
     pGet
@@ -439,9 +481,9 @@ L_000432:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00048f
-    Jump @L_0004b5
-L_00048f:
+    JumpFalse @L_0004c1
+    Jump @L_0004e7
+L_0004c1:
     Push 2
     GetLocalPs
     pGet
@@ -455,18 +497,18 @@ L_00048f:
     GetStaticPs
     pSet
     Push 1
-    Call @L_00376d
-L_0004b5:
-    Jump @L_000054
+    Call @L_00379f
+L_0004e7:
+    Jump @L_000079
     Return 0 0
 
-L_0004bd:
+L_0004ef:
     Function 0 6
     Push 0
     Push 4
     GetLocalPs
     pSet
-    Call @L_00634f
+    Call @L_006381
     Push 5
     GetLocalPs
     pSet
@@ -490,10 +532,10 @@ L_0004bd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000519
-    Jump @L_000539
-L_000519:
-    Call @L_00634f
+    JumpFalse @L_00054b
+    Jump @L_00056b
+L_00054b:
+    Call @L_006381
     Push 5
     GetLocalPs
     pSet
@@ -503,7 +545,7 @@ L_000519:
     Push 4
     GetLocalPs
     CallNative GET_PLAYER_CHAR 2 0
-L_000539:
+L_00056b:
     Push 4
     GetLocalPs
     pGet
@@ -539,7 +581,7 @@ L_000539:
     pGet
     Return 0 1
 
-L_000589:
+L_0005bb:
     Function 1 7
     Push 0
     GetLocalPs
@@ -566,9 +608,9 @@ L_000589:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0005d4
-    Jump @L_000609
-L_0005d4:
+    JumpFalse @L_000606
+    Jump @L_00063b
+L_000606:
     Push 3
     GetLocalPs
     pGet
@@ -589,8 +631,8 @@ L_0005d4:
     Push 5
     GetLocalPs
     pSet
-    Jump @L_000625
-L_000609:
+    Jump @L_000657
+L_00063b:
     Push 3
     GetLocalPs
     pGet
@@ -603,7 +645,7 @@ L_000609:
     Push 5
     GetLocalPs
     pSet
-L_000625:
+L_000657:
     Push 5
     GetLocalPs
     pGet
@@ -627,7 +669,7 @@ L_000625:
     pGet
     Return 1 1
 
-L_000659:
+L_00068b:
     Function 6 22
     Push 0
     GetLocalPs
@@ -864,7 +906,7 @@ L_000659:
     pGet
     Return 6 1
 
-L_000875:
+L_0008a7:
     Function 1 7
     Push 0
     GetLocalPs
@@ -891,9 +933,9 @@ L_000875:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0008c0
-    Jump @L_0008e1
-L_0008c0:
+    JumpFalse @L_0008f2
+    Jump @L_000913
+L_0008f2:
     Push 0
     GetStaticPs
     pGet
@@ -906,8 +948,8 @@ L_0008c0:
     Push 5
     GetLocalPs
     pSet
-    Jump @L_0008fd
-L_0008e1:
+    Jump @L_00092f
+L_000913:
     Push 1
     GetStaticPs
     pGet
@@ -920,7 +962,7 @@ L_0008e1:
     Push 5
     GetLocalPs
     pSet
-L_0008fd:
+L_00092f:
     Push 5
     GetLocalPs
     pGet
@@ -944,7 +986,7 @@ L_0008fd:
     pGet
     Return 1 1
 
-L_000931:
+L_000963:
     Function 1 7
     Push 0
     GetLocalPs
@@ -971,9 +1013,9 @@ L_000931:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00097c
-    Jump @L_00099d
-L_00097c:
+    JumpFalse @L_0009ae
+    Jump @L_0009cf
+L_0009ae:
     Push 2
     GetStaticPs
     pGet
@@ -986,8 +1028,8 @@ L_00097c:
     Push 5
     GetLocalPs
     pSet
-    Jump @L_0009b9
-L_00099d:
+    Jump @L_0009eb
+L_0009cf:
     Push 3
     GetStaticPs
     pGet
@@ -1000,7 +1042,7 @@ L_00099d:
     Push 5
     GetLocalPs
     pSet
-L_0009b9:
+L_0009eb:
     Push 5
     GetLocalPs
     pGet
@@ -1024,7 +1066,7 @@ L_0009b9:
     pGet
     Return 1 1
 
-L_0009ed:
+L_000a1f:
     Function 1 7
     Push 0
     GetLocalPs
@@ -1051,9 +1093,9 @@ L_0009ed:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000a38
-    Jump @L_000a59
-L_000a38:
+    JumpFalse @L_000a6a
+    Jump @L_000a8b
+L_000a6a:
     Push 4
     GetStaticPs
     pGet
@@ -1066,8 +1108,8 @@ L_000a38:
     Push 5
     GetLocalPs
     pSet
-    Jump @L_000a75
-L_000a59:
+    Jump @L_000aa7
+L_000a8b:
     Push 5
     GetStaticPs
     pGet
@@ -1080,7 +1122,7 @@ L_000a59:
     Push 5
     GetLocalPs
     pSet
-L_000a75:
+L_000aa7:
     Push 5
     GetLocalPs
     pGet
@@ -1104,7 +1146,7 @@ L_000a75:
     pGet
     Return 1 1
 
-L_000aa9:
+L_000adb:
     Function 1 7
     Push 0
     GetLocalPs
@@ -1131,7 +1173,7 @@ L_000aa9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000b3d
+    JumpFalse @L_000b6f
     Push 3
     GetLocalPs
     pGet
@@ -1158,15 +1200,15 @@ L_000aa9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000b3d
-    Jump @L_000b4e
-L_000b3d:
+    JumpFalse @L_000b6f
+    Jump @L_000b80
+L_000b6f:
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_000c02
-L_000b4e:
+    Jump @L_000c34
+L_000b80:
     Push 3
     GetLocalPs
     pGet
@@ -1193,7 +1235,7 @@ L_000b4e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000be5
+    JumpFalse @L_000c17
     Push 3
     GetLocalPs
     pGet
@@ -1220,20 +1262,20 @@ L_000b4e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000be5
-    Jump @L_000bf6
-L_000be5:
+    JumpFalse @L_000c17
+    Jump @L_000c28
+L_000c17:
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_000c02
-L_000bf6:
+    Jump @L_000c34
+L_000c28:
     Push 1
     Push 5
     GetLocalPs
     pSet
-L_000c02:
+L_000c34:
     Push 5
     GetLocalPs
     pGet
@@ -1257,9 +1299,9 @@ L_000c02:
     pGet
     Return 1 1
 
-L_000c36:
+L_000c68:
     Function 0 9
-    Call @L_00634f
+    Call @L_006381
     Push 8
     GetLocalPs
     pSet
@@ -1295,7 +1337,7 @@ L_000c36:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000ceb
+    JumpFalse @L_000d1d
     Push 4
     GetLocalPs
     pGet
@@ -1322,15 +1364,15 @@ L_000c36:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000ceb
-    Jump @L_000cfc
-L_000ceb:
+    JumpFalse @L_000d1d
+    Jump @L_000d2e
+L_000d1d:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000cfc:
+    Jump @L_0012e0
+L_000d2e:
     Push 4
     GetLocalPs
     pGet
@@ -1357,7 +1399,7 @@ L_000cfc:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000d7e
+    JumpFalse @L_000db0
     CallNative IS_PLAYER_BEING_ARRESTED 0 1
     Push 8
     GetLocalPs
@@ -1375,15 +1417,15 @@ L_000cfc:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000d7e
-    Jump @L_000d8f
-L_000d7e:
+    JumpFalse @L_000db0
+    Jump @L_000dc1
+L_000db0:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000d8f:
+    Jump @L_0012e0
+L_000dc1:
     Push 33
     GetGlobalPs
     pGet
@@ -1403,7 +1445,7 @@ L_000d8f:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000dfc
+    JumpFalse @L_000e2e
     CallNative GET_MISSION_FLAG 0 1
     Push 8
     GetLocalPs
@@ -1421,15 +1463,15 @@ L_000d8f:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000dfc
-    Jump @L_000e0d
-L_000dfc:
+    JumpFalse @L_000e2e
+    Jump @L_000e3f
+L_000e2e:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000e0d:
+    Jump @L_0012e0
+L_000e3f:
     CallNative IS_SCREEN_FADED_IN 0 1
     Push 8
     GetLocalPs
@@ -1447,7 +1489,7 @@ L_000e0d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000e7a
+    JumpFalse @L_000eac
     CallNative IS_SCREEN_FADING 0 1
     Push 8
     GetLocalPs
@@ -1465,15 +1507,15 @@ L_000e0d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000e7a
-    Jump @L_000e8b
-L_000e7a:
+    JumpFalse @L_000eac
+    Jump @L_000ebd
+L_000eac:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000e8b:
+    Jump @L_0012e0
+L_000ebd:
     CallNative GET_CUTSCENE_TIME 0 1
     Push 8
     GetLocalPs
@@ -1491,15 +1533,15 @@ L_000e8b:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000ec4
-    Jump @L_000ed5
-L_000ec4:
+    JumpFalse @L_000ef6
+    Jump @L_000f07
+L_000ef6:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000ed5:
+    Jump @L_0012e0
+L_000f07:
     CallNative HAS_CUTSCENE_LOADED 0 1
     Push 8
     GetLocalPs
@@ -1517,9 +1559,9 @@ L_000ed5:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000f0e
-    Jump @L_000f58
-L_000f0e:
+    JumpFalse @L_000f40
+    Jump @L_000f8a
+L_000f40:
     CallNative HAS_CUTSCENE_FINISHED 0 1
     Push 8
     GetLocalPs
@@ -1537,15 +1579,15 @@ L_000f0e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000f47
-    Jump @L_000f58
-L_000f47:
+    JumpFalse @L_000f79
+    Jump @L_000f8a
+L_000f79:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000f58:
+    Jump @L_0012e0
+L_000f8a:
     CallNative IS_INTERIOR_SCENE 0 1
     Push 8
     GetLocalPs
@@ -1563,16 +1605,16 @@ L_000f58:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_000f91
-    Jump @L_000fa2
-L_000f91:
+    JumpFalse @L_000fc3
+    Jump @L_000fd4
+L_000fc3:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_000fa2:
-    Call @L_0004bd
+    Jump @L_0012e0
+L_000fd4:
+    Call @L_0004ef
     Push 8
     GetLocalPs
     pSet
@@ -1591,7 +1633,7 @@ L_000fa2:
     Push 8
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 8
     GetLocalPs
     pSet
@@ -1608,15 +1650,15 @@ L_000fa2:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001008
-    Jump @L_001019
-L_001008:
+    JumpFalse @L_00103a
+    Jump @L_00104b
+L_00103a:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_001019:
+    Jump @L_0012e0
+L_00104b:
     Push 5
     GetLocalPs
     pGet
@@ -1643,7 +1685,7 @@ L_001019:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0010b0
+    JumpFalse @L_0010e2
     Push 5
     GetLocalPs
     pGet
@@ -1670,15 +1712,15 @@ L_001019:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0010b0
-    Jump @L_0010c1
-L_0010b0:
+    JumpFalse @L_0010e2
+    Jump @L_0010f3
+L_0010e2:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_0010c1:
+    Jump @L_0012e0
+L_0010f3:
     Push 5
     GetLocalPs
     pGet
@@ -1705,7 +1747,7 @@ L_0010c1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0011a1
+    JumpFalse @L_0011d3
     Push 5
     GetLocalPs
     pGet
@@ -1732,7 +1774,7 @@ L_0010c1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0011a1
+    JumpFalse @L_0011d3
     Push 5
     GetLocalPs
     pGet
@@ -1759,15 +1801,15 @@ L_0010c1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0011a1
-    Jump @L_0011b2
-L_0011a1:
+    JumpFalse @L_0011d3
+    Jump @L_0011e4
+L_0011d3:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_0011b2:
+    Jump @L_0012e0
+L_0011e4:
     Push 0
     Push 6
     GetLocalPs
@@ -1803,15 +1845,15 @@ L_0011b2:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001219
-    Jump @L_00122a
-L_001219:
+    JumpFalse @L_00124b
+    Jump @L_00125c
+L_00124b:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_00122a:
+    Jump @L_0012e0
+L_00125c:
     Push 0
     Push 7
     GetLocalPs
@@ -1837,8 +1879,8 @@ L_00122a:
     Push 8
     GetLocalPs
     pGet
-    Push 3
-    CmpLT
+    Push 6
+    CmpNE
     Push 8
     GetLocalPs
     pSet
@@ -1847,20 +1889,20 @@ L_00122a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001291
-    Jump @L_0012a2
-L_001291:
+    JumpFalse @L_0012c3
+    Jump @L_0012d4
+L_0012c3:
     Push 0
     Push 3
     GetLocalPs
     pSet
-    Jump @L_0012ae
-L_0012a2:
+    Jump @L_0012e0
+L_0012d4:
     Push 1
     Push 3
     GetLocalPs
     pSet
-L_0012ae:
+L_0012e0:
     Push 3
     GetLocalPs
     pGet
@@ -1884,7 +1926,7 @@ L_0012ae:
     pGet
     Return 0 1
 
-L_0012e2:
+L_001314:
     Function 1 5
     Push 0
     GetLocalPs
@@ -1911,9 +1953,9 @@ L_0012e2:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00132d
-    Jump @L_001386
-L_00132d:
+    JumpFalse @L_00135f
+    Jump @L_0013b8
+L_00135f:
     Push 0
     Push 0
     GetStaticPs
@@ -1942,8 +1984,8 @@ L_00132d:
     Push 9
     GetStaticPs
     pSet
-    Jump @L_0013e6
-L_001386:
+    Jump @L_001418
+L_0013b8:
     Push 0
     Push 1
     GetStaticPs
@@ -1976,10 +2018,10 @@ L_001386:
     Push 14
     GetStaticPs
     pSet
-L_0013e6:
+L_001418:
     Return 1 0
 
-L_0013e9:
+L_00141b:
     Function 1 19
     Push 0
     GetLocalPs
@@ -2006,7 +2048,7 @@ L_0013e9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00147d
+    JumpFalse @L_0014af
     Push 3
     GetLocalPs
     pGet
@@ -2033,16 +2075,16 @@ L_0013e9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00147d
-    Jump @L_00148e
-L_00147d:
+    JumpFalse @L_0014af
+    Jump @L_0014c0
+L_0014af:
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_0017f8
-L_00148e:
-    Call @L_0004bd
+    Jump @L_00182a
+L_0014c0:
+    Call @L_0004ef
     Push 13
     GetLocalPs
     pSet
@@ -2071,7 +2113,7 @@ L_00148e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00152a
+    JumpFalse @L_00155c
     Push 6
     GetLocalPs
     pGet
@@ -2098,15 +2140,15 @@ L_00148e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00152a
-    Jump @L_00153b
-L_00152a:
+    JumpFalse @L_00155c
+    Jump @L_00156d
+L_00155c:
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_0017f8
-L_00153b:
+    Jump @L_00182a
+L_00156d:
     Push 6
     GetLocalPs
     pGet
@@ -2142,15 +2184,15 @@ L_00153b:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00159e
-    Jump @L_0015af
-L_00159e:
+    JumpFalse @L_0015d0
+    Jump @L_0015e1
+L_0015d0:
     Push 1
     Push 5
     GetLocalPs
     pSet
-    Jump @L_0017f8
-L_0015af:
+    Jump @L_00182a
+L_0015e1:
     Push 6
     GetLocalPs
     pGet
@@ -2160,7 +2202,7 @@ L_0015af:
     Push 13
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 13
     GetLocalPs
     pSet
@@ -2177,9 +2219,9 @@ L_0015af:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0015fb
-    Jump @L_0017ec
-L_0015fb:
+    JumpFalse @L_00162d
+    Jump @L_00181e
+L_00162d:
     Push 6
     GetLocalPs
     pGet
@@ -2206,9 +2248,9 @@ L_0015fb:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001649
-    Jump @L_0017ec
-L_001649:
+    JumpFalse @L_00167b
+    Jump @L_00181e
+L_00167b:
     Push 6
     GetLocalPs
     pGet
@@ -2251,9 +2293,9 @@ L_001649:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0016c5
-    Jump @L_0016f8
-L_0016c5:
+    JumpFalse @L_0016f7
+    Jump @L_00172a
+L_0016f7:
     Push 3
     GetLocalPs
     pGet
@@ -2270,8 +2312,8 @@ L_0016c5:
     Push 12
     GetLocalPs
     CallNative GET_DEAD_CAR_COORDINATES 4 0
-    Jump @L_001726
-L_0016f8:
+    Jump @L_001758
+L_00172a:
     Push 3
     GetLocalPs
     pGet
@@ -2288,7 +2330,7 @@ L_0016f8:
     Push 12
     GetLocalPs
     CallNative GET_CAR_COORDINATES 4 0
-L_001726:
+L_001758:
     Push 12
     GetLocalPs
     pGet
@@ -2343,7 +2385,7 @@ L_001726:
     Push 13
     GetLocalPs
     pGet
-    Call @L_000659
+    Call @L_00068b
     Push 13
     GetLocalPs
     pSet
@@ -2360,20 +2402,20 @@ L_001726:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0017db
-    Jump @L_0017ec
-L_0017db:
+    JumpFalse @L_00180d
+    Jump @L_00181e
+L_00180d:
     Push 1
     Push 5
     GetLocalPs
     pSet
-    Jump @L_0017f8
-L_0017ec:
+    Jump @L_00182a
+L_00181e:
     Push 0
     Push 5
     GetLocalPs
     pSet
-L_0017f8:
+L_00182a:
     Push 5
     GetLocalPs
     pGet
@@ -2397,7 +2439,7 @@ L_0017f8:
     pGet
     Return 1 1
 
-L_00182c:
+L_00185e:
     Function 3 15
     Push 0
     GetLocalPs
@@ -2436,7 +2478,7 @@ L_00182c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001925
+    JumpFalse @L_001957
     Push 5
     GetLocalPs
     pGet
@@ -2463,7 +2505,7 @@ L_00182c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001925
+    JumpFalse @L_001957
     Push 5
     GetLocalPs
     pGet
@@ -2490,15 +2532,15 @@ L_00182c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001925
-    Jump @L_001936
-L_001925:
+    JumpFalse @L_001957
+    Jump @L_001968
+L_001957:
     Push 0
     Push 9
     GetLocalPs
     pSet
-    Jump @L_001c68
-L_001936:
+    Jump @L_001c9a
+L_001968:
     Push 0
     Push 10
     GetLocalPs
@@ -2534,9 +2576,9 @@ L_001936:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00199d
-    Jump @L_001a40
-L_00199d:
+    JumpFalse @L_0019cf
+    Jump @L_001a72
+L_0019cf:
     Push 10
     GetLocalPs
     pGet
@@ -2564,9 +2606,9 @@ L_00199d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0019e6
-    Jump @L_001a40
-L_0019e6:
+    JumpFalse @L_001a18
+    Jump @L_001a72
+L_001a18:
     Push 10
     GetLocalPs
     pGet
@@ -2594,15 +2636,15 @@ L_0019e6:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001a2f
-    Jump @L_001a40
-L_001a2f:
+    JumpFalse @L_001a61
+    Jump @L_001a72
+L_001a61:
     Push 1
     Push 9
     GetLocalPs
     pSet
-    Jump @L_001c68
-L_001a40:
+    Jump @L_001c9a
+L_001a72:
     Push 0
     Push 11
     GetLocalPs
@@ -2638,21 +2680,21 @@ L_001a40:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001aa7
-    Jump @L_001ab8
-L_001aa7:
+    JumpFalse @L_001ad9
+    Jump @L_001aea
+L_001ad9:
     Push 1
     Push 9
     GetLocalPs
     pSet
-    Jump @L_001c68
-L_001ab8:
+    Jump @L_001c9a
+L_001aea:
     Push 0
     Push 12
     GetLocalPs
     pSet
-    Jump @L_001c18
-L_001ac9:
+    Jump @L_001c4a
+L_001afb:
     Push 0
     Push 10
     GetLocalPs
@@ -2697,9 +2739,9 @@ L_001ac9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001b45
-    Jump @L_001be8
-L_001b45:
+    JumpFalse @L_001b77
+    Jump @L_001c1a
+L_001b77:
     Push 10
     GetLocalPs
     pGet
@@ -2727,9 +2769,9 @@ L_001b45:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001b8e
-    Jump @L_001be8
-L_001b8e:
+    JumpFalse @L_001bc0
+    Jump @L_001c1a
+L_001bc0:
     Push 10
     GetLocalPs
     pGet
@@ -2757,15 +2799,15 @@ L_001b8e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001bd7
-    Jump @L_001be8
-L_001bd7:
+    JumpFalse @L_001c09
+    Jump @L_001c1a
+L_001c09:
     Push 1
     Push 9
     GetLocalPs
     pSet
-    Jump @L_001c68
-L_001be8:
+    Jump @L_001c9a
+L_001c1a:
     Push 12
     GetLocalPs
     pGet
@@ -2786,7 +2828,7 @@ L_001be8:
     Push 12
     GetLocalPs
     pSet
-L_001c18:
+L_001c4a:
     Push 11
     GetLocalPs
     pGet
@@ -2814,12 +2856,12 @@ L_001c18:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001ac9
+    JumpFalse @L_001afb
     Push 0
     Push 9
     GetLocalPs
     pSet
-L_001c68:
+L_001c9a:
     Push 9
     GetLocalPs
     pGet
@@ -2843,7 +2885,7 @@ L_001c68:
     pGet
     Return 3 1
 
-L_001c9c:
+L_001cce:
     Function 1 5
     Push 0
     GetLocalPs
@@ -2870,7 +2912,7 @@ L_001c9c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001d30
+    JumpFalse @L_001d62
     Push 3
     GetLocalPs
     pGet
@@ -2897,11 +2939,11 @@ L_001c9c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001d30
-    Jump @L_001d35
-L_001d30:
-    Jump @L_001e12
-L_001d35:
+    JumpFalse @L_001d62
+    Jump @L_001d67
+L_001d62:
+    Jump @L_001e44
+L_001d67:
     Push 3
     GetLocalPs
     pGet
@@ -2911,7 +2953,7 @@ L_001d35:
     Push 4
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 4
     GetLocalPs
     pSet
@@ -2928,9 +2970,9 @@ L_001d35:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001d81
-    Jump @L_001e05
-L_001d81:
+    JumpFalse @L_001db3
+    Jump @L_001e37
+L_001db3:
     Push 3
     GetLocalPs
     pGet
@@ -2975,14 +3017,14 @@ L_001d81:
     pGet
     Push 0
     CallNative SET_BLOCKING_OF_NON_TEMPORARY_EVENTS 2 0
-L_001e05:
+L_001e37:
     Push 3
     GetLocalPs
     CallNative MARK_CHAR_AS_NO_LONGER_NEEDED 1 0
-L_001e12:
+L_001e44:
     Return 1 0
 
-L_001e15:
+L_001e47:
     Function 2 12
     Push 0
     GetLocalPs
@@ -3005,7 +3047,7 @@ L_001e15:
     Push 9
     GetLocalPs
     pGet
-    Call @L_000875
+    Call @L_0008a7
     Push 9
     GetLocalPs
     pSet
@@ -3024,7 +3066,7 @@ L_001e15:
     Push 9
     GetLocalPs
     pGet
-    Call @L_000931
+    Call @L_000963
     Push 9
     GetLocalPs
     pSet
@@ -3043,7 +3085,7 @@ L_001e15:
     Push 9
     GetLocalPs
     pGet
-    Call @L_0009ed
+    Call @L_000a1f
     Push 9
     GetLocalPs
     pSet
@@ -3062,7 +3104,7 @@ L_001e15:
     Push 9
     GetLocalPs
     pGet
-    Call @L_0013e9
+    Call @L_00141b
     Push 9
     GetLocalPs
     pSet
@@ -3079,7 +3121,7 @@ L_001e15:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001f7f
+    JumpFalse @L_001fb1
     Push 8
     GetLocalPs
     pGet
@@ -3107,7 +3149,7 @@ L_001e15:
     Push 9
     GetLocalPs
     pGet
-    Call @L_00182c
+    Call @L_00185e
     Push 9
     GetLocalPs
     pSet
@@ -3124,14 +3166,14 @@ L_001e15:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001f7f
-    Jump @L_001f8b
-L_001f7f:
+    JumpFalse @L_001fb1
+    Jump @L_001fbd
+L_001fb1:
     Push 1
     Push 5
     GetLocalPs
     pSet
-L_001f8b:
+L_001fbd:
     Push 5
     GetLocalPs
     pGet
@@ -3151,9 +3193,9 @@ L_001f8b:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_001fc4
-    Jump @L_0020b2
-L_001fc4:
+    JumpFalse @L_001ff6
+    Jump @L_0020e4
+L_001ff6:
     Push 7
     GetLocalPs
     pGet
@@ -3163,7 +3205,7 @@ L_001fc4:
     Push 9
     GetLocalPs
     pGet
-    Call @L_001c9c
+    Call @L_001cce
     Push 8
     GetLocalPs
     pGet
@@ -3173,7 +3215,7 @@ L_001fc4:
     Push 9
     GetLocalPs
     pGet
-    Call @L_001c9c
+    Call @L_001cce
     Push 6
     GetLocalPs
     pGet
@@ -3193,9 +3235,9 @@ L_001fc4:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002031
-    Jump @L_0020ad
-L_002031:
+    JumpFalse @L_002063
+    Jump @L_0020df
+L_002063:
     Push 6
     GetLocalPs
     pGet
@@ -3222,9 +3264,9 @@ L_002031:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00207f
-    Jump @L_0020ad
-L_00207f:
+    JumpFalse @L_0020b1
+    Jump @L_0020df
+L_0020b1:
     Push 6
     GetLocalPs
     pGet
@@ -3239,9 +3281,9 @@ L_00207f:
     Push 6
     GetLocalPs
     CallNative MARK_CAR_AS_NO_LONGER_NEEDED 1 0
-L_0020ad:
-    Jump @L_00226e
-L_0020b2:
+L_0020df:
+    Jump @L_0022a0
+L_0020e4:
     Push 7
     GetLocalPs
     pGet
@@ -3261,9 +3303,9 @@ L_0020b2:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0020eb
-    Jump @L_002146
-L_0020eb:
+    JumpFalse @L_00211d
+    Jump @L_002178
+L_00211d:
     Push 7
     GetLocalPs
     pGet
@@ -3290,13 +3332,13 @@ L_0020eb:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002139
-    Jump @L_002146
-L_002139:
+    JumpFalse @L_00216b
+    Jump @L_002178
+L_00216b:
     Push 7
     GetLocalPs
     CallNative DELETE_CHAR 1 0
-L_002146:
+L_002178:
     Push 8
     GetLocalPs
     pGet
@@ -3316,9 +3358,9 @@ L_002146:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00217f
-    Jump @L_0021da
-L_00217f:
+    JumpFalse @L_0021b1
+    Jump @L_00220c
+L_0021b1:
     Push 8
     GetLocalPs
     pGet
@@ -3345,13 +3387,13 @@ L_00217f:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0021cd
-    Jump @L_0021da
-L_0021cd:
+    JumpFalse @L_0021ff
+    Jump @L_00220c
+L_0021ff:
     Push 8
     GetLocalPs
     CallNative DELETE_CHAR 1 0
-L_0021da:
+L_00220c:
     Push 6
     GetLocalPs
     pGet
@@ -3371,9 +3413,9 @@ L_0021da:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002213
-    Jump @L_00226e
-L_002213:
+    JumpFalse @L_002245
+    Jump @L_0022a0
+L_002245:
     Push 6
     GetLocalPs
     pGet
@@ -3400,13 +3442,13 @@ L_002213:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002261
-    Jump @L_00226e
-L_002261:
+    JumpFalse @L_002293
+    Jump @L_0022a0
+L_002293:
     Push 6
     GetLocalPs
     CallNative DELETE_CAR 1 0
-L_00226e:
+L_0022a0:
     Push 4
     GetLocalPs
     pGet
@@ -3416,10 +3458,10 @@ L_00226e:
     Push 9
     GetLocalPs
     pGet
-    Call @L_0012e2
+    Call @L_001314
     Return 2 0
 
-L_00228b:
+L_0022bd:
     Function 1 5
     Push 0
     GetLocalPs
@@ -3437,14 +3479,11 @@ L_00228b:
     GetLocalPs
     pGet
     CallNative MARK_MODEL_AS_NO_LONGER_NEEDED 1 0
-    Push 3
-    GetLocalPs
-    pGet
-    Call @VCS_ped
+    Push 43005364
     CallNative MARK_MODEL_AS_NO_LONGER_NEEDED 1 0
     Return 1 0
 
-L_0022c8:
+L_0022fa:
     Function 1 10
     Push 0
     GetLocalPs
@@ -3462,17 +3501,14 @@ L_0022c8:
     GetLocalPs
     pGet
     CallNative REQUEST_MODEL 1 0
-    Push 3
-    GetLocalPs
-    pGet
-    Call @VCS_ped
+    Push 43005364
     CallNative REQUEST_MODEL 1 0
     Push 6
     GetLocalPs
     CallNative GET_GAME_TIMER 1 0
-    Jump @L_002417
-L_002314:
-    Call @L_000c36
+    Jump @L_002449
+L_002346:
+    Call @L_000c68
     Push 8
     GetLocalPs
     pSet
@@ -3489,9 +3525,9 @@ L_002314:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00234b
-    Jump @L_002376
-L_00234b:
+    JumpFalse @L_00237d
+    Jump @L_0023a8
+L_00237d:
     Push 3
     GetLocalPs
     pGet
@@ -3501,13 +3537,13 @@ L_00234b:
     Push 8
     GetLocalPs
     pGet
-    Call @L_00228b
+    Call @L_0022bd
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_002507
-L_002376:
+    Jump @L_002539
+L_0023a8:
     Push 7
     GetLocalPs
     CallNative GET_GAME_TIMER 1 0
@@ -3546,9 +3582,9 @@ L_002376:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0023e0
-    Jump @L_00240b
-L_0023e0:
+    JumpFalse @L_002412
+    Jump @L_00243d
+L_002412:
     Push 3
     GetLocalPs
     pGet
@@ -3558,16 +3594,16 @@ L_0023e0:
     Push 8
     GetLocalPs
     pGet
-    Call @L_00228b
+    Call @L_0022bd
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_002507
-L_00240b:
+    Jump @L_002539
+L_00243d:
     Push 50
     CallNative WAIT 1 0
-L_002417:
+L_002449:
     Push 3
     GetLocalPs
     pGet
@@ -3594,11 +3630,8 @@ L_002417:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002314
-    Push 3
-    GetLocalPs
-    pGet
-    Call @VCS_ped
+    JumpFalse @L_002346
+    Push 43005364
     CallNative HAS_MODEL_LOADED 1 1
     Push 8
     GetLocalPs
@@ -3616,8 +3649,8 @@ L_002417:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002314
-    Call @L_000c36
+    JumpFalse @L_002346
+    Call @L_000c68
     Push 8
     GetLocalPs
     pSet
@@ -3634,9 +3667,9 @@ L_002417:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0024d0
-    Jump @L_0024fb
-L_0024d0:
+    JumpFalse @L_002502
+    Jump @L_00252d
+L_002502:
     Push 3
     GetLocalPs
     pGet
@@ -3646,18 +3679,18 @@ L_0024d0:
     Push 8
     GetLocalPs
     pGet
-    Call @L_00228b
+    Call @L_0022bd
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_002507
-L_0024fb:
+    Jump @L_002539
+L_00252d:
     Push 1
     Push 5
     GetLocalPs
     pSet
-L_002507:
+L_002539:
     Push 5
     GetLocalPs
     pGet
@@ -3681,7 +3714,7 @@ L_002507:
     pGet
     Return 1 1
 
-L_00253b:
+L_00256d:
     Function 4 28
     Push 0
     GetLocalPs
@@ -3707,7 +3740,7 @@ L_00253b:
     Push 9
     GetLocalPs
     pSet
-    Call @L_000c36
+    Call @L_000c68
     Push 22
     GetLocalPs
     pSet
@@ -3724,16 +3757,16 @@ L_00253b:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0025ae
-    Jump @L_0025bf
-L_0025ae:
+    JumpFalse @L_0025e0
+    Jump @L_0025f1
+L_0025e0:
     Push 0
     Push 11
     GetLocalPs
     pSet
-    Jump @L_002b62
-L_0025bf:
-    Call @L_0004bd
+    Jump @L_002b94
+L_0025f1:
+    Call @L_0004ef
     Push 22
     GetLocalPs
     pSet
@@ -3882,7 +3915,7 @@ L_0025bf:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0027cc
+    JumpFalse @L_0027fe
     Push 17
     GetLocalPs
     pGet
@@ -3950,15 +3983,15 @@ L_0025bf:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0027cc
-    Jump @L_0027dd
-L_0027cc:
+    JumpFalse @L_0027fe
+    Jump @L_00280f
+L_0027fe:
     Push 0
     Push 11
     GetLocalPs
     pSet
-    Jump @L_002b62
-L_0027dd:
+    Jump @L_002b94
+L_00280f:
     Push 16
     GetLocalPs
     pGet
@@ -3984,7 +4017,7 @@ L_0027dd:
     Push 22
     GetLocalPs
     pGet
-    Call @L_000589
+    Call @L_0005bb
     Push 22
     GetLocalPs
     pSet
@@ -4001,15 +4034,15 @@ L_0027dd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00284d
-    Jump @L_00285e
-L_00284d:
+    JumpFalse @L_00287f
+    Jump @L_002890
+L_00287f:
     Push 0
     Push 11
     GetLocalPs
     pSet
-    Jump @L_002b62
-L_00285e:
+    Jump @L_002b94
+L_002890:
     Push 0
     Push 13
     GetLocalPs
@@ -4043,15 +4076,15 @@ L_00285e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0028c5
-    Jump @L_0028d6
-L_0028c5:
+    JumpFalse @L_0028f7
+    Jump @L_002908
+L_0028f7:
     Push 0
     Push 11
     GetLocalPs
     pSet
-    Jump @L_002b62
-L_0028d6:
+    Jump @L_002b94
+L_002908:
     Push 8
     GetLocalPs
     pGet
@@ -4114,15 +4147,15 @@ L_0028d6:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00297c
-    Jump @L_00298d
-L_00297c:
+    JumpFalse @L_0029ae
+    Jump @L_0029bf
+L_0029ae:
     Push 0
     Push 11
     GetLocalPs
     pSet
-    Jump @L_002b62
-L_00298d:
+    Jump @L_002b94
+L_0029bf:
     Push 9
     GetLocalPs
     pGet
@@ -4142,9 +4175,9 @@ L_00298d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0029c6
-    Jump @L_002b56
-L_0029c6:
+    JumpFalse @L_0029f8
+    Jump @L_002b88
+L_0029f8:
     Push 9
     GetLocalPs
     pGet
@@ -4171,9 +4204,9 @@ L_0029c6:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002a14
-    Jump @L_002b56
-L_002a14:
+    JumpFalse @L_002a46
+    Jump @L_002b88
+L_002a46:
     Push 9
     GetLocalPs
     pGet
@@ -4200,9 +4233,9 @@ L_002a14:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002a62
-    Jump @L_002b56
-L_002a62:
+    JumpFalse @L_002a94
+    Jump @L_002b88
+L_002a94:
     Push 9
     GetLocalPs
     pGet
@@ -4273,7 +4306,7 @@ L_002a62:
     Push 22
     GetLocalPs
     pGet
-    Call @L_000659
+    Call @L_00068b
     Push 22
     GetLocalPs
     pSet
@@ -4290,20 +4323,20 @@ L_002a62:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002b45
-    Jump @L_002b56
-L_002b45:
+    JumpFalse @L_002b77
+    Jump @L_002b88
+L_002b77:
     Push 0
     Push 11
     GetLocalPs
     pSet
-    Jump @L_002b62
-L_002b56:
+    Jump @L_002b94
+L_002b88:
     Push 1
     Push 11
     GetLocalPs
     pSet
-L_002b62:
+L_002b94:
     Push 11
     GetLocalPs
     pGet
@@ -4327,7 +4360,7 @@ L_002b62:
     pGet
     Return 4 1
 
-L_002b96:
+L_002bc8:
     Function 1 27
     Push 0
     GetLocalPs
@@ -4354,9 +4387,9 @@ L_002b96:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002be1
-    Jump @L_002c02
-L_002be1:
+    JumpFalse @L_002c13
+    Jump @L_002c34
+L_002c13:
     Push 1
     GetStaticPs
     pGet
@@ -4369,8 +4402,8 @@ L_002be1:
     Push 7
     GetLocalPs
     pSet
-    Jump @L_002c1e
-L_002c02:
+    Jump @L_002c50
+L_002c34:
     Push 0
     GetStaticPs
     pGet
@@ -4383,14 +4416,14 @@ L_002c02:
     Push 7
     GetLocalPs
     pSet
-L_002c1e:
+L_002c50:
     Push 0
     Push 8
     GetLocalPs
     pSet
-    Jump @L_0034b0
-L_002c2f:
-    Call @L_000c36
+    Jump @L_0034e2
+L_002c61:
+    Call @L_000c68
     Push 21
     GetLocalPs
     pSet
@@ -4407,16 +4440,16 @@ L_002c2f:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002c66
-    Jump @L_002c77
-L_002c66:
+    JumpFalse @L_002c98
+    Jump @L_002ca9
+L_002c98:
     Push 0
     Push 5
     GetLocalPs
     pSet
-    Jump @L_003589
-L_002c77:
-    Call @L_0004bd
+    Jump @L_0035bb
+L_002ca9:
+    Call @L_0004ef
     Push 21
     GetLocalPs
     pSet
@@ -4623,9 +4656,9 @@ L_002c77:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002e84
-    Jump @L_003480
-L_002e84:
+    JumpFalse @L_002eb6
+    Jump @L_0034b2
+L_002eb6:
     Push 18
     GetLocalPs
     pGet
@@ -4662,7 +4695,7 @@ L_002e84:
     Push 24
     GetLocalPs
     pGet
-    Call @L_00253b
+    Call @L_00256d
     Push 21
     GetLocalPs
     pSet
@@ -4679,9 +4712,9 @@ L_002e84:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002f0f
-    Jump @L_003480
-L_002f0f:
+    JumpFalse @L_002f41
+    Jump @L_0034b2
+L_002f41:
     Push 18
     GetLocalPs
     pGet
@@ -4714,8 +4747,8 @@ L_002f0f:
     Push 9
     GetLocalPs
     pSet
-    Jump @L_00344c
-L_002f66:
+    Jump @L_00347e
+L_002f98:
     Push 18
     GetLocalPs
     pGet
@@ -4752,7 +4785,7 @@ L_002f66:
     Push 24
     GetLocalPs
     pGet
-    Call @L_00253b
+    Call @L_00256d
     Push 21
     GetLocalPs
     pSet
@@ -4769,7 +4802,7 @@ L_002f66:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003480
+    JumpFalse @L_0034b2
     PushF -10000.0
     Push 20
     GetLocalPs
@@ -4828,9 +4861,9 @@ L_002f66:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00308a
-    Jump @L_003410
-L_00308a:
+    JumpFalse @L_0030bc
+    Jump @L_003442
+L_0030bc:
     Push 20
     GetLocalPs
     pGet
@@ -4856,7 +4889,7 @@ L_00308a:
     Push 21
     GetLocalPs
     pGet
-    Call @L_000589
+    Call @L_0005bb
     Push 21
     GetLocalPs
     pSet
@@ -4873,9 +4906,9 @@ L_00308a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0030fa
-    Jump @L_003410
-L_0030fa:
+    JumpFalse @L_00312c
+    Jump @L_003442
+L_00312c:
     Push 20
     GetLocalPs
     pGet
@@ -4931,9 +4964,9 @@ L_0030fa:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003195
-    Jump @L_00340b
-L_003195:
+    JumpFalse @L_0031c7
+    Jump @L_00343d
+L_0031c7:
     Push 20
     GetLocalPs
     pGet
@@ -5058,9 +5091,9 @@ L_003195:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0032dd
-    Jump @L_00340b
-L_0032dd:
+    JumpFalse @L_00330f
+    Jump @L_00343d
+L_00330f:
     Push 16
     GetLocalPs
     pGet
@@ -5156,9 +5189,9 @@ L_0032dd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0033ca
-    Jump @L_0033fa
-L_0033ca:
+    JumpFalse @L_0033fc
+    Jump @L_00342c
+L_0033fc:
     Push 15
     GetStaticPs
     pGet
@@ -5179,15 +5212,15 @@ L_0033ca:
     Push 15
     GetStaticPs
     pSet
-L_0033fa:
+L_00342c:
     Push 1
     Push 5
     GetLocalPs
     pSet
-    Jump @L_003589
-L_00340b:
-    Jump @L_003480
-L_003410:
+    Jump @L_0035bb
+L_00343d:
+    Jump @L_0034b2
+L_003442:
     Push 50
     CallNative WAIT 1 0
     Push 9
@@ -5210,7 +5243,7 @@ L_003410:
     Push 9
     GetLocalPs
     pSet
-L_00344c:
+L_00347e:
     Push 9
     GetLocalPs
     pGet
@@ -5230,8 +5263,8 @@ L_00344c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002f66
-L_003480:
+    JumpFalse @L_002f98
+L_0034b2:
     Push 8
     GetLocalPs
     pGet
@@ -5252,7 +5285,7 @@ L_003480:
     Push 8
     GetLocalPs
     pSet
-L_0034b0:
+L_0034e2:
     Push 8
     GetLocalPs
     pGet
@@ -5272,7 +5305,7 @@ L_0034b0:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_002c2f
+    JumpFalse @L_002c61
     Push 15
     GetStaticPs
     pGet
@@ -5312,9 +5345,9 @@ L_0034b0:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00354d
-    Jump @L_00357d
-L_00354d:
+    JumpFalse @L_00357f
+    Jump @L_0035af
+L_00357f:
     Push 15
     GetStaticPs
     pGet
@@ -5335,12 +5368,12 @@ L_00354d:
     Push 15
     GetStaticPs
     pSet
-L_00357d:
+L_0035af:
     Push 0
     Push 5
     GetLocalPs
     pSet
-L_003589:
+L_0035bb:
     Push 5
     GetLocalPs
     pGet
@@ -5364,7 +5397,7 @@ L_003589:
     pGet
     Return 1 1
 
-L_0035bd:
+L_0035ef:
     Function 1 5
     Push 0
     GetLocalPs
@@ -5482,11 +5515,6 @@ L_0035bd:
     GetLocalPs
     pGet
     Push 84
-    Push 60
-    Push 3
-    GetLocalPs
-    pGet
-    Call @VCS_by_ped
     CallNative SET_CHAR_ACCURACY 2 0
     Push 3
     GetLocalPs
@@ -5498,11 +5526,6 @@ L_0035bd:
     GetLocalPs
     pGet
     Push 100
-    Push 0
-    Push 3
-    GetLocalPs
-    pGet
-    Call @VCS_by_ped
     CallNative ADD_ARMOUR_TO_CHAR 2 0
     Push 3
     GetLocalPs
@@ -5514,17 +5537,12 @@ L_0035bd:
     GetLocalPs
     pGet
     Push 13
-    Push 12
-    Push 3
-    GetLocalPs
-    pGet
-    Call @VCS_by_ped
     Push 300
     Push 1
     CallNative GIVE_WEAPON_TO_CHAR 4 0
     Return 1 0
 
-L_00376d:
+L_00379f:
     Function 1 17
     Push 0
     GetLocalPs
@@ -5541,7 +5559,7 @@ L_00376d:
     Push 13
     GetLocalPs
     pGet
-    Call @L_000875
+    Call @L_0008a7
     Push 13
     GetLocalPs
     pSet
@@ -5558,7 +5576,7 @@ L_00376d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003859
+    JumpFalse @L_00388b
     Push 3
     GetLocalPs
     pGet
@@ -5568,7 +5586,7 @@ L_00376d:
     Push 13
     GetLocalPs
     pGet
-    Call @L_000931
+    Call @L_000963
     Push 13
     GetLocalPs
     pSet
@@ -5585,7 +5603,7 @@ L_00376d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003859
+    JumpFalse @L_00388b
     Push 3
     GetLocalPs
     pGet
@@ -5595,7 +5613,7 @@ L_00376d:
     Push 13
     GetLocalPs
     pGet
-    Call @L_0009ed
+    Call @L_000a1f
     Push 13
     GetLocalPs
     pSet
@@ -5612,11 +5630,11 @@ L_00376d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003859
-    Jump @L_00385e
-L_003859:
-    Jump @L_004536
-L_00385e:
+    JumpFalse @L_00388b
+    Jump @L_003890
+L_00388b:
+    Jump @L_004568
+L_003890:
     Push 3
     GetLocalPs
     pGet
@@ -5636,22 +5654,20 @@ L_00385e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003897
-    Jump @L_0038a8
-L_003897:
+    JumpFalse @L_0038c9
+    Jump @L_0038da
+L_0038c9:
     Push 562680400
-    Call @VCS_veh
     Push 4
     GetLocalPs
     pSet
-    Jump @L_0038b4
-L_0038a8:
+    Jump @L_0038e6
+L_0038da:
     Push 850991848
-    Call @VCS_veh
     Push 4
     GetLocalPs
     pSet
-L_0038b4:
+L_0038e6:
     Push 4
     GetLocalPs
     pGet
@@ -5661,7 +5677,7 @@ L_0038b4:
     Push 13
     GetLocalPs
     pGet
-    Call @L_0022c8
+    Call @L_0022fa
     Push 13
     GetLocalPs
     pSet
@@ -5678,7 +5694,7 @@ L_0038b4:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004536
+    JumpFalse @L_004568
     Push 3
     GetLocalPs
     pGet
@@ -5688,7 +5704,7 @@ L_0038b4:
     Push 13
     GetLocalPs
     pGet
-    Call @L_002b96
+    Call @L_002bc8
     Push 13
     GetLocalPs
     pSet
@@ -5705,9 +5721,9 @@ L_0038b4:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003947
-    Jump @L_003966
-L_003947:
+    JumpFalse @L_003979
+    Jump @L_003998
+L_003979:
     Push 4
     GetLocalPs
     pGet
@@ -5717,9 +5733,9 @@ L_003947:
     Push 13
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_003966:
+    Call @L_0022bd
+    Jump @L_004568
+L_003998:
     Push 3
     GetLocalPs
     pGet
@@ -5739,9 +5755,9 @@ L_003966:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00399f
-    Jump @L_0039c0
-L_00399f:
+    JumpFalse @L_0039d1
+    Jump @L_0039f2
+L_0039d1:
     Push 1
     GetStaticPs
     pGet
@@ -5754,8 +5770,8 @@ L_00399f:
     Push 9
     GetLocalPs
     pSet
-    Jump @L_0039dc
-L_0039c0:
+    Jump @L_003a0e
+L_0039f2:
     Push 0
     GetStaticPs
     pGet
@@ -5768,7 +5784,7 @@ L_0039c0:
     Push 9
     GetLocalPs
     pSet
-L_0039dc:
+L_003a0e:
     Push 18
     GetStaticPs
     pGet
@@ -5805,7 +5821,7 @@ L_0039dc:
     Push 16
     GetLocalPs
     pGet
-    Call @L_00253b
+    Call @L_00256d
     Push 13
     GetLocalPs
     pSet
@@ -5822,9 +5838,9 @@ L_0039dc:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003a67
-    Jump @L_003a86
-L_003a67:
+    JumpFalse @L_003a99
+    Jump @L_003ab8
+L_003a99:
     Push 4
     GetLocalPs
     pGet
@@ -5834,9 +5850,9 @@ L_003a67:
     Push 13
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_003a86:
+    Call @L_0022bd
+    Jump @L_004568
+L_003ab8:
     Push 0
     Push 8
     GetLocalPs
@@ -5915,9 +5931,9 @@ L_003a86:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003b5e
-    Jump @L_003b7d
-L_003b5e:
+    JumpFalse @L_003b90
+    Jump @L_003baf
+L_003b90:
     Push 4
     GetLocalPs
     pGet
@@ -5927,9 +5943,9 @@ L_003b5e:
     Push 13
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_003b7d:
+    Call @L_0022bd
+    Jump @L_004568
+L_003baf:
     Push 3
     GetLocalPs
     pGet
@@ -5949,9 +5965,9 @@ L_003b7d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003bb6
-    Jump @L_003bd7
-L_003bb6:
+    JumpFalse @L_003be8
+    Jump @L_003c09
+L_003be8:
     Push 8
     GetLocalPs
     pGet
@@ -5964,8 +5980,8 @@ L_003bb6:
     Push 0
     GetStaticPs
     pSet
-    Jump @L_003bf3
-L_003bd7:
+    Jump @L_003c25
+L_003c09:
     Push 8
     GetLocalPs
     pGet
@@ -5978,7 +5994,7 @@ L_003bd7:
     Push 1
     GetStaticPs
     pSet
-L_003bf3:
+L_003c25:
     Push 19
     GetStaticPs
     pGet
@@ -6016,8 +6032,8 @@ L_003bf3:
     Push 12
     GetLocalPs
     pSet
-    Jump @L_003db9
-L_003c63:
+    Jump @L_003deb
+L_003c95:
     Push 18
     GetStaticPs
     pGet
@@ -6054,7 +6070,7 @@ L_003c63:
     Push 16
     GetLocalPs
     pGet
-    Call @L_00253b
+    Call @L_00256d
     Push 13
     GetLocalPs
     pSet
@@ -6071,7 +6087,7 @@ L_003c63:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003ded
+    JumpFalse @L_003e1f
     Push 8
     GetLocalPs
     pGet
@@ -6098,15 +6114,15 @@ L_003c63:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003d37
-    Jump @L_003d48
-L_003d37:
+    JumpFalse @L_003d69
+    Jump @L_003d7a
+L_003d69:
     Push 1
     Push 12
     GetLocalPs
     pSet
-    Jump @L_003db9
-L_003d48:
+    Jump @L_003deb
+L_003d7a:
     Push 6
     GetLocalPs
     CallNative GET_GAME_TIMER 1 0
@@ -6145,10 +6161,10 @@ L_003d48:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003ded
+    JumpFalse @L_003e1f
     Push 50
     CallNative WAIT 1 0
-L_003db9:
+L_003deb:
     Push 12
     GetLocalPs
     pGet
@@ -6168,8 +6184,8 @@ L_003db9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003c63
-L_003ded:
+    JumpFalse @L_003c95
+L_003e1f:
     Push 12
     GetLocalPs
     pGet
@@ -6189,9 +6205,9 @@ L_003ded:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003e26
-    Jump @L_003e64
-L_003e26:
+    JumpFalse @L_003e58
+    Jump @L_003e96
+L_003e58:
     Push 3
     GetLocalPs
     pGet
@@ -6202,7 +6218,7 @@ L_003e26:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -6212,9 +6228,9 @@ L_003e26:
     Push 13
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_003e64:
+    Call @L_0022bd
+    Jump @L_004568
+L_003e96:
     Push 8
     GetLocalPs
     pGet
@@ -6263,7 +6279,7 @@ L_003e64:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003f70
+    JumpFalse @L_003fa2
     Push 7
     GetLocalPs
     pGet
@@ -6283,7 +6299,7 @@ L_003e64:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003fae
+    JumpFalse @L_003fe0
     Push 8
     GetLocalPs
     pGet
@@ -6311,9 +6327,9 @@ L_003e64:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_003f70
-    Jump @L_003fae
-L_003f70:
+    JumpFalse @L_003fa2
+    Jump @L_003fe0
+L_003fa2:
     Push 3
     GetLocalPs
     pGet
@@ -6324,7 +6340,7 @@ L_003f70:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -6334,9 +6350,9 @@ L_003f70:
     Push 14
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_003fae:
+    Call @L_0022bd
+    Jump @L_004568
+L_003fe0:
     Push 8
     GetLocalPs
     pGet
@@ -6347,10 +6363,7 @@ L_003fae:
     GetLocalPs
     pGet
     Push 26
-    Push 4
-    GetLocalPs
-    pGet
-    Call @VCS_ped
+    Push 43005364
     Push 10
     GetLocalPs
     CallNative CREATE_CHAR_INSIDE_CAR 4 0
@@ -6373,9 +6386,9 @@ L_003fae:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004013
-    Jump @L_004034
-L_004013:
+    JumpFalse @L_004045
+    Jump @L_004066
+L_004045:
     Push 10
     GetLocalPs
     pGet
@@ -6388,8 +6401,8 @@ L_004013:
     Push 2
     GetStaticPs
     pSet
-    Jump @L_004050
-L_004034:
+    Jump @L_004082
+L_004066:
     Push 10
     GetLocalPs
     pGet
@@ -6402,7 +6415,7 @@ L_004034:
     Push 3
     GetStaticPs
     pSet
-L_004050:
+L_004082:
     Push 10
     GetLocalPs
     pGet
@@ -6412,7 +6425,7 @@ L_004050:
     Push 14
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 14
     GetLocalPs
     pSet
@@ -6429,9 +6442,9 @@ L_004050:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00409c
-    Jump @L_0040da
-L_00409c:
+    JumpFalse @L_0040ce
+    Jump @L_00410c
+L_0040ce:
     Push 3
     GetLocalPs
     pGet
@@ -6442,7 +6455,7 @@ L_00409c:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -6452,9 +6465,9 @@ L_00409c:
     Push 14
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_0040da:
+    Call @L_0022bd
+    Jump @L_004568
+L_00410c:
     Push 7
     GetLocalPs
     pGet
@@ -6474,9 +6487,9 @@ L_0040da:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004113
-    Jump @L_004244
-L_004113:
+    JumpFalse @L_004145
+    Jump @L_004276
+L_004145:
     Push 8
     GetLocalPs
     pGet
@@ -6487,10 +6500,7 @@ L_004113:
     GetLocalPs
     pGet
     Push 26
-    Push 4
-    GetLocalPs
-    pGet
-    Call @VCS_ped
+    Push 43005364
     Push 0
     Push 11
     GetLocalPs
@@ -6514,9 +6524,9 @@ L_004113:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00417d
-    Jump @L_00419e
-L_00417d:
+    JumpFalse @L_0041af
+    Jump @L_0041d0
+L_0041af:
     Push 11
     GetLocalPs
     pGet
@@ -6529,8 +6539,8 @@ L_00417d:
     Push 4
     GetStaticPs
     pSet
-    Jump @L_0041ba
-L_00419e:
+    Jump @L_0041ec
+L_0041d0:
     Push 11
     GetLocalPs
     pGet
@@ -6543,7 +6553,7 @@ L_00419e:
     Push 5
     GetStaticPs
     pSet
-L_0041ba:
+L_0041ec:
     Push 11
     GetLocalPs
     pGet
@@ -6553,7 +6563,7 @@ L_0041ba:
     Push 14
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 14
     GetLocalPs
     pSet
@@ -6570,9 +6580,9 @@ L_0041ba:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004206
-    Jump @L_004244
-L_004206:
+    JumpFalse @L_004238
+    Jump @L_004276
+L_004238:
     Push 3
     GetLocalPs
     pGet
@@ -6583,7 +6593,7 @@ L_004206:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -6593,10 +6603,10 @@ L_004206:
     Push 14
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_004244:
-    Call @L_000c36
+    Call @L_0022bd
+    Jump @L_004568
+L_004276:
+    Call @L_000c68
     Push 14
     GetLocalPs
     pSet
@@ -6613,9 +6623,9 @@ L_004244:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00427b
-    Jump @L_0042b9
-L_00427b:
+    JumpFalse @L_0042ad
+    Jump @L_0042eb
+L_0042ad:
     Push 3
     GetLocalPs
     pGet
@@ -6626,7 +6636,7 @@ L_00427b:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -6636,9 +6646,9 @@ L_00427b:
     Push 14
     GetLocalPs
     pGet
-    Call @L_00228b
-    Jump @L_004536
-L_0042b9:
+    Call @L_0022bd
+    Jump @L_004568
+L_0042eb:
     Push 10
     GetLocalPs
     pGet
@@ -6648,7 +6658,7 @@ L_0042b9:
     Push 14
     GetLocalPs
     pGet
-    Call @L_0035bd
+    Call @L_0035ef
     Push 11
     GetLocalPs
     pGet
@@ -6658,7 +6668,7 @@ L_0042b9:
     Push 14
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 14
     GetLocalPs
     pSet
@@ -6675,9 +6685,9 @@ L_0042b9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00431f
-    Jump @L_004339
-L_00431f:
+    JumpFalse @L_004351
+    Jump @L_00436b
+L_004351:
     Push 11
     GetLocalPs
     pGet
@@ -6687,8 +6697,8 @@ L_00431f:
     Push 14
     GetLocalPs
     pGet
-    Call @L_0035bd
-L_004339:
+    Call @L_0035ef
+L_00436b:
     Push 8
     GetLocalPs
     pGet
@@ -6742,10 +6752,10 @@ L_004339:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0043da
-    Jump @L_00443c
-L_0043da:
-    Call @L_0004bd
+    JumpFalse @L_00440c
+    Jump @L_00446e
+L_00440c:
+    Call @L_0004ef
     Push 14
     GetLocalPs
     pSet
@@ -6776,9 +6786,9 @@ L_0043da:
     Push 0
     Push 10
     CallNative TASK_CAR_MISSION_PED_TARGET 8 0
-    Jump @L_004499
-L_00443c:
-    Call @L_0004bd
+    Jump @L_0044cb
+L_00446e:
+    Call @L_0004ef
     Push 14
     GetLocalPs
     pSet
@@ -6809,7 +6819,7 @@ L_00443c:
     Push 0
     Push 10
     CallNative TASK_CAR_MISSION_PED_TARGET 8 0
-L_004499:
+L_0044cb:
     Push 4
     GetLocalPs
     pGet
@@ -6819,7 +6829,7 @@ L_004499:
     Push 14
     GetLocalPs
     pGet
-    Call @L_00228b
+    Call @L_0022bd
     Push 6
     GetLocalPs
     CallNative GET_GAME_TIMER 1 0
@@ -6842,9 +6852,9 @@ L_004499:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0044f9
-    Jump @L_00451a
-L_0044f9:
+    JumpFalse @L_00452b
+    Jump @L_00454c
+L_00452b:
     Push 6
     GetLocalPs
     pGet
@@ -6857,8 +6867,8 @@ L_0044f9:
     Push 8
     GetStaticPs
     pSet
-    Jump @L_004536
-L_00451a:
+    Jump @L_004568
+L_00454c:
     Push 6
     GetLocalPs
     pGet
@@ -6871,10 +6881,10 @@ L_00451a:
     Push 13
     GetStaticPs
     pSet
-L_004536:
+L_004568:
     Return 1 0
 
-L_004539:
+L_00456b:
     Function 2 25
     Push 0
     GetLocalPs
@@ -6917,7 +6927,7 @@ L_004539:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000875
+    Call @L_0008a7
     Push 19
     GetLocalPs
     pSet
@@ -6936,7 +6946,7 @@ L_004539:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000931
+    Call @L_000963
     Push 19
     GetLocalPs
     pSet
@@ -6955,7 +6965,7 @@ L_004539:
     Push 19
     GetLocalPs
     pGet
-    Call @L_0009ed
+    Call @L_000a1f
     Push 19
     GetLocalPs
     pSet
@@ -6984,9 +6994,9 @@ L_004539:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004659
-    Jump @L_0047bb
-L_004659:
+    JumpFalse @L_00468b
+    Jump @L_0047ed
+L_00468b:
     Push 8
     GetLocalPs
     pGet
@@ -7013,9 +7023,9 @@ L_004659:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0046a7
-    Jump @L_0047bb
-L_0046a7:
+    JumpFalse @L_0046d9
+    Jump @L_0047ed
+L_0046d9:
     Push 8
     GetLocalPs
     pGet
@@ -7042,9 +7052,9 @@ L_0046a7:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0046f5
-    Jump @L_0047bb
-L_0046f5:
+    JumpFalse @L_004727
+    Jump @L_0047ed
+L_004727:
     Push 8
     GetLocalPs
     pGet
@@ -7115,7 +7125,7 @@ L_0046f5:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000659
+    Call @L_00068b
     Push 19
     GetLocalPs
     pSet
@@ -7125,7 +7135,7 @@ L_0046f5:
     Push 17
     GetLocalPs
     pSet
-L_0047bb:
+L_0047ed:
     Push 9
     GetLocalPs
     pGet
@@ -7135,7 +7145,7 @@ L_0047bb:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 19
     GetLocalPs
     pSet
@@ -7152,9 +7162,9 @@ L_0047bb:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004807
-    Jump @L_004932
-L_004807:
+    JumpFalse @L_004839
+    Jump @L_004964
+L_004839:
     Push 9
     GetLocalPs
     pGet
@@ -7225,7 +7235,7 @@ L_004807:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000659
+    Call @L_00068b
     Push 19
     GetLocalPs
     pSet
@@ -7262,9 +7272,9 @@ L_004807:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004916
-    Jump @L_004932
-L_004916:
+    JumpFalse @L_004948
+    Jump @L_004964
+L_004948:
     Push 18
     GetLocalPs
     pGet
@@ -7277,7 +7287,7 @@ L_004916:
     Push 17
     GetLocalPs
     pSet
-L_004932:
+L_004964:
     Push 10
     GetLocalPs
     pGet
@@ -7287,7 +7297,7 @@ L_004932:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 19
     GetLocalPs
     pSet
@@ -7304,9 +7314,9 @@ L_004932:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00497e
-    Jump @L_004aa9
-L_00497e:
+    JumpFalse @L_0049b0
+    Jump @L_004adb
+L_0049b0:
     Push 10
     GetLocalPs
     pGet
@@ -7377,7 +7387,7 @@ L_00497e:
     Push 19
     GetLocalPs
     pGet
-    Call @L_000659
+    Call @L_00068b
     Push 19
     GetLocalPs
     pSet
@@ -7414,9 +7424,9 @@ L_00497e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004a8d
-    Jump @L_004aa9
-L_004a8d:
+    JumpFalse @L_004abf
+    Jump @L_004adb
+L_004abf:
     Push 18
     GetLocalPs
     pGet
@@ -7429,7 +7439,7 @@ L_004a8d:
     Push 17
     GetLocalPs
     pSet
-L_004aa9:
+L_004adb:
     Push 17
     GetLocalPs
     pGet
@@ -7465,7 +7475,7 @@ L_004aa9:
     pGet
     Return 2 1
 
-L_004af9:
+L_004b2b:
     Function 1 10
     Push 0
     GetLocalPs
@@ -7482,7 +7492,7 @@ L_004af9:
     Push 8
     GetLocalPs
     pGet
-    Call @L_000875
+    Call @L_0008a7
     Push 8
     GetLocalPs
     pSet
@@ -7511,9 +7521,9 @@ L_004af9:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004b73
-    Jump @L_004c20
-L_004b73:
+    JumpFalse @L_004ba5
+    Jump @L_004c52
+L_004ba5:
     Push 6
     GetLocalPs
     pGet
@@ -7540,9 +7550,9 @@ L_004b73:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004bc1
-    Jump @L_004c20
-L_004bc1:
+    JumpFalse @L_004bf3
+    Jump @L_004c52
+L_004bf3:
     Push 6
     GetLocalPs
     pGet
@@ -7569,16 +7579,16 @@ L_004bc1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004c0f
-    Jump @L_004c20
-L_004c0f:
+    JumpFalse @L_004c41
+    Jump @L_004c52
+L_004c41:
     Push 1
     Push 5
     GetLocalPs
     pSet
-    Jump @L_004e06
-L_004c20:
-    Call @L_0004bd
+    Jump @L_004e38
+L_004c52:
+    Call @L_0004ef
     Push 8
     GetLocalPs
     pSet
@@ -7607,9 +7617,9 @@ L_004c20:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004c73
-    Jump @L_004dfa
-L_004c73:
+    JumpFalse @L_004ca5
+    Jump @L_004e2c
+L_004ca5:
     Push 7
     GetLocalPs
     pGet
@@ -7636,9 +7646,9 @@ L_004c73:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004cc1
-    Jump @L_004dfa
-L_004cc1:
+    JumpFalse @L_004cf3
+    Jump @L_004e2c
+L_004cf3:
     Push 6
     GetLocalPs
     pGet
@@ -7658,7 +7668,7 @@ L_004cc1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004d88
+    JumpFalse @L_004dba
     Push 3
     GetLocalPs
     pGet
@@ -7668,7 +7678,7 @@ L_004cc1:
     Push 8
     GetLocalPs
     pGet
-    Call @L_000931
+    Call @L_000963
     Push 8
     GetLocalPs
     pSet
@@ -7685,7 +7695,7 @@ L_004cc1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004d88
+    JumpFalse @L_004dba
     Push 3
     GetLocalPs
     pGet
@@ -7695,7 +7705,7 @@ L_004cc1:
     Push 8
     GetLocalPs
     pGet
-    Call @L_0009ed
+    Call @L_000a1f
     Push 8
     GetLocalPs
     pSet
@@ -7712,9 +7722,9 @@ L_004cc1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004d88
-    Jump @L_004dfa
-L_004d88:
+    JumpFalse @L_004dba
+    Jump @L_004e2c
+L_004dba:
     Push 3
     GetLocalPs
     pGet
@@ -7733,7 +7743,7 @@ L_004d88:
     Push 9
     GetLocalPs
     pGet
-    Call @L_004539
+    Call @L_00456b
     Push 8
     GetLocalPs
     pSet
@@ -7750,20 +7760,20 @@ L_004d88:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004de9
-    Jump @L_004dfa
-L_004de9:
+    JumpFalse @L_004e1b
+    Jump @L_004e2c
+L_004e1b:
     Push 1
     Push 5
     GetLocalPs
     pSet
-    Jump @L_004e06
-L_004dfa:
+    Jump @L_004e38
+L_004e2c:
     Push 0
     Push 5
     GetLocalPs
     pSet
-L_004e06:
+L_004e38:
     Push 5
     GetLocalPs
     pGet
@@ -7787,7 +7797,7 @@ L_004e06:
     pGet
     Return 1 1
 
-L_004e3a:
+L_004e6c:
     Function 2 19
     Push 0
     GetLocalPs
@@ -7810,7 +7820,7 @@ L_004e3a:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000875
+    Call @L_0008a7
     Push 16
     GetLocalPs
     pSet
@@ -7829,7 +7839,7 @@ L_004e3a:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000931
+    Call @L_000963
     Push 16
     GetLocalPs
     pSet
@@ -7848,7 +7858,7 @@ L_004e3a:
     Push 16
     GetLocalPs
     pGet
-    Call @L_0009ed
+    Call @L_000a1f
     Push 16
     GetLocalPs
     pSet
@@ -7877,9 +7887,9 @@ L_004e3a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004f20
-    Jump @L_004f8d
-L_004f20:
+    JumpFalse @L_004f52
+    Jump @L_004fbf
+L_004f52:
     Push 8
     GetLocalPs
     pGet
@@ -7899,9 +7909,9 @@ L_004f20:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_004f59
-    Jump @L_004f8d
-L_004f59:
+    JumpFalse @L_004f8b
+    Jump @L_004fbf
+L_004f8b:
     Push 9
     GetLocalPs
     pGet
@@ -7921,9 +7931,9 @@ L_004f59:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00634c
-L_004f8d:
-    Call @L_0004bd
+    JumpFalse @L_00637e
+L_004fbf:
+    Call @L_0004ef
     Push 16
     GetLocalPs
     pSet
@@ -7942,7 +7952,7 @@ L_004f8d:
     Push 16
     GetLocalPs
     pGet
-    Call @L_0013e9
+    Call @L_00141b
     Push 16
     GetLocalPs
     pSet
@@ -7959,7 +7969,7 @@ L_004f8d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005064
+    JumpFalse @L_005096
     Push 7
     GetLocalPs
     pGet
@@ -7987,7 +7997,7 @@ L_004f8d:
     Push 18
     GetLocalPs
     pGet
-    Call @L_00182c
+    Call @L_00185e
     Push 16
     GetLocalPs
     pSet
@@ -8004,9 +8014,9 @@ L_004f8d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005064
-    Jump @L_0050de
-L_005064:
+    JumpFalse @L_005096
+    Jump @L_005110
+L_005096:
     Push 4
     GetLocalPs
     pGet
@@ -8026,20 +8036,20 @@ L_005064:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00509d
-    Jump @L_0050ae
-L_00509d:
+    JumpFalse @L_0050cf
+    Jump @L_0050e0
+L_0050cf:
     Push 1
     Push 20
     GetStaticPs
     pSet
-    Jump @L_0050ba
-L_0050ae:
+    Jump @L_0050ec
+L_0050e0:
     Push 1
     Push 21
     GetStaticPs
     pSet
-L_0050ba:
+L_0050ec:
     Push 4
     GetLocalPs
     pGet
@@ -8050,9 +8060,9 @@ L_0050ba:
     GetLocalPs
     pGet
     Push 1
-    Call @L_001e15
-    Jump @L_00634c
-L_0050de:
+    Call @L_001e47
+    Jump @L_00637e
+L_005110:
     Push 8
     GetLocalPs
     pGet
@@ -8062,7 +8072,7 @@ L_0050de:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -8079,7 +8089,7 @@ L_0050de:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00516c
+    JumpFalse @L_00519e
     Push 9
     GetLocalPs
     pGet
@@ -8089,7 +8099,7 @@ L_0050de:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -8106,8 +8116,8 @@ L_0050de:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0051cd
-L_00516c:
+    JumpFalse @L_0051ff
+L_00519e:
     Push 4
     GetLocalPs
     pGet
@@ -8126,7 +8136,7 @@ L_00516c:
     Push 17
     GetLocalPs
     pGet
-    Call @L_004539
+    Call @L_00456b
     Push 16
     GetLocalPs
     pSet
@@ -8143,9 +8153,9 @@ L_00516c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0051cd
-    Jump @L_005267
-L_0051cd:
+    JumpFalse @L_0051ff
+    Jump @L_005299
+L_0051ff:
     Push 4
     GetLocalPs
     pGet
@@ -8156,7 +8166,7 @@ L_0051cd:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -8176,9 +8186,9 @@ L_0051cd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005225
-    Jump @L_005246
-L_005225:
+    JumpFalse @L_005257
+    Jump @L_005278
+L_005257:
     Push 5
     GetLocalPs
     pGet
@@ -8191,8 +8201,8 @@ L_005225:
     Push 22
     GetStaticPs
     pSet
-    Jump @L_005262
-L_005246:
+    Jump @L_005294
+L_005278:
     Push 5
     GetLocalPs
     pGet
@@ -8205,9 +8215,9 @@ L_005246:
     Push 23
     GetStaticPs
     pSet
-L_005262:
-    Jump @L_00634c
-L_005267:
+L_005294:
+    Jump @L_00637e
+L_005299:
     Push 7
     GetLocalPs
     pGet
@@ -8227,7 +8237,7 @@ L_005267:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00533e
+    JumpFalse @L_005370
     Push 7
     GetLocalPs
     pGet
@@ -8254,7 +8264,7 @@ L_005267:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00533e
+    JumpFalse @L_005370
     Push 7
     GetLocalPs
     pGet
@@ -8281,18 +8291,18 @@ L_005267:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00533e
+    JumpFalse @L_005370
     Push 1
     Push 6
     GetLocalPs
     pSet
-    Jump @L_00534a
-L_00533e:
+    Jump @L_00537c
+L_005370:
     Push 0
     Push 6
     GetLocalPs
     pSet
-L_00534a:
+L_00537c:
     Push 6
     GetLocalPs
     pGet
@@ -8324,9 +8334,9 @@ L_00534a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00539f
-    Jump @L_0053c0
-L_00539f:
+    JumpFalse @L_0053d1
+    Jump @L_0053f2
+L_0053d1:
     Push 9
     GetStaticPs
     pGet
@@ -8339,8 +8349,8 @@ L_00539f:
     Push 12
     GetLocalPs
     pSet
-    Jump @L_0053dc
-L_0053c0:
+    Jump @L_00540e
+L_0053f2:
     Push 14
     GetStaticPs
     pGet
@@ -8353,7 +8363,7 @@ L_0053c0:
     Push 12
     GetLocalPs
     pSet
-L_0053dc:
+L_00540e:
     Push 13
     GetLocalPs
     pGet
@@ -8373,9 +8383,9 @@ L_0053dc:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005415
-    Jump @L_00592c
-L_005415:
+    JumpFalse @L_005447
+    Jump @L_00595e
+L_005447:
     Push 12
     GetLocalPs
     pGet
@@ -8395,9 +8405,9 @@ L_005415:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00544e
-    Jump @L_005710
-L_00544e:
+    JumpFalse @L_005480
+    Jump @L_005742
+L_005480:
     Push 7
     GetLocalPs
     pGet
@@ -8417,9 +8427,9 @@ L_00544e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005487
-    Jump @L_005695
-L_005487:
+    JumpFalse @L_0054b9
+    Jump @L_0056c7
+L_0054b9:
     Push 7
     GetLocalPs
     pGet
@@ -8446,9 +8456,9 @@ L_005487:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0054d5
-    Jump @L_005695
-L_0054d5:
+    JumpFalse @L_005507
+    Jump @L_0056c7
+L_005507:
     Push 8
     GetLocalPs
     pGet
@@ -8458,7 +8468,7 @@ L_0054d5:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -8475,9 +8485,9 @@ L_0054d5:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005521
-    Jump @L_0055b5
-L_005521:
+    JumpFalse @L_005553
+    Jump @L_0055e7
+L_005553:
     Push 8
     GetLocalPs
     pGet
@@ -8513,9 +8523,9 @@ L_005521:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005584
-    Jump @L_0055b5
-L_005584:
+    JumpFalse @L_0055b6
+    Jump @L_0055e7
+L_0055b6:
     Push 8
     GetLocalPs
     pGet
@@ -8535,7 +8545,7 @@ L_005584:
     GetLocalPs
     pGet
     CallNative TASK_LEAVE_CAR_IMMEDIATELY 2 0
-L_0055b5:
+L_0055e7:
     Push 9
     GetLocalPs
     pGet
@@ -8545,7 +8555,7 @@ L_0055b5:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -8562,9 +8572,9 @@ L_0055b5:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005601
-    Jump @L_005695
-L_005601:
+    JumpFalse @L_005633
+    Jump @L_0056c7
+L_005633:
     Push 9
     GetLocalPs
     pGet
@@ -8600,9 +8610,9 @@ L_005601:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005664
-    Jump @L_005695
-L_005664:
+    JumpFalse @L_005696
+    Jump @L_0056c7
+L_005696:
     Push 9
     GetLocalPs
     pGet
@@ -8622,7 +8632,7 @@ L_005664:
     GetLocalPs
     pGet
     CallNative TASK_LEAVE_CAR_IMMEDIATELY 2 0
-L_005695:
+L_0056c7:
     Push 4
     GetLocalPs
     pGet
@@ -8642,9 +8652,9 @@ L_005695:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0056ce
-    Jump @L_0056ef
-L_0056ce:
+    JumpFalse @L_005700
+    Jump @L_005721
+L_005700:
     Push 5
     GetLocalPs
     pGet
@@ -8657,8 +8667,8 @@ L_0056ce:
     Push 9
     GetStaticPs
     pSet
-    Jump @L_00570b
-L_0056ef:
+    Jump @L_00573d
+L_005721:
     Push 5
     GetLocalPs
     pGet
@@ -8671,9 +8681,9 @@ L_0056ef:
     Push 14
     GetStaticPs
     pSet
-L_00570b:
-    Jump @L_00592c
-L_005710:
+L_00573d:
+    Jump @L_00595e
+L_005742:
     Push 5
     GetLocalPs
     pGet
@@ -8709,9 +8719,9 @@ L_005710:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00576d
-    Jump @L_00592c
-L_00576d:
+    JumpFalse @L_00579f
+    Jump @L_00595e
+L_00579f:
     Push 8
     GetLocalPs
     pGet
@@ -8721,7 +8731,7 @@ L_00576d:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -8738,7 +8748,7 @@ L_00576d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0057fd
+    JumpFalse @L_00582f
     Push 8
     GetLocalPs
     pGet
@@ -8765,8 +8775,8 @@ L_00576d:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005892
-L_0057fd:
+    JumpFalse @L_0058c4
+L_00582f:
     Push 9
     GetLocalPs
     pGet
@@ -8776,7 +8786,7 @@ L_0057fd:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -8793,7 +8803,7 @@ L_0057fd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00592c
+    JumpFalse @L_00595e
     Push 9
     GetLocalPs
     pGet
@@ -8820,9 +8830,9 @@ L_0057fd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005892
-    Jump @L_00592c
-L_005892:
+    JumpFalse @L_0058c4
+    Jump @L_00595e
+L_0058c4:
     Push 4
     GetLocalPs
     pGet
@@ -8833,7 +8843,7 @@ L_005892:
     GetLocalPs
     pGet
     Push 0
-    Call @L_001e15
+    Call @L_001e47
     Push 4
     GetLocalPs
     pGet
@@ -8853,9 +8863,9 @@ L_005892:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0058ea
-    Jump @L_00590b
-L_0058ea:
+    JumpFalse @L_00591c
+    Jump @L_00593d
+L_00591c:
     Push 5
     GetLocalPs
     pGet
@@ -8868,8 +8878,8 @@ L_0058ea:
     Push 22
     GetStaticPs
     pSet
-    Jump @L_005927
-L_00590b:
+    Jump @L_005959
+L_00593d:
     Push 5
     GetLocalPs
     pGet
@@ -8882,9 +8892,9 @@ L_00590b:
     Push 23
     GetStaticPs
     pSet
-L_005927:
-    Jump @L_00634c
-L_00592c:
+L_005959:
+    Jump @L_00637e
+L_00595e:
     Push 4
     GetLocalPs
     pGet
@@ -8904,9 +8914,9 @@ L_00592c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005965
-    Jump @L_0059be
-L_005965:
+    JumpFalse @L_005997
+    Jump @L_0059f0
+L_005997:
     Push 8
     GetStaticPs
     pGet
@@ -8943,8 +8953,8 @@ L_005965:
     Push 15
     GetLocalPs
     pSet
-    Jump @L_005cb1
-L_0059be:
+    Jump @L_005ce3
+L_0059f0:
     Push 13
     GetStaticPs
     pGet
@@ -9000,9 +9010,9 @@ L_0059be:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005a4b
-    Jump @L_005cb1
-L_005a4b:
+    JumpFalse @L_005a7d
+    Jump @L_005ce3
+L_005a7d:
     Push 12
     GetStaticPs
     pGet
@@ -9022,9 +9032,9 @@ L_005a4b:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005a84
-    Jump @L_005cb1
-L_005a84:
+    JumpFalse @L_005ab6
+    Jump @L_005ce3
+L_005ab6:
     Push 4
     GetLocalPs
     pGet
@@ -9043,7 +9053,7 @@ L_005a84:
     Push 17
     GetLocalPs
     pGet
-    Call @L_004539
+    Call @L_00456b
     Push 16
     GetLocalPs
     pSet
@@ -9060,9 +9070,9 @@ L_005a84:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005ae5
-    Jump @L_005cb1
-L_005ae5:
+    JumpFalse @L_005b17
+    Jump @L_005ce3
+L_005b17:
     Push 8
     GetLocalPs
     pGet
@@ -9072,7 +9082,7 @@ L_005ae5:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -9089,9 +9099,9 @@ L_005ae5:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005b31
-    Jump @L_005bc5
-L_005b31:
+    JumpFalse @L_005b63
+    Jump @L_005bf7
+L_005b63:
     Push 8
     GetLocalPs
     pGet
@@ -9127,9 +9137,9 @@ L_005b31:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005b94
-    Jump @L_005bc5
-L_005b94:
+    JumpFalse @L_005bc6
+    Jump @L_005bf7
+L_005bc6:
     Push 8
     GetLocalPs
     pGet
@@ -9149,7 +9159,7 @@ L_005b94:
     GetLocalPs
     pGet
     CallNative TASK_LEAVE_CAR 2 0
-L_005bc5:
+L_005bf7:
     Push 9
     GetLocalPs
     pGet
@@ -9159,7 +9169,7 @@ L_005bc5:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -9176,9 +9186,9 @@ L_005bc5:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005c11
-    Jump @L_005ca5
-L_005c11:
+    JumpFalse @L_005c43
+    Jump @L_005cd7
+L_005c43:
     Push 9
     GetLocalPs
     pGet
@@ -9214,9 +9224,9 @@ L_005c11:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005c74
-    Jump @L_005ca5
-L_005c74:
+    JumpFalse @L_005ca6
+    Jump @L_005cd7
+L_005ca6:
     Push 9
     GetLocalPs
     pGet
@@ -9236,12 +9246,12 @@ L_005c74:
     GetLocalPs
     pGet
     CallNative TASK_LEAVE_CAR 2 0
-L_005ca5:
+L_005cd7:
     Push 1
     Push 12
     GetStaticPs
     pSet
-L_005cb1:
+L_005ce3:
     Push 8
     GetLocalPs
     pGet
@@ -9251,7 +9261,7 @@ L_005cb1:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -9268,9 +9278,9 @@ L_005cb1:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005cfd
-    Jump @L_0060de
-L_005cfd:
+    JumpFalse @L_005d2f
+    Jump @L_006110
+L_005d2f:
     Push 13
     GetLocalPs
     pGet
@@ -9290,7 +9300,7 @@ L_005cfd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005fd0
+    JumpFalse @L_006002
     Push 8
     GetLocalPs
     pGet
@@ -9326,7 +9336,7 @@ L_005cfd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005fd0
+    JumpFalse @L_006002
     Push 4
     GetLocalPs
     pGet
@@ -9346,7 +9356,7 @@ L_005cfd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005dfc
+    JumpFalse @L_005e2e
     Push 12
     GetStaticPs
     pGet
@@ -9366,9 +9376,9 @@ L_005cfd:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005dfc
-    Jump @L_005fcb
-L_005dfc:
+    JumpFalse @L_005e2e
+    Jump @L_005ffd
+L_005e2e:
     Push 5
     GetLocalPs
     pGet
@@ -9404,9 +9414,9 @@ L_005dfc:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005e59
-    Jump @L_005fcb
-L_005e59:
+    JumpFalse @L_005e8b
+    Jump @L_005ffd
+L_005e8b:
     Push 4
     GetLocalPs
     pGet
@@ -9426,9 +9436,9 @@ L_005e59:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005e92
-    Jump @L_005ef6
-L_005e92:
+    JumpFalse @L_005ec4
+    Jump @L_005f28
+L_005ec4:
     Push 8
     GetLocalPs
     pGet
@@ -9462,8 +9472,8 @@ L_005e92:
     Push 0
     Push 10
     CallNative TASK_CAR_MISSION_PED_TARGET 8 0
-    Jump @L_005f55
-L_005ef6:
+    Jump @L_005f87
+L_005f28:
     Push 8
     GetLocalPs
     pGet
@@ -9497,7 +9507,7 @@ L_005ef6:
     Push 0
     Push 10
     CallNative TASK_CAR_MISSION_PED_TARGET 8 0
-L_005f55:
+L_005f87:
     Push 4
     GetLocalPs
     pGet
@@ -9517,9 +9527,9 @@ L_005f55:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_005f8e
-    Jump @L_005faf
-L_005f8e:
+    JumpFalse @L_005fc0
+    Jump @L_005fe1
+L_005fc0:
     Push 5
     GetLocalPs
     pGet
@@ -9532,8 +9542,8 @@ L_005f8e:
     Push 8
     GetStaticPs
     pSet
-    Jump @L_005fcb
-L_005faf:
+    Jump @L_005ffd
+L_005fe1:
     Push 5
     GetLocalPs
     pGet
@@ -9546,9 +9556,9 @@ L_005faf:
     Push 13
     GetStaticPs
     pSet
-L_005fcb:
-    Jump @L_0060de
-L_005fd0:
+L_005ffd:
+    Jump @L_006110
+L_006002:
     Push 8
     GetLocalPs
     pGet
@@ -9575,9 +9585,9 @@ L_005fd0:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00601e
-    Jump @L_0060de
-L_00601e:
+    JumpFalse @L_006050
+    Jump @L_006110
+L_006050:
     Push 14
     GetLocalPs
     pGet
@@ -9597,9 +9607,9 @@ L_00601e:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_006057
-    Jump @L_0060de
-L_006057:
+    JumpFalse @L_006089
+    Jump @L_006110
+L_006089:
     Push 8
     GetLocalPs
     pGet
@@ -9638,20 +9648,20 @@ L_006057:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0060c1
-    Jump @L_0060d2
-L_0060c1:
+    JumpFalse @L_0060f3
+    Jump @L_006104
+L_0060f3:
     Push 1
     Push 6
     GetStaticPs
     pSet
-    Jump @L_0060de
-L_0060d2:
+    Jump @L_006110
+L_006104:
     Push 1
     Push 10
     GetStaticPs
     pSet
-L_0060de:
+L_006110:
     Push 9
     GetLocalPs
     pGet
@@ -9661,7 +9671,7 @@ L_0060de:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -9678,9 +9688,9 @@ L_0060de:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00612a
-    Jump @L_00634c
-L_00612a:
+    JumpFalse @L_00615c
+    Jump @L_00637e
+L_00615c:
     Push 9
     GetLocalPs
     pGet
@@ -9707,7 +9717,7 @@ L_00612a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_006233
+    JumpFalse @L_006265
     Push 15
     GetLocalPs
     pGet
@@ -9727,7 +9737,7 @@ L_00612a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_006233
+    JumpFalse @L_006265
     Push 9
     GetLocalPs
     pGet
@@ -9766,22 +9776,22 @@ L_00612a:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_006211
-    Jump @L_006222
-L_006211:
+    JumpFalse @L_006243
+    Jump @L_006254
+L_006243:
     Push 1
     Push 7
     GetStaticPs
     pSet
-    Jump @L_00622e
-L_006222:
+    Jump @L_006260
+L_006254:
     Push 1
     Push 11
     GetStaticPs
     pSet
-L_00622e:
-    Jump @L_00634c
-L_006233:
+L_006260:
+    Jump @L_00637e
+L_006265:
     Push 13
     GetLocalPs
     pGet
@@ -9801,9 +9811,9 @@ L_006233:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00626c
-    Jump @L_00634c
-L_00626c:
+    JumpFalse @L_00629e
+    Jump @L_00637e
+L_00629e:
     Push 9
     GetLocalPs
     pGet
@@ -9839,9 +9849,9 @@ L_00626c:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0062cf
-    Jump @L_00634c
-L_0062cf:
+    JumpFalse @L_006301
+    Jump @L_00637e
+L_006301:
     Push 8
     GetLocalPs
     pGet
@@ -9851,7 +9861,7 @@ L_0062cf:
     Push 16
     GetLocalPs
     pGet
-    Call @L_000aa9
+    Call @L_000adb
     Push 16
     GetLocalPs
     pSet
@@ -9868,9 +9878,9 @@ L_0062cf:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_00631b
-    Jump @L_00634c
-L_00631b:
+    JumpFalse @L_00634d
+    Jump @L_00637e
+L_00634d:
     Push 9
     GetLocalPs
     pGet
@@ -9890,10 +9900,10 @@ L_00631b:
     GetLocalPs
     pGet
     CallNative TASK_LEAVE_CAR 2 0
-L_00634c:
+L_00637e:
     Return 2 0
 
-L_00634f:
+L_006381:
     Function 0 5
     CallNative GET_PLAYER_ID 0 1
     Push 4
@@ -9928,61 +9938,596 @@ L_00634f:
     pGet
     Return 0 1
 
-
-; 2002 Vice Squad (3-5 stars) shares the army spawner; local/wanted-2026-11-21/patch_wanted.py
-VCS_army:
-    Function 0 3
+L_0063d5:
+    Function 0 5
     CallNative GET_PLAYER_ID 0 1
-    Push 2
-    GetLocalPs
-    CallNative STORE_WANTED_LEVEL 2 0
-    Push 2
-    GetLocalPs
+    GetLocalPv2
+    pSet
+    GetLocalPv2
     pGet
-    Push 6
-    CmpGE
-    Return 0 1
-VCS_veh:
-    Function 1 3
-    Call @VCS_army
-    JumpFalse @VCS_veh_vice
-    Push 0
-    GetLocalPs
+    CallNative IS_PLAYER_PLAYING 1 1
+    JumpFalse @L_00643f
+    Push 33
+    GetGlobalPs
     pGet
-    Return 1 1
-VCS_veh_vice:
-    Push 148777611
-    Return 1 1
-VCS_ped:
-    Function 1 3
-    Push 0
-    GetLocalPs
-    pGet
-    Push 148777611
+    Push_0
     CmpEQ
-    JumpFalse @VCS_ped_army
-    Push -747824291
-    Return 1 1
-VCS_ped_army:
+    JumpFalse @L_00643f
+    CallNative GET_MISSION_FLAG 0 1
+    Not
+    JumpFalse @L_00643f
+    GetLocalPv2
+    pGet
+    GetLocalPv3
+    CallNative STORE_WANTED_LEVEL 2 0
+    GetLocalPv3
+    pGet
+    Push_6
+    CmpGE
+    JumpFalse @L_00643f
+    GetLocalPv2
+    pGet
+    GetLocalPv4
+    CallNative GET_PLAYER_CHAR 2 0
+    GetLocalPv4
+    pGet
+    GetLocalPv3
+    CallNative GET_INTERIOR_FROM_CHAR 2 0
+    GetLocalPv3
+    pGet
+    Push_0
+    CmpEQ
+    JumpFalse @L_00643f
+    Push_1
+    Return 0 1
+L_00643f:
+    Push_0
+    Return 0 1
+
+L_006443:
+    Function 2 4
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @L_006474
+    GetLocalPv1
+    pGet
+    JumpFalse @L_00646b
+    GetLocalPv0
+    pGet
+    CallNative DELETE_CHAR 1 0
+    Jump @L_006474
+L_00646b:
+    GetLocalPv0
+    pGet
+    CallNative MARK_CHAR_AS_NO_LONGER_NEEDED 1 0
+L_006474:
+    Return 2 0
+
+L_006477:
+    Function 4 6
+    GetLocalPv2
+    pGet
+    Push_0
+    CmpGE
+    JumpFalse @L_0064bb
+    GetLocalPv0
+    pGet
+    GetLocalPv2
+    pGet
+    CallNative IS_CAR_PASSENGER_SEAT_FREE 2 1
+    JumpFalse @L_0064bb
+    GetLocalPv0
+    pGet
+    Push_26
     Push 43005364
-    Return 1 1
-VCS_by_ped:
-    Function 3 5
-    Push 2
+    GetLocalPv2
+    pGet
+    GetLocalPv1
+    pGet
+    CallNative CREATE_CHAR_AS_PASSENGER 5 0
+    GetLocalPv1
+    pGet
+    pGet
+    Call @L_0035ef
+    GetLocalPv1
+    pGet
+    pGet
+    GetLocalPv3
+    pGet
+    CallNative TASK_COMBAT 2 0
+L_0064bb:
+    Return 4 0
+
+L_0064be:
+    Function 1 15
+    Call @L_0063d5
+    GetLocalPv3
+    pSet
+    GetLocalPv4
+    CallNative GET_GAME_TIMER 1 0
+    PushF 0.0
+    GetLocalPv6
+    pSet
+    PushF 0.0
+    GetLocalPv7
+    pSet
+    PushF 0.0
+    Push_8
+    GetLocalPs
+    pSet
+    CallNative GET_PLAYER_ID 0 1
+    CallNative IS_PLAYER_PLAYING 1 1
+    JumpFalse @L_006516
+    CallNative GET_PLAYER_ID 0 1
+    GetLocalPv5
+    CallNative GET_PLAYER_CHAR 2 0
+    GetLocalPv5
+    pGet
+    GetLocalPv6
+    GetLocalPv7
+    Push_8
+    GetLocalPs
+    CallNative GET_CHAR_COORDINATES 4 0
+L_006516:
+    GetLocalPv0
+    pGet
+    pGet
+    JumpFalse @L_0066f1
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @L_0066af
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative IS_CAR_DEAD 1 1
+    Not
+    JumpFalse @L_0065a2
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @L_0065a2
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    CallNative IS_CHAR_DEAD 1 1
+    Not
+    JumpFalse @L_0065a2
+    GetLocalPv3
+    pGet
+    JumpFalse @L_0065a2
+    GetLocalPv0
+    pGet
+    pGet
+    Push_10
+    GetLocalPs
+    Push_11
+    GetLocalPs
+    Push_12
+    GetLocalPs
+    CallNative GET_CAR_COORDINATES 4 0
+    GetLocalPv6
+    pGet
+    GetLocalPv7
+    pGet
+    Push_8
     GetLocalPs
     pGet
-    Push -747824291
-    CallNative IS_CHAR_MODEL 2 1
-    JumpFalse @VCS_by_ped_army
-    Push 1
+    Push_10
     GetLocalPs
     pGet
-    Return 3 1
-VCS_by_ped_army:
-    Push 0
+    Push_11
     GetLocalPs
     pGet
-    Return 3 1
+    Push_12
+    GetLocalPs
+    pGet
+    Push_9
+    GetLocalPs
+    CallNative GET_DISTANCE_BETWEEN_COORDS_3D 7 0
+    Push_9
+    GetLocalPs
+    pGet
+    PushF 600.0
+    fCmpGT
+    Not
+    JumpFalse @L_0065a2
+    Return 1 0
+L_0065a2:
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative IS_CAR_DEAD 1 1
+    Not
+    JumpFalse @L_006683
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative IS_CAR_ON_SCREEN 1 1
+    Not
+    JumpFalse @L_0065ee
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    Push_1
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    Push_8
+    Add
+    Push_1
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    Push_12
+    Add
+    Push_1
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    CallNative DELETE_CAR 1 0
+    Jump @L_0066cd
+L_0065ee:
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @L_006683
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    CallNative IS_CHAR_DEAD 1 1
+    Not
+    JumpFalse @L_006683
+    GetLocalPv0
+    pGet
+    pGet
+    Push_10
+    GetLocalPs
+    Push_11
+    GetLocalPs
+    Push_12
+    GetLocalPs
+    CallNative GET_CAR_COORDINATES 4 0
+    Push_10
+    GetLocalPs
+    pGet
+    PushF 4.0
+    fMult
+    GetLocalPv6
+    pGet
+    PushF 3.0
+    fMult
+    fSub
+    GetLocalPv6
+    pSet
+    Push_11
+    GetLocalPs
+    pGet
+    PushF 4.0
+    fMult
+    GetLocalPv7
+    pGet
+    PushF 3.0
+    fMult
+    fSub
+    GetLocalPv7
+    pSet
+    Push_12
+    GetLocalPs
+    pGet
+    PushF 60.0
+    fAdd
+    Push_8
+    GetLocalPs
+    pSet
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    GetLocalPv0
+    pGet
+    pGet
+    Push_0
+    Push_0
+    GetLocalPv6
+    pGet
+    GetLocalPv7
+    pGet
+    Push_8
+    GetLocalPs
+    pGet
+    Push_4
+    PushF 40.0
+    Push_5
+    Push_Neg1
+    ItoF
+    Push_8
+    GetLocalPs
+    pGet
+    CallNative ROUND 1 1
+    Push_1
+    Add
+    Push_40
+    CallNative TASK_HELI_MISSION 13 0
+L_006683:
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    Push_0
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    Push_8
+    Add
+    Push_0
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    Push_12
+    Add
+    Push_0
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    CallNative MARK_CAR_AS_NO_LONGER_NEEDED 1 0
+    Jump @L_0066cd
+L_0066af:
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    Push_0
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    Push_8
+    Add
+    Push_0
+    Call @L_006443
+    GetLocalPv0
+    pGet
+    Push_12
+    Add
+    Push_0
+    Call @L_006443
+L_0066cd:
+    GetLocalPv4
+    pGet
+    PushS 30000
+    Add
+    GetLocalPv0
+    pGet
+    Push_16
+    Add
+    pSet
+    Push_0
+    GetLocalPv0
+    pGet
+    pSet
+    Push_0
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pSet
+    Push_0
+    GetLocalPv0
+    pGet
+    Push_8
+    Add
+    pSet
+    Push_0
+    GetLocalPv0
+    pGet
+    Push_12
+    Add
+    pSet
+    Return 1 0
+L_0066f1:
+    GetLocalPv3
+    pGet
+    JumpFalse @L_006883
+    GetLocalPv4
+    pGet
+    GetLocalPv0
+    pGet
+    Push_16
+    Add
+    pGet
+    CmpLT
+    Not
+    JumpFalse @L_006883
+    Push 788747387
+    CallNative REQUEST_MODEL 1 0
+    Push 43005364
+    CallNative REQUEST_MODEL 1 0
+    Push 788747387
+    CallNative HAS_MODEL_LOADED 1 1
+    JumpFalse @L_006883
+    Push 43005364
+    CallNative HAS_MODEL_LOADED 1 1
+    JumpFalse @L_006883
+    PushF 0.0
+    PushF 360.0
+    Push_9
+    GetLocalPs
+    CallNative GENERATE_RANDOM_FLOAT_IN_RANGE 3 0
+    GetLocalPv6
+    pGet
+    Push_9
+    GetLocalPs
+    pGet
+    CallNative SIN 1 1
+    PushF 250.0
+    fMult
+    fAdd
+    Push_10
+    GetLocalPs
+    pSet
+    GetLocalPv7
+    pGet
+    Push_9
+    GetLocalPs
+    pGet
+    CallNative COS 1 1
+    PushF 250.0
+    fMult
+    fAdd
+    Push_11
+    GetLocalPs
+    pSet
+    Push_8
+    GetLocalPs
+    pGet
+    PushF 100.0
+    fAdd
+    Push_12
+    GetLocalPs
+    pSet
+    Push_13
+    GetLocalPs
+    CallNative GET_GAME_CAM 1 0
+    Push_13
+    GetLocalPs
+    pGet
+    Push_10
+    GetLocalPs
+    pGet
+    Push_11
+    GetLocalPs
+    pGet
+    Push_12
+    GetLocalPs
+    pGet
+    PushF 14.0
+    CallNative CAM_IS_SPHERE_VISIBLE 5 1
+    Not
+    JumpFalse @L_006883
+    Push 788747387
+    Push_10
+    GetLocalPs
+    pGet
+    Push_11
+    GetLocalPs
+    pGet
+    Push_12
+    GetLocalPs
+    pGet
+    GetLocalPv0
+    pGet
+    Push_1
+    CallNative CREATE_CAR 6 0
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @L_006883
+    GetLocalPv0
+    pGet
+    pGet
+    Push_1
+    Push_1
+    CallNative SET_CAR_ENGINE_ON 3 0
+    GetLocalPv0
+    pGet
+    pGet
+    CallNative SET_HELI_BLADES_FULL_SPEED 1 0
+    GetLocalPv0
+    pGet
+    pGet
+    Push_26
+    Push 43005364
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    CallNative CREATE_CHAR_INSIDE_CAR 4 0
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    Call @L_0035ef
+    GetLocalPv0
+    pGet
+    Push_4
+    Add
+    pGet
+    GetLocalPv0
+    pGet
+    pGet
+    Push_0
+    GetLocalPv5
+    pGet
+    PushF 0.0
+    PushF 0.0
+    PushF 0.0
+    Push_6
+    PushF 80.0
+    Push_5
+    Push_Neg1
+    ItoF
+    Push_50
+    Push_25
+    CallNative TASK_HELI_MISSION 13 0
+    GetLocalPv0
+    pGet
+    pGet
+    Push_14
+    GetLocalPs
+    CallNative GET_MAXIMUM_NUMBER_OF_PASSENGERS 2 0
+    GetLocalPv0
+    pGet
+    pGet
+    GetLocalPv0
+    pGet
+    Push_8
+    Add
+    Push_14
+    GetLocalPs
+    pGet
+    Push_1
+    Sub
+    GetLocalPv5
+    pGet
+    Call @L_006477
+    GetLocalPv0
+    pGet
+    pGet
+    GetLocalPv0
+    pGet
+    Push_12
+    Add
+    Push_14
+    GetLocalPs
+    pGet
+    Push_2
+    Sub
+    GetLocalPv5
+    pGet
+    Call @L_006477
+    Push 788747387
+    CallNative MARK_MODEL_AS_NO_LONGER_NEEDED 1 0
+    Push 43005364
+    CallNative MARK_MODEL_AS_NO_LONGER_NEEDED 1 0
+L_006883:
+    Return 1 0
 
 .data   ; statics + globals and any trailing bytes, verbatim
     20094b5d897cd228d6395cc4b89feb9720094b5d897cd228d6395cc4b89feb97

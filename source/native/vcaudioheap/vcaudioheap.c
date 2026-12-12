@@ -1,5 +1,5 @@
 #include "audio_heap.h"
-#include "startup_log.h"
+#include "../common/startup_log.h"
 
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
     char path[MAX_PATH];

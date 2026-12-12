@@ -20,7 +20,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include "startup_log.h"
+#include "../common/startup_log.h"
 #include "ce_contract.h"
 #include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
 

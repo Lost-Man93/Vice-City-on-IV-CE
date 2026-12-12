@@ -1,10 +1,21 @@
 # Source status
 
+## 2026-12-12 — this snapshot
+
+This folder is **Build 2026-12-12** of Advanced Vice City Next Gen. The old checkpoint numbers are not the version of this tree.
+
+- `scripts/wanted_progression.scasm` is the installed gameplay source: `934bdfee25ee8c2cb9cb2af9c36ffa628e0aafa54533af3f1b0a65fc76f3c0da`, 30,623 bytes.
+- `native/vcfusion/` is the camera module linked into VCCore. `native/common/` holds the shared headers.
+- `python3 -I tools/verify_source.py` is the check for this folder. `SHA256SUMS.txt` is the list.
+
+The sections below are older notes. This section wins where they disagree.
+
 ## 5 December 2026
 
 This export is the authored source of both editions posted to Nexus (page 1887). Both use these scripts and VCCore. The 64-bit edition also builds the renderer in `native/vcrender` and the paired upscaler in `native/paired-dlssiv`. The 32-bit edition does not ship those programs. It ships `native/vcbudget` instead. Vendor DXVK, DLSS, XeSS and FSR libraries stay in the playable download, outside this export. `SHA256SUMS.txt` lists the files this export checks.
 
-Current snapshot: **Build 287**, matching **VCANGCE-287.zip**. The current
+Source snapshot: **Build 2026-12-12**. The playable
+release is the **2026-12-06 build** described above. The current
 96-script tree includes the grouped alphabetical F7 selections. VCCore now
 includes the contextual litter controller and exact paired asset/input pins.
 Public defaults retain water droplets with BloodDrops=0; original lighting
@@ -13,8 +24,8 @@ their historical scope. See VALIDATION.json for current build evidence.
 
 
 Code snapshot: **15 November 2026**. This export covers maintained code for
-**Vice City Actual Next Gen CE** through checkpoint **279**, matching the
-locally prepared `VCANGCE-279.zip` release's covered scripts, native components and
+**Advanced Vice City Next Gen** through checkpoint **279**, matching the
+locally prepared `earlier archive` release's covered scripts, native components and
 included text configuration.
 
 ## Covered code

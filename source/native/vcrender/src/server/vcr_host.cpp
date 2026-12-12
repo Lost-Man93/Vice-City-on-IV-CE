@@ -907,6 +907,10 @@ static void dispatch(const VcrRec* r) {
     VCB_ServerFgClose(handle);
     respond(S_OK, 0); break;
   }
+  case OP_FG_HUDLESS: {
+    const uint32_t status = VCB_ServerFgHudless();
+    memcpy(respBegin(), &status, sizeof status); respond(S_OK, sizeof status); break;
+  }
   default: {
     static uint32_t unknown; if (++unknown <= 20) logf("unknown op %u size %u", r->op, r->size);
     if (r->flags & VCR_F_SYNC) respond(E_NOTIMPL, 0);

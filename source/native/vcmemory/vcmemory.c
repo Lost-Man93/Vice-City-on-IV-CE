@@ -24,10 +24,10 @@
 #include <stdarg.h>
 #include <string.h>
 #include <stdint.h>
-#include "outfit_select.h"
+#include "../common/outfit_select.h"
 
-#include "startup_log.h"
-#include "profile_snapshot.h"
+#include "../common/startup_log.h"
+#include "../common/profile_snapshot.h"
 
 static char g_dir[MAX_PATH], g_logpath[MAX_PATH];
 static void vlog(const char *fmt, ...) {

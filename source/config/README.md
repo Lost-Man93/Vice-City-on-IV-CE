@@ -1,6 +1,6 @@
-# Configuration sources (checkpoint 279)
+# Configuration sources
 
-Current snapshot: **Build 287**, matching **VCANGCE-287.zip**. The current
+**Build 2026-12-12.** The current
 96-script tree includes the grouped alphabetical F7 selections. VCCore now
 includes the contextual litter controller and exact paired asset/input pins.
 Public defaults retain water droplets with BloodDrops=0; original lighting
@@ -45,7 +45,7 @@ From the Source folder, run the read-only, standard-library checker:
 
 ```sh
 python3 -I tools/check_model_order.py
-python3 -I tools/check_model_order.py --root "/path/to/release" --report ../VCANGCE-build/model-order.json
+python3 -I tools/check_model_order.py --root "/path/to/release" --report ../avcng-build/model-order.json
 ```
 
 The default checks this snapshot. `--root` checks an extracted playable release
@@ -69,7 +69,7 @@ published snapshot exactly.
 [runtime-defaults.json](runtime-defaults.json) separately indexes all **12**
 packaged `.ini`, `.cfg` and `.conf` files, including `VCRender.ini`, the ASI
 loader's `global.ini`, private DXVK settings and the paired upscaler configuration.
-These bytes match the frozen Build 277 release and retain Build 269's clean
+These bytes match the frozen Build 287 release and retain Build 269's clean
 controller speaker defaults. The model-order checker validates the nine
 authoring text files; runtime defaults are
 covered by the overall source checksum manifest and the separate defaults index.
@@ -79,5 +79,6 @@ fallback; the package keeps `API = 1`.
 
 Build 277 adds the exact current `handling.dat`: the ADMIRAL entry follows the
 replacement W123-style model (1460kg, model-based center and suspension tuning).
-The public runtime defaults remain byte-identical to269. These files are inputs
+Build 287 updates `VCRender.ini` (3576 bytes, `ExtraTextureMiB=512`) and keeps
+the other runtime defaults from the earlier release. These files are inputs
 for developers, not a standalone playable mod.

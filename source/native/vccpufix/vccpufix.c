@@ -32,7 +32,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "startup_log.h"
+#include "../common/startup_log.h"
 #include "vc_image.h"
 
 static char cf_log[MAX_PATH];

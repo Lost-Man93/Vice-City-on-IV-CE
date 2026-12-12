@@ -90,6 +90,9 @@ enum VcrOp : uint16_t {
   OP_FG_CLOSE,          // u64 host-local NT handle -> nothing (the host closes it)
   OP_FG_SWITCH,         // u32 0 off, 1 on (the settings menu's switch) -> u32 VCR_FG_SWITCH_*; added after protocol 5, an
                         // older host answers E_NOTIMPL
+  OP_FG_HUDLESS,        // no payload -> u32: 1 the host copied the picture before this draw (a 3D overlay or the
+                        // interface), 0 not ready (ask next frame), 2 do not ask again this session. An older host
+                        // answers E_NOTIMPL
   OP_COUNT
 };
 

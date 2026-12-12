@@ -1,29 +1,38 @@
 # Native project code
 
-The original native builder reproduces these two project-native modules in
-VCANGCE at checkpoint 269: `VCCore.asi` and `ScriptHook.dll`. The portable
-builder writes fresh outputs without reading or changing an installed game.
-Use Python 3.11+ and Zig 0.13.0 from the source folder root:
+The native builder reproduces **VCCore.asi** for Advanced Vice City Next Gen, **Build 2026-12-12**. The portable builder writes a fresh
+output without reading or changing an installed game. Use Python 3.11+ and
+Zig 0.13.0 from the source folder root:
 
 ```sh
-python3 -I tools/build_native.py --zig /path/to/zig --out ../VCANGCE-build/native
+python3 -I tools/build_native.py --zig /path/to/zig --out ../avcng-build/native
 ```
 
-The default builds both VCCore/ScriptHook modules. Use `--module vccore` or
-`--module scripthook` to build one. Opus 1.6 is compiled from the bundled source
-for VCCore; no Windows SDK download or game files are needed.
+The default builds `VCCore.asi`. `--module scripthook` still builds the legacy
+`ScriptHook.dll` ABI; `--module vccore` builds VCCore alone. Opus 1.6 is
+compiled from the bundled source for VCCore; no Windows SDK download or game
+files are needed.
+
+`vccore` is the only release output. Rows marked *historical standalone
+target* can still be built alone with `--module`, but their ASI must never be
+shipped beside VCCore: the dispatcher refuses that layout.
 
 | Directory | Current role | Authoring checkpoint | Dependencies |
 |---|---|---|---|
 | `vccore` | `VCCore.asi` dispatcher, linking the six components below | 252 | Bundled startup logging helper |
-| `vcaudioheap` | Embedded physical audio heap fix | 220 | Windows APIs; isolated guard fixture |
+| `vcfusion` | FusionFix camera-centering module inside VCCore (2026-12-12) | 2026-12-12 | VCrain's vendored safetyhook, Zydis and Hooking.Patterns |
+| `vcaudioheap` | Embedded physical audio heap fix; historical standalone target | 220 | Windows APIs; isolated guard fixture |
 | `vccutscene` | Embedded cutscene outfit selection and language-menu entry | 248 | Bundled outfit and scene headers |
 | `vcapc` | Embedded APC/Rhino invulnerability | 252 | 14 byte-guarded CE vehicle natives |
 | `vcloading` | Embedded FusionFix ed3ace loading-screen flush backport (GPL-3.0) | 251 | Exact CE code guards; upstream source and license in `upstream/` |
 | `vcmemory` | Historical standalone memory module, replaced by `vccutscene` | 220 | Windows PSAPI; bundled outfit and scene headers |
-| `vcmusic` | Embedded music bridge | 220 | Loads the playable release's BASS library dynamically |
-| `vcsh_loader` | Embedded controller and ScriptHook worker | 220 | Bundled Opus 1.6; Windows HID, SetupAPI, OLE and multimedia APIs |
-| `scripthook` | Separate `ScriptHook.dll` native ABI | 219 | Bundled export definition and generated native-name table |
+| `vcmusic` | Embedded music bridge; historical standalone target | 220 | Loads the playable release's BASS library dynamically |
+| `vcsh_loader` | Embedded controller and ScriptHook worker; historical standalone target | 220 | Bundled Opus 1.6; Windows HID, SetupAPI, OLE and multimedia APIs |
+| `scripthook` | Legacy separate `ScriptHook.dll` native ABI (`--module scripthook`) | 219 | Bundled export definition and generated native-name table |
+
+Shared module headers live in `native/common/` (`startup_log.h`,
+`profile_snapshot.h`, `outfit_select.h`, `known_scenes.h`). Each module includes
+them by relative path, so the legacy standalone targets still compile alone.
 
 VCCore compiles each component separately with a renamed `DllMain` and
 `-fno-common`, links them in the order listed in `tools/build_native.py`, then
@@ -32,10 +41,11 @@ loading handoff and VCAPC. VCAPC therefore chains the game-loop call outside
 the three existing frame hooks. The audio heap, music and controller loader
 sources and headers are unchanged from 220. VCCutscene keeps VCMemory's outfit
 and language support without its world clearing, model-budget and density
-overrides. It reads `VCCutscene.ini`; the other INI, log, music asset and ABI DLL
-names are unchanged. The loading handoff patches only two render-thread calls
-inside SetLoadingRenderFunction, after exact-byte checks. VCAPC checks code in
-the runtime-decrypted region only on the first frame. If any
+overrides. The consolidated modules read one settings file, `VCCore.ini`, and
+append to one log, `VCCore.log`; the historical standalone `VCMemory.asi`
+still reads `VCMemory.ini`. The loading handoff patches only two render-thread
+calls inside SetLoadingRenderFunction, after exact-byte checks. VCAPC checks
+code in the runtime-decrypted region only on the first frame. If any
 legacy standalone ASI is present on disk or already loaded, VCCore records the
 conflict and runs none of its embedded handlers. A partial old installation
 therefore needs all four old ASIs removed to activate VCCore. The playable
@@ -85,7 +95,7 @@ not NodixTech's full vendor source or binary. After installing
 `tools/requirements-patches.txt`, supply the original GTA IV DualSense 1.4 ASI:
 
 ```sh
-python3 -I tools/patch_dualsense.py --input /path/to/original/GTA_IV_DualSense.asi --output ../VCANGCE-build/GTA_IV_DualSense.asi
+python3 -I tools/patch_dualsense.py --input /path/to/original/GTA_IV_DualSense.asi --output ../avcng-build/GTA_IV_DualSense.asi
 ```
 
 The wrapper refuses an existing output, preserves the input, applies patches
@@ -99,7 +109,7 @@ that switches off GTA IV's native graphics-quality budget check, and keeps both
 CPU fixes. Standard-library Python only:
 
 ```sh
-python3 -I native/mjolnir-patch/patch_mjolnir.py /path/to/original/Mjolnir_IV.asi ../VCANGCE-build/Mjolnir_IV.asi
+python3 -I native/mjolnir-patch/patch_mjolnir.py /path/to/original/Mjolnir_IV.asi ../avcng-build/Mjolnir_IV.asi
 ```
 
 ## Build 269 graphics modules

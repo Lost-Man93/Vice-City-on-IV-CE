@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include <ctype.h>
 
-#include "startup_log.h"
+#include "../common/startup_log.h"
 #include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses in this module are link-time */
 
 static char g_dir[MAX_PATH], g_log[MAX_PATH], g_ini[MAX_PATH];
@@ -27,7 +27,7 @@ static int readable(uintptr_t a, size_t n) {
 }
 /* a = link-time address; Windows' relocation fixups are taken back out before comparing (vc_image.h) */
 static int bytes_eq(uintptr_t a, const char *hex) { return vc_img_match(a, hex); }
-#include "profile_snapshot.h"
+#include "../common/profile_snapshot.h"
 #include "vpad.h"
 #include <objbase.h>
 #include <mmsystem.h>

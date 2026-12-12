@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build VCANGCE's current project-native modules without reading or installing a game.
+"""Build Advanced Vice City Next Gen's current project-native modules without reading or installing a game.
 
 Requires Python 3.9+ and Zig 0.13.0. All intermediate and compiled files stay
 under --out; sources and bundled dependencies are read only.
@@ -142,6 +142,21 @@ def build_thunder(zig, work):
     return [obj]
 
 
+def build_vcfusion(zig, work):
+    """FusionFix camera-centering port. Reuses VCrain's vendored safetyhook,
+    Zydis, and Hooking.Patterns (MIT); only the new module is compiled."""
+    inc = ["-I" + str(RAIN / "external/injector/include"),
+           "-I" + str(RAIN / "external/injector/safetyhook/include"),
+           "-I" + str(RAIN / "external/injector/zydis"),
+           "-I" + str(ROOT / "native/vccore"),
+           "-I" + str(ROOT / "native/scripthook")]
+    obj = work / "vcfusion.o"
+    run([zig, "c++", "-target", "x86-windows-gnu", "-std=c++2b", "-O2",
+         "-fms-extensions", "-w", *inc,
+         "-c", str(ROOT / "native/vcfusion/vcfusion.cpp"), "-o", str(obj)])
+    return [obj]
+
+
 def build_core(base, output, library):
     """Compile the retained modules and current contextual-litter helper."""
     work = output / "vccore-objects"
@@ -167,6 +182,7 @@ def build_core(base, output, library):
         objects.append(obj)
     objects += build_rain(base[0], work, 8)
     objects += build_thunder(base[0], work)
+    objects += build_vcfusion(base[0], work)
     target = output / "VCCore.asi"
     # linked as C++ (the rain droplets need libc++, linked statically); vcrain.rc holds its drop mask and shaders
     run([base[0], "c++", "-target", "x86-windows-gnu", "-O2", "-shared", "-s",

@@ -1,6 +1,10 @@
-# VCRender source — retained in Build 279
+# VCRender source
 
-Build 279 retains the exact renderer source and binaries from **VCANGCE-269.zip**: a 32-bit Direct3D 9 client (`VCRender.asi`) and a separate 64-bit DXVK host (`VCRenderHost.exe`). The game itself remains 32-bit. This tree includes the resource-creation error propagation, streaming diagnostics and bounded physical-resource allocator used by the release.
+**Build 2026-12-12.** A 32-bit Direct3D 9 client
+(`VCRender.asi`) and a separate 64-bit DXVK host (`VCRenderHost.exe`). The game
+itself remains 32-bit. This tree includes the resource-creation error
+propagation, streaming diagnostics and bounded physical-resource allocator used
+by the release.
 
 ## Build
 
@@ -23,7 +27,7 @@ Expected release artifacts:
 | VCRender.asi | 423424 | 9c5bfa2b4c95d3cea118fe86c80a7656f1065e3408d086d66ed50fbd38951a6a |
 | VCRenderHost.exe | 374272 | 2857db28c21730f957237230c270916a033905bd38dfaf544aec9b99988d7d3b |
 
-`build/build.json` records the exact source hashes, commands, output hashes and release comparisons. `--check-release` exits unsuccessfully if a binary differs. Byte identity is checked for this pinned toolchain; other compiler versions/platforms are not assumed identical.
+`build/build.json` records the exact source hashes, commands, output hashes and release comparisons. `--check-release` exits unsuccessfully if a binary differs. Byte identity is checked for this pinned toolchain; other compiler versions/platforms are not assumed identical. The checked-in `build/` artifacts are the later 2026-12-10 HUD-less local build (`9785ddb4…` client, `da53f242…` host); the table above is the 269 release identity.
 
 ## Tests
 

@@ -45,8 +45,12 @@ Outputs default to `build/`; use `--output` to keep all artifacts elsewhere. Exp
 
 | Output | Bytes | SHA256 |
 |---|---:|---|
-| dlssiv-client.dll | 1191936 | b71acebec3935229f23baee2bfa897b9624c4024cb6460c4abaf31a78782f552 |
-| dlssiv-helper-bridge.exe | 332288 | a3f500ff812dff919018512fba7967d7b233d3b7dce6287406129e17f4b48d7f |
+| dlssiv-client.dll | 1191936 | 0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc |
+| dlssiv-helper-bridge.exe | 332288 | 8aec4b7d191b0a09b1942fa8b822aea44d182c844b2d22c89c820c1bafc2c496 |
+
+These are the current export identities; `build.py` `EXPECTED` holds the same
+pair. The Build 264 originals were `b71acebe…` (client) and `a3f500ff…`
+(helper) before the XeSS fix and the NGX folder notice.
 
 The portable builder keeps the original compile/link order, build ID, static CRT options and frame-generation-library identity constants. `build/build.json` records fresh output hashes and whether they match the release. This builds the client/helper, not the separate AMD/NVIDIA/Intel runtime libraries, the optional frame-generation library or the playable package. Merely finding a backend in the helper source does not establish that it works in game through VCRender.
 

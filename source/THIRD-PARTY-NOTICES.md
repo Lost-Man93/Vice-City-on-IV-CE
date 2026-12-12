@@ -3,8 +3,8 @@
 This export preserves component notices and introduces no blanket license.
 Existing notices apply to their respective material; files without an explicit
 license receive no new license here. Publication does not transfer ownership
-of the original games, conversion, native API references or community work.
-See the checkpoint-279 release [CREDITS.md](CREDITS.md) for attribution.
+of the original games, mod, native API references or community work.
+See the checkpoint-287 release [CREDITS.md](CREDITS.md) for attribution.
 
 | Material | Retained notice or provenance |
 |---|---|
@@ -19,7 +19,7 @@ See the checkpoint-279 release [CREDITS.md](CREDITS.md) for attribution.
 | Mjolnir patch recipe | Project patch script only; llamacomma's MIT-licensed Mjolnir IV binary is not included |
 | FourFury 0.13.3 | External MIT-licensed build dependency; installed separately |
 | DualSense patches | Project patch scripts only; original NodixTech vendor ASI and full source are not included |
-| Text configuration snapshot | Retained game/conversion loader and IDE text with project integration changes; original game and community authors retain their rights; see [config/README.md](config/README.md) and release credits |
+| Text configuration snapshot | Retained game/mod loader and IDE text with project integration changes; original game and community authors retain their rights; see [config/README.md](config/README.md) and release credits |
 
 Zig, Python, OpenSSL and optional pefile are separate development dependencies
 under their own terms. BASS is loaded by the music component at runtime and is

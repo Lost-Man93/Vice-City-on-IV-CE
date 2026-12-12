@@ -1,5 +1,5 @@
 /* VCMusic.asi - native port of AVCNG's .NET music scripts for GTA IV CE 1.2.0.59
- * (Vice City Actual Next Gen port). Claude, 2026-10-31.
+ * (Advanced Vice City Next Gen). Claude, 2026-10-31.
  *
  * Replaces, without .NET / ScriptHook:
  *   VWantedMusic  (ItsClonkAndre)  chase music from N wanted stars
@@ -19,9 +19,9 @@
 #include <stdint.h>
 
 /* ---------------- log ---------------- */
-#include "startup_log.h"
+#include "../common/startup_log.h"
 #include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
-#include "profile_snapshot.h"
+#include "../common/profile_snapshot.h"
 
 static char g_dir[MAX_PATH];      /* ...\plugins */
 static char g_logpath[MAX_PATH];

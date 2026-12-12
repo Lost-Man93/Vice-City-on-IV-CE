@@ -1,45 +1,24 @@
-# VCANGCE source — Build 279
+# Advanced Vice City Next Gen source
 
-Current snapshot: **Build 287**, matching **VCANGCE-287.zip**. The current
-96-script tree includes the grouped alphabetical F7 selections. VCCore now
-includes the contextual litter controller and exact paired asset/input pins.
-Public defaults retain water droplets with BloodDrops=0; original lighting
-and surface-blood assets match Build279. Earlier dated sections below retain
-their historical scope. See VALIDATION.json for current build evidence.
+**Build 2026-12-12** (12 December 2026).
 
+This folder is the authored source for both editions. The mod is for GTA IV: The Complete Edition 1.2.0.59. It loads through the ASI loader that ships with FusionFix (`dinput8.dll`) and overlays `update/` and `plugins/`. It never replaces `GTAIV.exe`. The retail game is not in this folder.
 
-Current snapshot: **Build 279**, matching **VCANGCE-279.zip**. The gameplay
-sources, native plugins, renderer and public defaults are unchanged from Build 277.
-The new [destruction-animation repacker](assets/cutscene-pages/README.md)
-rebuilds the two smaller-page WADs and exact mixed IMG from the supported 277
-container. It preserves animation data and does not install files.
-The owner reports the Demolition Man fix is consistent in play tests;
-Trojan Voodoo receives the same preventative resource treatment.
-Earlier build sections below retain their historical scope.
+Reviewers rebuild the project plugins from here. The commands are in [BUILDING.md](BUILDING.md). `python3 -I tools/verify_source.py` checks this folder against `SHA256SUMS.txt`.
 
-
-Developer sources for **Vice City Actual Next Gen CE** (**VCANGCE**), targeting
-GTA IV Complete Edition **1.2.0.59**. Players can find the playable package through
-the repository's main README and release downloads.
-
-| Component in Build 279 | Current source and verification |
+| Component | Where it lives |
 |---|---|
-| 96 gameplay scripts | Build 277 sources; rebuild the complete current mixed IMG with the matching Build 279 resource baseline |
-| VCCore and ScriptHook | Unchanged from Build 277; CI rebuilds both binaries and checks their recorded release hashes |
-| VCRender client and host | Build 269 implementation; CI rebuilds both binaries with Zig 0.15.2 and checks their recorded release hashes |
-| Paired DLSS-IV client and helper | Build 264 implementation, retained through 279; separate SDK-dependent build and recorded local verification |
-| Public text configuration | Build 277 defaults, including the Admiral handling; retained in 279 |
-| Destruction-animation repacker | New in Build 279; recreates the two smaller-page WADs and current IMG from the supported Build 277 input |
+| 96 gameplay scripts | `scripts/`. `wanted_progression.scasm` is the installed source. |
+| VCCore | `native/vccore`, built with Zig 0.13.0 |
+| 64-bit renderer | `native/vcrender`, built with Zig 0.15.2 |
+| Paired upscaler | `native/paired-dlssiv` |
+| 32-bit texture budget | `native/vcbudget` |
 
 See [BUILDING.md](BUILDING.md) for commands and CI scope, and
 [SOURCE-STATUS.md](SOURCE-STATUS.md) for the distinction between exact-build
 checks, isolated fixtures and gameplay observations.
 
-This folder contains all **96 current game-script assembly sources**, the
-maintained native module sources and the dispatcher that combines six of them
-into **VCCore.asi**, the Mjolnir quality-check patch, the two project DualSense
-binary patches, portable build
-tools and the Opus source subset used by the controller loader. The existing Zig 0.13.0 native builder produces **VCCore.asi** and **ScriptHook.dll**.
+This folder contains the 96 gameplay assembly sources and the native modules. The default Zig 0.13.0 build produces **VCCore.asi**. The legacy `--module scripthook` target still produces **ScriptHook.dll**, and that file must not be installed beside VCCore.
 The separate renderer builders produce **VCRender.asi**, **VCRenderHost.exe**,
 and the paired **dlssiv-client.dll** and **dlssiv-helper-bridge.exe**, using Zig 0.15.2. Game executables, compiled
 plugins and binary game assets are supplied separately. Some scripts were
@@ -80,7 +59,7 @@ data (sidewalk trees removed, Vice City distant-lights index rebuilt); see the s
 | [CREDITS.md](CREDITS.md) | Creator and component credits retained for the current release |
 
 The current `script.img` also holds preserved network scripts and game resources.
-To rebuild it, supply the checkpoint-279 archive with `--resources-from`; the
+To rebuild it, supply the checkpoint-287 archive with `--resources-from`; the
 builder replaces the 96 covered scripts and preserves all other allocations.
 See [BUILDING.md](BUILDING.md) for the complete command.
 
@@ -103,7 +82,9 @@ contains the matching adapted upscaler client/helper and their build instruction
 GTAIV.exe remains 32-bit; rendering and upscaling execute in external 64-bit processes.
 The export does not convert the game executable or remove every engine memory limit.
 
-The current 96 scripts match Build 277. VCCore, ScriptHook, the renderer/upscaler,
+The current 96 scripts are the maintained set; 95 assemble byte-identical to
+the 2026-12-06 release members, and only `wanted_progression.scasm` carries the
+installed 2026-12-12 fix. VCCore, ScriptHook, the renderer/upscaler,
 model numbering and radio baseline retain their preceding exact-build evidence.
 [VALIDATION.json](VALIDATION.json) separates them from new renderer export checks.
 The exact packaged text settings are in [config/runtime-defaults.json](config/runtime-defaults.json).

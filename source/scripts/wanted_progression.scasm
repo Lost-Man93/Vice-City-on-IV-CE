@@ -2,7 +2,7 @@
 ; original sha256 68be2c825b57ceb9ecc11de89f3089d40d2fc1295b990f452a206f165facaa2d
 .script wanted_progression.sco
 .encrypted 1
-.statics 0
+.statics 24
 .globals 0
 .flags 0x00000000
 .signature 0x7E204400
@@ -25,7 +25,29 @@ L_000004:
     GetLocalPs
     Push 9
     GetLocalPs
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @VCW_tick
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000646
     Push 6
     GetLocalPs
@@ -63,6 +85,17 @@ L_000004:
     pGet
     CmpEQ
     JumpFalse @L_00037f
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000387
     Push 6
     GetLocalPs
@@ -100,6 +133,20 @@ L_000004:
     pGet
     CmpEQ
     JumpFalse @L_00037f
+    ; The original script reaches here only when the player is playing and
+    ; the character exists. The menu takes the jump above.
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_tick
     Push 33
     GetGlobalPs
     pGet
@@ -122,6 +169,17 @@ L_000004:
     JumpFalse @L_00010f
     Jump @L_00019b
 L_00010f:
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000453
     Push 6
     GetLocalPs
@@ -252,6 +310,17 @@ L_00025f:
     GetLocalPs
     pGet
     Push 2
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000564
 L_00027e:
     Push 3
@@ -336,6 +405,17 @@ L_000360:
     GetLocalPs
     pGet
     Push 5
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000564
 L_00037f:
     Jump @L_000004
@@ -347,6 +427,17 @@ L_000387:
     Push 4
     GetLocalPs
     pSet
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000646
     Push 5
     GetLocalPs
@@ -374,6 +465,17 @@ L_000387:
     JumpFalse @L_0003e3
     Jump @L_000403
 L_0003e3:
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
     Call @L_000646
     Push 5
     GetLocalPs
@@ -981,6 +1083,13 @@ VCW_clothes:
     Push 0
     CmpNE
     JumpTrue @VCW_store
+    ; 2002: a clothes pickup clears only one or two stars.
+    Push 6
+    GetLocalPs
+    pGet
+    Push 2
+    CmpGT
+    JumpTrue @VCW_store
     Push 4
     GetLocalPs
     pGet
@@ -996,6 +1105,912 @@ VCW_store:
 VCW_ret:
     Return 2 0
 
+; --- 2002 star-level law-enforcement response (added 2026-12-11) -------------
+; One vehicle+driver per 2002 tier. Statics 0-11 hold car/ped handles:
+;   0/1 3 stars Vice Squad Cheetah      2/3 4 stars SWAT Enforcer
+;   4/5 5 stars FBI Rancher            6/7 6 stars Barracks OL
+;   8/9 6 stars Rhino                 10/11 Hunter
+; The 3-star Cheetah and the 4-star Enforcer stay up through 6 stars, as in
+; 2002.  The spawned driver chases the player; the vehicle is removed when its
+; tier is no longer active, unless the player is driving it.
+VCWV_tick:
+    Function 0 9
+    CallNative GET_PLAYER_ID 0 1
+    Push 4
+    GetLocalPs
+    pSet
+    ; Scripting.h line 68: IsPlayerPlaying(Player) -> bool.
+    ; Line 64: IsPlayerControlOn(Player) -> bool. A menu ped can exist
+    ; while control is still off. Spawning then faults pGet.
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative IS_PLAYER_PLAYING 1 1
+    JumpFalse @VCWV_tick_ret
+    Push 4
+    GetLocalPs
+    pGet
+    CallNative IS_PLAYER_CONTROL_ON 1 1
+    JumpFalse @VCWV_tick_ret
+    Push 4
+    GetLocalPs
+    pGet
+    Push 5
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 5
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_tick_ret
+    Push 4
+    GetLocalPs
+    pGet
+    Push 6
+    GetLocalPs
+    CallNative STORE_WANTED_LEVEL 2 0
+    ; StoreWantedLevel writes a u32 (Scripting.h line 94). Stars are 0 through 6.
+    Push 6
+    GetLocalPs
+    pGet
+    Push 6
+    CmpGT
+    JumpTrue @VCWV_tick_ret
+    ; 3 stars: Vice Squad Cheetah
+    Push 0
+    Push 1
+    Push 148777611
+    Push -747824291
+    Push 6
+    GetLocalPs
+    pGet
+    Push 3
+    CmpGE
+    PushF -50.0
+    PushF 0.0
+    Push 0
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_keep
+    ; 4 stars: SWAT Enforcer
+    Push 2
+    Push 3
+    Push 1911513875
+    Push -1004762946
+    Push 6
+    GetLocalPs
+    pGet
+    Push 4
+    CmpGE
+    PushF -65.0
+    PushF 0.0
+    Push 0
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_keep
+    ; 5 stars: FBI Rancher
+    Push 4
+    Push 5
+    Push 1127131465
+    Push -999506922
+    Push 6
+    GetLocalPs
+    pGet
+    Push 5
+    CmpGE
+    PushF -80.0
+    PushF 0.0
+    Push 0
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_keep
+    ; 6 stars: Barracks OL
+    Push 6
+    Push 7
+    Push 850991848
+    Push 43005364
+    Push 6
+    GetLocalPs
+    pGet
+    Push 6
+    CmpGE
+    PushF -95.0
+    PushF 0.0
+    Push 0
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_keep
+    ; 6 stars: Rhino
+    Push 8
+    Push 9
+    Push 562680400
+    Push 43005364
+    Push 6
+    GetLocalPs
+    pGet
+    Push 6
+    CmpGE
+    PushF -110.0
+    PushF 0.0
+    Push 0
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_keep
+    ; 6 stars: Hunter
+    Push 10
+    Push 11
+    Push 788747387
+    Push 43005364
+    Push 6
+    GetLocalPs
+    pGet
+    Push 6
+    CmpGE
+    PushF -70.0
+    PushF 20.0
+    Push 1
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_keep
+    ; Remove the engine's Police Pony at 3-4 stars.  2002 has no Pony in the
+    ; wanted response, and the engine only uses it at those levels.
+    Push 6
+    GetLocalPs
+    pGet
+    Push 3
+    CmpGE
+    JumpFalse @VCWV_skip_prune_pony
+    Push 6
+    GetLocalPs
+    pGet
+    Push 4
+    CmpLE
+    JumpFalse @VCWV_skip_prune_pony
+    Push -350085182
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_prune
+VCWV_skip_prune_pony:
+    ; Remove the engine's 4-star FBI Rancher; 2002 brings it at 5 stars.
+    Push 6
+    GetLocalPs
+    pGet
+    Push 4
+    CmpEQ
+    JumpFalse @VCWV_skip_prune_fbi
+    Push 1127131465
+    ; callee frame seed: base = (&local0 - &static0)/4
+    Push 0
+    Push 0
+    GetLocalPs
+    Push 0
+    GetStaticPs
+    Sub
+    Push 4
+    Div
+    Drop
+    Drop
+    Call @VCWV_prune
+VCWV_skip_prune_fbi:
+VCWV_tick_ret:
+    Return 0 0
+
+; Delete one nearby car of the model in param 0, unless the player is in it.
+VCWV_prune:
+    Function 1 11
+    CallNative GET_PLAYER_ID 0 1
+    Push 4
+    GetLocalPs
+    pSet
+    Push 4
+    GetLocalPs
+    pGet
+    Push 5
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 5
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_prune_ret
+    Push 5
+    GetLocalPs
+    pGet
+    Push 6
+    GetLocalPs
+    Push 7
+    GetLocalPs
+    Push 8
+    GetLocalPs
+    CallNative GET_CHAR_COORDINATES 4 0
+    Push 6
+    GetLocalPs
+    pGet
+    Push 7
+    GetLocalPs
+    pGet
+    Push 8
+    GetLocalPs
+    pGet
+    PushF 150.0
+    Push 0
+    GetLocalPs
+    pGet
+    Push 0
+    Push 9
+    GetLocalPs
+    CallNative GET_RANDOM_CAR_IN_SPHERE_NO_SAVE 7 0
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @VCWV_prune_ret
+    Push 9
+    GetLocalPs
+    pGet
+    Push 10
+    GetLocalPs
+    CallNative GET_CAR_MODEL 2 0
+    Push 10
+    GetLocalPs
+    pGet
+    Push 0
+    GetLocalPs
+    pGet
+    CmpNE
+    JumpTrue @VCWV_prune_ret
+    Push 5
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative IS_CHAR_IN_CAR 2 1
+    JumpTrue @VCWV_prune_ret
+    Push 9
+    GetLocalPs
+    CallNative DELETE_CAR 1 0
+VCWV_prune_ret:
+    Return 1 0
+
+; args: 0 car static, 1 ped static, 2 vehicle hash, 3 ped hash, 4 active,
+;       5 y offset, 6 z offset, 7 heli flag
+VCWV_keep:
+    Function 8 24
+    Push 4
+    GetLocalPs
+    pGet
+    JumpTrue @VCWV_keep_active
+    ; --- tier inactive: remove the script's car and driver ---
+    CallNative GET_PLAYER_ID 0 1
+    Push 12
+    GetLocalPs
+    pSet
+    Push 12
+    GetLocalPs
+    pGet
+    Push 13
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 0
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pGet
+    Push 9
+    GetLocalPs
+    pSet
+    Push 1
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pGet
+    Push 10
+    GetLocalPs
+    pSet
+    Push 13
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative IS_CHAR_IN_CAR 2 1
+    JumpTrue @VCWV_keep_clear
+    Push 10
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_keep_inactive_no_ped
+    Push 10
+    GetLocalPs
+    CallNative DELETE_CHAR 1 0
+VCWV_keep_inactive_no_ped:
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @VCWV_keep_clear
+    Push 9
+    GetLocalPs
+    CallNative DELETE_CAR 1 0
+VCWV_keep_clear:
+    Push 0
+    Push 0
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+    Push 0
+    Push 1
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+    Return 8 0
+    ; --- tier active ---
+VCWV_keep_active:
+    Push 0
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pGet
+    Push 9
+    GetLocalPs
+    pSet
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @VCWV_keep_spawn
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative IS_CAR_DEAD 1 1
+    JumpTrue @VCWV_keep_replace
+    Push 1
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pGet
+    Push 10
+    GetLocalPs
+    pSet
+    Push 10
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_keep_replace
+    Push 10
+    GetLocalPs
+    pGet
+    CallNative IS_CHAR_DEAD 1 1
+    JumpTrue @VCWV_keep_replace
+    CallNative GET_PLAYER_ID 0 1
+    Push 12
+    GetLocalPs
+    pSet
+    Push 12
+    GetLocalPs
+    pGet
+    Push 13
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 13
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative IS_CHAR_IN_CAR 2 1
+    JumpTrue @VCWV_keep_ret
+    ; Recreate a car the player has left behind.
+    Push 13
+    GetLocalPs
+    pGet
+    Push 14
+    GetLocalPs
+    Push 15
+    GetLocalPs
+    Push 16
+    GetLocalPs
+    CallNative GET_CHAR_COORDINATES 4 0
+    Push 9
+    GetLocalPs
+    pGet
+    Push 17
+    GetLocalPs
+    Push 18
+    GetLocalPs
+    Push 19
+    GetLocalPs
+    CallNative GET_CAR_COORDINATES 4 0
+    Push 14
+    GetLocalPs
+    pGet
+    Push 15
+    GetLocalPs
+    pGet
+    Push 16
+    GetLocalPs
+    pGet
+    Push 17
+    GetLocalPs
+    pGet
+    Push 18
+    GetLocalPs
+    pGet
+    Push 19
+    GetLocalPs
+    pGet
+    Push 20
+    GetLocalPs
+    CallNative GET_DISTANCE_BETWEEN_COORDS_3D 7 0
+    Push 20
+    GetLocalPs
+    pGet
+    PushF 250.0
+    CmpGT
+    JumpTrue @VCWV_keep_replace
+    Jump @VCWV_keep_ret
+VCWV_keep_replace:
+    CallNative GET_PLAYER_ID 0 1
+    Push 12
+    GetLocalPs
+    pSet
+    Push 12
+    GetLocalPs
+    pGet
+    Push 13
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 13
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative IS_CHAR_IN_CAR 2 1
+    JumpTrue @VCWV_keep_ret
+    Push 10
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_keep_replace_no_ped
+    Push 10
+    GetLocalPs
+    CallNative DELETE_CHAR 1 0
+VCWV_keep_replace_no_ped:
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @VCWV_keep_replace_no_car
+    Push 9
+    GetLocalPs
+    CallNative DELETE_CAR 1 0
+VCWV_keep_replace_no_car:
+    Push 0
+    Push 0
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+    Push 0
+    Push 1
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+    ; --- request models and create a replacement ---
+VCWV_keep_spawn:
+    Push 2
+    GetLocalPs
+    pGet
+    CallNative HAS_MODEL_LOADED 1 1
+    JumpFalse @VCWV_keep_request
+    Push 3
+    GetLocalPs
+    pGet
+    CallNative HAS_MODEL_LOADED 1 1
+    JumpTrue @VCWV_keep_create
+VCWV_keep_request:
+    Push 2
+    GetLocalPs
+    pGet
+    CallNative REQUEST_MODEL 1 0
+    Push 3
+    GetLocalPs
+    pGet
+    CallNative REQUEST_MODEL 1 0
+    Return 8 0
+VCWV_keep_create:
+    CallNative GET_PLAYER_ID 0 1
+    Push 12
+    GetLocalPs
+    pSet
+    Push 12
+    GetLocalPs
+    pGet
+    Push 13
+    GetLocalPs
+    CallNative GET_PLAYER_CHAR 2 0
+    Push 13
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_keep_ret
+    Push 13
+    GetLocalPs
+    pGet
+    PushF 0.0
+    Push 5
+    GetLocalPs
+    pGet
+    Push 6
+    GetLocalPs
+    pGet
+    Push 14
+    GetLocalPs
+    Push 15
+    GetLocalPs
+    Push 16
+    GetLocalPs
+    CallNative GET_OFFSET_FROM_CHAR_IN_WORLD_COORDS 7 0
+    Push 7
+    GetLocalPs
+    pGet
+    JumpTrue @VCWV_keep_heli_pos
+    ; Ground cars use a road node when one is close enough.
+    Push 14
+    GetLocalPs
+    pGet
+    Push 15
+    GetLocalPs
+    pGet
+    Push 16
+    GetLocalPs
+    pGet
+    Push 17
+    GetLocalPs
+    Push 18
+    GetLocalPs
+    Push 19
+    GetLocalPs
+    Push 20
+    GetLocalPs
+    CallNative GET_CLOSEST_CAR_NODE_WITH_HEADING 7 1
+    JumpFalse @VCWV_keep_ground_heading
+    Push 17
+    GetLocalPs
+    pGet
+    Push 14
+    GetLocalPs
+    pSet
+    Push 18
+    GetLocalPs
+    pGet
+    Push 15
+    GetLocalPs
+    pSet
+    Push 19
+    GetLocalPs
+    pGet
+    Push 16
+    GetLocalPs
+    pSet
+    Jump @VCWV_keep_ground_ready
+VCWV_keep_ground_heading:
+    Push 13
+    GetLocalPs
+    pGet
+    Push 20
+    GetLocalPs
+    CallNative GET_CHAR_HEADING 2 0
+VCWV_keep_ground_ready:
+    Push 2
+    GetLocalPs
+    pGet
+    Push 14
+    GetLocalPs
+    pGet
+    Push 15
+    GetLocalPs
+    pGet
+    Push 16
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    Push 1
+    CallNative CREATE_CAR 6 0
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @VCWV_keep_ret
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative SET_CAR_ON_GROUND_PROPERLY 1 1
+    Push 21
+    GetLocalPs
+    pSet
+    Push 9
+    GetLocalPs
+    pGet
+    Push 20
+    GetLocalPs
+    pGet
+    CallNative SET_CAR_HEADING 2 0
+    Push 9
+    GetLocalPs
+    pGet
+    Push 1
+    CallNative SWITCH_CAR_SIREN 2 0
+    Jump @VCWV_keep_car_done
+VCWV_keep_heli_pos:
+    Push 2
+    GetLocalPs
+    pGet
+    Push 14
+    GetLocalPs
+    pGet
+    Push 15
+    GetLocalPs
+    pGet
+    Push 16
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    Push 1
+    CallNative CREATE_CAR 6 0
+    Push 9
+    GetLocalPs
+    pGet
+    CallNative DOES_VEHICLE_EXIST 1 1
+    JumpFalse @VCWV_keep_ret
+    Push 13
+    GetLocalPs
+    pGet
+    Push 20
+    GetLocalPs
+    CallNative GET_CHAR_HEADING 2 0
+    Push 9
+    GetLocalPs
+    pGet
+    Push 20
+    GetLocalPs
+    pGet
+    CallNative SET_CAR_HEADING 2 0
+VCWV_keep_car_done:
+    ; Track the car now, so a failed driver create is cleaned up next tick.
+    Push 9
+    GetLocalPs
+    pGet
+    Push 0
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+    Push 9
+    GetLocalPs
+    pGet
+    Push 1
+    Push 3
+    GetLocalPs
+    pGet
+    Push 10
+    GetLocalPs
+    CallNative CREATE_CHAR_INSIDE_CAR 4 0
+    Push 10
+    GetLocalPs
+    pGet
+    CallNative DOES_CHAR_EXIST 1 1
+    JumpFalse @VCWV_keep_ret
+    Push 10
+    GetLocalPs
+    pGet
+    Push 5
+    Push 0
+    CallNative SET_CHAR_RELATIONSHIP 3 0
+    ; Cheetah and Enforcer get 13 (MP5, accuracy 84). FBI and army get 12 (Micro Uzi, accuracy 60).
+    Push 2
+    GetLocalPs
+    pGet
+    Push 148777611
+    CmpEQ
+    JumpTrue @VCWV_keep_uzi
+    Push 2
+    GetLocalPs
+    pGet
+    Push 1911513875
+    CmpEQ
+    JumpTrue @VCWV_keep_uzi
+    Push 10
+    GetLocalPs
+    pGet
+    Push 12
+    Push 300
+    Push 1
+    CallNative GIVE_WEAPON_TO_CHAR 4 0
+    Push 10
+    GetLocalPs
+    pGet
+    Push 60
+    CallNative SET_CHAR_ACCURACY 2 0
+    Jump @VCWV_keep_armed
+VCWV_keep_uzi:
+    Push 10
+    GetLocalPs
+    pGet
+    Push 13
+    Push 300
+    Push 1
+    CallNative GIVE_WEAPON_TO_CHAR 4 0
+    Push 10
+    GetLocalPs
+    pGet
+    Push 84
+    CallNative SET_CHAR_ACCURACY 2 0
+VCWV_keep_armed:
+    Push 10
+    GetLocalPs
+    pGet
+    Push 1
+    CallNative SET_CHAR_WILL_DO_DRIVEBYS 2 0
+    Push 10
+    GetLocalPs
+    pGet
+    Push 0
+    CallNative SET_CHAR_WILL_LEAVE_CAR_IN_COMBAT 2 0
+    Push 7
+    GetLocalPs
+    pGet
+    JumpTrue @VCWV_keep_heli_task
+    Push 10
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    pGet
+    Push 13
+    GetLocalPs
+    pGet
+    Push 2
+    PushF 200.0
+    Push 2
+    Push 0
+    Push 10
+    CallNative TASK_CAR_MISSION_PED_TARGET 8 0
+    Jump @VCWV_keep_task_done
+VCWV_keep_heli_task:
+    Push 13
+    GetLocalPs
+    pGet
+    Push 14
+    GetLocalPs
+    Push 15
+    GetLocalPs
+    Push 16
+    GetLocalPs
+    CallNative GET_CHAR_COORDINATES 4 0
+    Push 10
+    GetLocalPs
+    pGet
+    Push 9
+    GetLocalPs
+    pGet
+    Push 0
+    Push 0
+    Push 14
+    GetLocalPs
+    pGet
+    Push 15
+    GetLocalPs
+    pGet
+    Push 16
+    GetLocalPs
+    pGet
+    Push 4
+    PushF 20.0
+    Push 5
+    PushF -1.0
+    Push 1
+    Push 40
+    CallNative TASK_HELI_MISSION 13 0
+VCWV_keep_task_done:
+    Push 9
+    GetLocalPs
+    pGet
+    Push 1
+    Push 1
+    CallNative SET_CAR_ENGINE_ON 3 0
+    Push 10
+    GetLocalPs
+    pGet
+    Push 1
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+    Push 9
+    GetLocalPs
+    pGet
+    Push 0
+    GetLocalPs
+    pGet
+    GetStaticPs
+    pSet
+VCWV_keep_ret:
+    Return 8 0
+
 .data   ; statics + globals and any trailing bytes, verbatim
+    0000000000000000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000000000000000000000000000000000
+    0000000000000000000000000000000000000000000000000000000000000000
     636f6d70696c6564207573696e672073636f636c20627920416c6578616e6465
     7220426c616465

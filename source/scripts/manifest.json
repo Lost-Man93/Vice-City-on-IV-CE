@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "project": "Vice City Actual Next Gen CE",
+  "project": "Advanced Vice City Next Gen",
   "release_checkpoint": 287,
   "scope": "Current287 grouped F7 menu, preserved destruction resources and all other scripts.",
   "mixed_container": true,
@@ -39053,8 +39053,8 @@
     ]
   },
   "canonical_projection": {
-    "bytes": 5998592,
-    "sha256": "f5583b38e8add375e8557c444603b7dbaa4139bb091227edc5f30c6343c330f9",
+    "bytes": 6017024,
+    "sha256": "ab9b3751a46dc1db016e052a3f7bf71cbffb32370ca47cc36567fdeca1c9b4cd",
     "resource_header": 233,
     "container_members": 96,
     "canonical_scripts": 96,
@@ -39068,10 +39068,10 @@
         "allocated_bytes": 182272,
         "directory_size_or_flags": 180663,
         "directory_padding_or_flags": 1609,
-        "allocation_sha256": "f5f68b07b953fa2a7f7a7a355488999bab3e63614645ba0fa03b3b09cd78a4cd",
+        "allocation_sha256": "334e6987b800ec0d220df969fd9a03cf9295aee56846971ff122098c1c80170d",
         "size": 180663,
         "padding_bytes": 1609,
-        "sha256": "4713b4a706bd63b1b77e54eb37c2672ec55908aa4343a6ad4ec10651585a0d28"
+        "sha256": "9a4fd914c237fb10675d83a1feebe617b4bb923b26d348c849ef5a6522cd9c8c"
       },
       {
         "name": "BIKE.sco",
@@ -39080,10 +39080,10 @@
         "allocated_bytes": 186368,
         "directory_size_or_flags": 184443,
         "directory_padding_or_flags": 1925,
-        "allocation_sha256": "339d80e9605cbd7ced7274b19a9b3e497a7f1d9e24f776d92bf3af011b55715b",
+        "allocation_sha256": "0ad3db6ada9969d93391ed69db39bf0da4e377028eb0e0f16b167d2d3852f831",
         "size": 184443,
         "padding_bytes": 1925,
-        "sha256": "1c39e39048406d5cea2331450669c06cf130af8c718d77a24cb3b0b59e339853"
+        "sha256": "33e2cf85f51c6acaff78a02756ca0f023a82218514311a8ad83dcd411d216633"
       },
       {
         "name": "COKERUN.sco",
@@ -39092,10 +39092,10 @@
         "allocated_bytes": 40960,
         "directory_size_or_flags": 39242,
         "directory_padding_or_flags": 1718,
-        "allocation_sha256": "669893b0601e3ebfbe0131146af5db6c42d7a4c072602941e0fa2fed827aacd9",
+        "allocation_sha256": "09b4d73a398bc46d11c75fb3c17671ecbf12ced25bf729398f156969bed465d1",
         "size": 39242,
         "padding_bytes": 1718,
-        "sha256": "52543d75e83f7b358d4999820bb121c9440dad18afee0ac3886f4bc887b0d327"
+        "sha256": "08e3f0559800a3628c76452ebd3161e60c2e0423a248db79c7f27b0a77884869"
       },
       {
         "name": "CORTEZ.sco",
@@ -39104,10 +39104,10 @@
         "allocated_bytes": 280576,
         "directory_size_or_flags": 278736,
         "directory_padding_or_flags": 1840,
-        "allocation_sha256": "c38226c25b0bcfb69ef62beb8f20962ea3c0f47c74d868c045c1599f09e31db1",
+        "allocation_sha256": "400fff3009a0d57a1bd61a47923f5d47db0fc64f47263a0d53e6b883a8ca1763",
         "size": 278736,
         "padding_bytes": 1840,
-        "sha256": "c4dbeee941698bf3a9586d5139d8f57d14fd9c37ca28b7db485f9e4b974be002"
+        "sha256": "8720567bbd5b956f5f5573e32b3f2a8f43272b487b8903176018924bf6a032cb"
       },
       {
         "name": "COUNT.sco",
@@ -39128,10 +39128,10 @@
         "allocated_bytes": 237568,
         "directory_size_or_flags": 236707,
         "directory_padding_or_flags": 861,
-        "allocation_sha256": "23a843da53680d331cc927bf709105f55dafc1686d7e666ba03864d09b38f11d",
+        "allocation_sha256": "28e0e408c90dcd7d61d5e201e78ef8e9d38e5bf3d4e2e30185c25ca3f99cd900",
         "size": 236707,
         "padding_bytes": 861,
-        "sha256": "0190f1b882614b38e02824c54b68c8b8a66b52c07799309d4f031dd7ca24b766"
+        "sha256": "e5ee1f503bb8624b933bc1af0901be422f5841af8df7b75e90c06b8a10ed8bc3"
       },
       {
         "name": "DIAZ.sco",
@@ -39152,10 +39152,10 @@
         "allocated_bytes": 172032,
         "directory_size_or_flags": 171204,
         "directory_padding_or_flags": 828,
-        "allocation_sha256": "397d559690acf6a37411641148b289d280896415ec63f5e8e2cd340396998909",
+        "allocation_sha256": "916aaeba634f8228fe68f4805babb7628a14c1904b5bf85c251df2a025359d6e",
         "size": 171204,
         "padding_bytes": 828,
-        "sha256": "3f49b3c53c0832a35e2bd538c9d57136597c6d76fc77d75b87b1faca25e8d1dd"
+        "sha256": "a12afa6ea1e325670662f2c4ec7fb2f766f7eb7be31bfa0a97ef2d4989f2bede"
       },
       {
         "name": "ICECREAM.sco",
@@ -39176,10 +39176,10 @@
         "allocated_bytes": 69632,
         "directory_size_or_flags": 69538,
         "directory_padding_or_flags": 94,
-        "allocation_sha256": "a6de59a99b11c6b21107ebc02077ffdd5d4ad34ddba2822e827e939efac599cd",
+        "allocation_sha256": "274fc5f7de4d352b9b90b5b08a038cb7476d6b00fae4b58e2f96b4422a46181d",
         "size": 69538,
         "padding_bytes": 94,
-        "sha256": "7107e6c7492d5a162e7a9e53e7bd81e82a7f21a1629430e4d61c3f5fb23ca48c"
+        "sha256": "b95a44ac4cd3db04a30159aae27a5f05e7ca021bd484c8e6d132824e1d3c2b4d"
       },
       {
         "name": "LAWYER.sco",
@@ -39188,10 +39188,10 @@
         "allocated_bytes": 206848,
         "directory_size_or_flags": 206620,
         "directory_padding_or_flags": 228,
-        "allocation_sha256": "05637cee999394e30343ef62d4db2bf9d9efc703b482cc6d5f566ae1eeed35e2",
+        "allocation_sha256": "1310e4579971869a502cd183b2319a02057f99416e6e62738ff086247fd529f5",
         "size": 206620,
         "padding_bytes": 228,
-        "sha256": "153b6ffa900b60267e6de52b7191bb1c7cc1c3d68a8a3153a863fb2fcc5bcfc9"
+        "sha256": "63232293342fbb3e15130357197619f82bc9d1cbdde25e285b316f68b0341ac1"
       },
       {
         "name": "MALIBU.sco",
@@ -39200,10 +39200,10 @@
         "allocated_bytes": 286720,
         "directory_size_or_flags": 286408,
         "directory_padding_or_flags": 312,
-        "allocation_sha256": "970a117bcb0fa74a94f69ff57cd40dc35b638f6e90d89890e29cc0fd2455fe3d",
+        "allocation_sha256": "37b31d26b6d298d74dd2d863cd6cf4f4d4c524cafd3cd45f84f63e77b9e4d1ae",
         "size": 286408,
         "padding_bytes": 312,
-        "sha256": "2c6fba1a78c27dc2e92be0456ab203852da192556ea84994a467dfcb1652f6e1"
+        "sha256": "20c8d6728f3a9e4e5a0e9f8881b71e40a1b6a6559c981b499d8a431036f89a47"
       },
       {
         "name": "PHIL.sco",
@@ -39236,10 +39236,10 @@
         "allocated_bytes": 202752,
         "directory_size_or_flags": 201716,
         "directory_padding_or_flags": 1036,
-        "allocation_sha256": "cb7b311ec01dfec6dfd85022334f58360cf41534d233cd784f3b801891f9cc09",
+        "allocation_sha256": "5d2071d1f06ace05a20ba5eb83f201a7691ddc87b4540b30fc00f0ab12f7d7e9",
         "size": 201716,
         "padding_bytes": 1036,
-        "sha256": "afd2e859a9f976951367d0cec8fb9e1cd39046affe6aac24fea1d996eaaa6a65"
+        "sha256": "3599a7910585fce5ae5355c88b4a47f693e0900c0e065dd2e035ad69875e4470"
       },
       {
         "name": "ROCK.sco",
@@ -39248,10 +39248,10 @@
         "allocated_bytes": 161792,
         "directory_size_or_flags": 159778,
         "directory_padding_or_flags": 2014,
-        "allocation_sha256": "b8753310507d0a884ddb9345eacdff47bc294cc3c88bbad79e4b4b4471bf4aab",
+        "allocation_sha256": "6eaf193ac412431c8a83c9284ade853d0599b1bc5f2095cee001449d428ee257",
         "size": 159778,
         "padding_bytes": 2014,
-        "sha256": "70e199b4d8c9d626d0edaeb761359c0f1e2f3d175ef0993c02e2f1d2667dc20a"
+        "sha256": "7c6c407b4ce6dd95959f602b414de049ad31a4b752ee6838f8724c34fb99af16"
       },
       {
         "name": "STRIP.sco",
@@ -39282,12 +39282,12 @@
         "resource_type": 1,
         "offset": 3129344,
         "allocated_bytes": 69632,
-        "directory_size_or_flags": 68244,
-        "directory_padding_or_flags": 1388,
-        "allocation_sha256": "cb25c7657bdff3119fbfe4f6e3cf387e81797dc7c6e78f5f8f1ce1432fa8f47c",
-        "size": 68244,
-        "padding_bytes": 1388,
-        "sha256": "9334747c71c26180e62808cc6af5a72f1930286863497a0ec7c2dd5d0ba88406"
+        "directory_size_or_flags": 68442,
+        "directory_padding_or_flags": 1190,
+        "allocation_sha256": "b1b6644958616dfa61a919b9bfc3d1cc0eca1752453d2d3e12b1f76b95a68fa8",
+        "size": 68442,
+        "padding_bytes": 1190,
+        "sha256": "1b6a10a101477e060b37e9718d0656515c139513b2c55959a7e9b33578d8e04a"
       },
       {
         "name": "ambulance.sco",
@@ -39296,10 +39296,10 @@
         "allocated_bytes": 51200,
         "directory_size_or_flags": 49340,
         "directory_padding_or_flags": 1860,
-        "allocation_sha256": "78e112fa3874df571e74e0371f816480fef20c44e2032031919e7cebad52eb11",
+        "allocation_sha256": "b89f454667b676a5fa9c9a4263f0eef7e09f1d038745db9b882ce896698723b7",
         "size": 49340,
         "padding_bytes": 1860,
-        "sha256": "157ef049b912045696ff4f3e9536172bb732d086051976d133bfb8fe21ac95ae"
+        "sha256": "c4b335089b035b06c9768259be9b74cdb023ab12118f1beeabe09a7ac51cb3d1"
       },
       {
         "name": "bloodring.sco",
@@ -39308,10 +39308,10 @@
         "allocated_bytes": 77824,
         "directory_size_or_flags": 77386,
         "directory_padding_or_flags": 438,
-        "allocation_sha256": "1f856fefd9756d1829ba4e4961adc4a009b2410f9df96048ab8399280297d7e4",
+        "allocation_sha256": "34744c07afd5ddf88b13d35502ee9750b274378f2ae102a58176db2fa15f6db0",
         "size": 77386,
         "padding_bytes": 438,
-        "sha256": "d7bd3732d120d3f529241075dbd9a824dca54fb02e9f10ad24bf51a67fb62459"
+        "sha256": "66090c104242b1e089250ff2e1b6f83a707cc6ff2bae1d2fa1bd3dc9d72f4c95"
       },
       {
         "name": "bmx.sco",
@@ -39320,10 +39320,10 @@
         "allocated_bytes": 47104,
         "directory_size_or_flags": 47075,
         "directory_padding_or_flags": 29,
-        "allocation_sha256": "437799b0079362a8e7d94f3f6388541646a2b7ac733b77aaad4bac9ef6257b21",
+        "allocation_sha256": "ebb394e36c78443530f312b3e7e269f92c0c8af503f3c3cacd953174f6681121",
         "size": 47075,
         "padding_bytes": 29,
-        "sha256": "19b99fe182aad30d7d67b9ba0421b78562301bc85bd313e7d553a38d25b3bb60"
+        "sha256": "18c6a342234e37142d933a5f4b3c61079cc8f4b8983de96fcb6efaa0d796f142"
       },
       {
         "name": "business_sale.sco",
@@ -39368,10 +39368,10 @@
         "allocated_bytes": 26624,
         "directory_size_or_flags": 26030,
         "directory_padding_or_flags": 594,
-        "allocation_sha256": "e0091d3e71e134337b082ca809af022f3f9c551d8c825f9195f8dd4f890ecf3d",
+        "allocation_sha256": "6b6918f771dce52850504975d8ed7c6008fe0516848a5874d25a16e5bd05e4b8",
         "size": 26030,
         "padding_bytes": 594,
-        "sha256": "aa2f8b86cf657000d9528ce925955ea6f11b7ca61584baad7ac43aac12a102e6"
+        "sha256": "ffffcd63c7fbb4431a3675dc7d50e001646467b067e4ab278ed07b81671fb981"
       },
       {
         "name": "heli.sco",
@@ -39392,10 +39392,10 @@
         "allocated_bytes": 126976,
         "directory_size_or_flags": 125067,
         "directory_padding_or_flags": 1909,
-        "allocation_sha256": "2136cd8d5f12d0110477d322f7ac30ce51cbebe66d7d9d90d9691651504b3e39",
+        "allocation_sha256": "5d091ce1426f390d718b30d3390925b8ce6ffefb72d812b722c27a80dd1d2f3c",
         "size": 125067,
         "padding_bytes": 1909,
-        "sha256": "0f0e2a44f27689574adccff3a9e711c17770c934e6a03153a8c3228cd08c60bf"
+        "sha256": "5df0f56f96a67e992cddb036bea9c79b3c314089724c980cd639aa521a6765cc"
       },
       {
         "name": "kickstart.sco",
@@ -39404,10 +39404,10 @@
         "allocated_bytes": 61440,
         "directory_size_or_flags": 61106,
         "directory_padding_or_flags": 334,
-        "allocation_sha256": "6ba0bc8a8c3b63a0447bb82f7095e3db5bc645c6a378108c8f379e95c6b430cf",
+        "allocation_sha256": "711d630594b3cfd5f939925d57c52059be08efb28d60f84c09d7cd8609de378a",
         "size": 61106,
         "padding_bytes": 334,
-        "sha256": "eb6c1915b0ffc0c8632b2469913a643382adc6c33fec60d8702dc7002e57d75c"
+        "sha256": "a2951fb9530086edd86818f98609ca6e69b83540931dae163814ff1e9cf0e868"
       },
       {
         "name": "loader_script.sco",
@@ -39488,10 +39488,10 @@
         "allocated_bytes": 32768,
         "directory_size_or_flags": 32194,
         "directory_padding_or_flags": 574,
-        "allocation_sha256": "6c1fed4239fa1fc7312bab331c50a9b546a742ada32eec8e5508545a06f9344b",
+        "allocation_sha256": "c29fe79ae39b8404f241db2e0d444504b1c57b62502b6f290e7289523d8c9eb8",
         "size": 32194,
         "padding_bytes": 574,
-        "sha256": "107a05c701a8daeb525882d5e9120d7bb9890beb56d613d7f5735b834dcddbcc"
+        "sha256": "9157f17913904d300fb2e0b8e5fa21a232e33c5ab899b44737467ca281204f8c"
       },
       {
         "name": "pickups.sco",
@@ -39512,10 +39512,10 @@
         "allocated_bytes": 45056,
         "directory_size_or_flags": 44457,
         "directory_padding_or_flags": 599,
-        "allocation_sha256": "454db577cd530c00bbf35819a30ca661765348d6b10e6af36f1421298cb6e6bb",
+        "allocation_sha256": "57ef3ce132afe614f408d8931038e4a3806301f11ec749c3279402f395c898f2",
         "size": 44457,
         "padding_bytes": 599,
-        "sha256": "a4c96e8c19967260049efd314612f49944a5ff940a3661201766c754bc81eb5f"
+        "sha256": "c9d14fcad87cfe858a5be7595517b9af60da75ecdf55c84f0b63eb8799109af8"
       },
       {
         "name": "puzzle.sco",
@@ -39548,10 +39548,10 @@
         "allocated_bytes": 47104,
         "directory_size_or_flags": 46724,
         "directory_padding_or_flags": 380,
-        "allocation_sha256": "a25a923678e8938b12ce36d20dbc1aadb4f2959ca948fc536e6f62709b32bb72",
+        "allocation_sha256": "e4bbbba1aac29cf6b5527e2a9782ca1f95fa76368cff9164dfbc6e685da77934",
         "size": 46724,
         "padding_bytes": 380,
-        "sha256": "898f8ead186e7a5027f7acebb560f4d726e77881fe5fd06eed594210a8949aea"
+        "sha256": "cd189ecf96c6e3c8860f1f3fa014e43195703096f3d3874f9f165cbaecd8d567"
       },
       {
         "name": "rcrace.sco",
@@ -39560,10 +39560,10 @@
         "allocated_bytes": 51200,
         "directory_size_or_flags": 50971,
         "directory_padding_or_flags": 229,
-        "allocation_sha256": "0c690c2e0547aacffe0d5a711ed97ea5a54b91c142d88c985b6dffb4ad9f0c4e",
+        "allocation_sha256": "6681f92601a77e3f101391272f44a3bea3c93dd4b2c8bf98f68b33af5d90fad2",
         "size": 50971,
         "padding_bytes": 229,
-        "sha256": "9e55793148c9f6b23944aea9dd3810af6d2fb6b92d731f649b8c2d0e17503663"
+        "sha256": "e047c83e1f40b6b7580c7446324239ec9d09d341e1a45bfc5d9aaf5b2e911974"
       },
       {
         "name": "sa_race1.sco",
@@ -39692,10 +39692,10 @@
         "allocated_bytes": 108544,
         "directory_size_or_flags": 106993,
         "directory_padding_or_flags": 1551,
-        "allocation_sha256": "9c72c8ac69ef1650a25dd68bdf525e6c330d8c2b9ee72ecfd460d903c60f1f77",
+        "allocation_sha256": "0ea9ba96173ab00700a35a5db2b92fa67b97b34f1b1069d4808de05c90b879f1",
         "size": 106993,
         "padding_bytes": 1551,
-        "sha256": "fa8ffe3c1adecb3929572ca4f1c47d8d59027bbf9345a307c95b954f3d70db7d"
+        "sha256": "f5aa7da6b30e43800948ed28f1d4e23a2598175ec861c6fa139b62892067f448"
       },
       {
         "name": "sunshine_garages.sco",
@@ -39728,10 +39728,10 @@
         "allocated_bytes": 34816,
         "directory_size_or_flags": 33163,
         "directory_padding_or_flags": 1653,
-        "allocation_sha256": "efb7e4c95c5c96a368349f960d3fdcd9ebb00576f2fb54330a7f04a08e746f6b",
+        "allocation_sha256": "b6a458f3852a8d07aad7f33c099dc44daee61b51d78feb791a079a650914f54c",
         "size": 33163,
         "padding_bytes": 1653,
-        "sha256": "771e22bf45d43e304c21acbb54c49f33350d7d1a3caaec2c788ec61a72f5e2e7"
+        "sha256": "47c440b29ae3357ced1008e60459a8b482c2908aab93ec999d8a1c88e9646deb"
       },
       {
         "name": "traffic.sco",
@@ -39764,10 +39764,10 @@
         "allocated_bytes": 67584,
         "directory_size_or_flags": 65685,
         "directory_padding_or_flags": 1899,
-        "allocation_sha256": "3ae3b71a9f380611fac31230bb97ea5e4ffedb33ca6e038143dfe0f3301e9ffa",
+        "allocation_sha256": "8f061cc5012789e585b3588e0e8ce9b05418c6c60d9d9dbce5b20cff18b7db98",
         "size": 65685,
         "padding_bytes": 1899,
-        "sha256": "fbbbdee2dc095024d3b30c66b9e67c0361077d949c71751f9e6f36bce792674f"
+        "sha256": "75e3072d905bfbaaae9c099091c2ed2c6ea47066cbac74d19dac286b55a7a366"
       },
       {
         "name": "weap_sounds.sco",
@@ -39788,10 +39788,10 @@
         "allocated_bytes": 10240,
         "directory_size_or_flags": 8500,
         "directory_padding_or_flags": 1740,
-        "allocation_sha256": "40aa634a3d8e1376fd6674f6674f01ff09e7ffe9d168d2d7a19c85c0abcc911a",
+        "allocation_sha256": "1c935497aeb9355bc744ede08fdaae6c9f9bf637e3e1b91189c6ced8f1a45a60",
         "size": 8500,
         "padding_bytes": 1740,
-        "sha256": "f2215d8cd8d06db4c7e80528dce113bf8b135eb83ce486fc9aa7d5f2dc4a638b"
+        "sha256": "754f631c2b78412ffa28408e889d81ac1083def082cfaeedf050a914c2b5fd25"
       },
       {
         "name": "bribestar_wanted.sco",
@@ -39869,18 +39869,18 @@
         "name": "wanted_progression.sco",
         "resource_type": 0,
         "offset": 5339136,
-        "allocated_bytes": 2048,
-        "directory_size_or_flags": 1753,
-        "directory_padding_or_flags": 295,
-        "allocation_sha256": "30d22af829fa75c5bb4d3d375531d97b8e3224b7e8d8c620fe45d47424be910c",
-        "size": 1753,
-        "padding_bytes": 295,
-        "sha256": "68be2c825b57ceb9ecc11de89f3089d40d2fc1295b990f452a206f165facaa2d"
+        "allocated_bytes": 4096,
+        "directory_size_or_flags": 2538,
+        "directory_padding_or_flags": 1558,
+        "allocation_sha256": "cc349965d1cec2bbc2a49ea29a97f023fba892d86bde8876d59729a6439afecf",
+        "size": 2538,
+        "padding_bytes": 1558,
+        "sha256": "82b615b8d9823f8d0bcc57a60646a4b90652a10fd3c95acc90a35720642f2c75"
       },
       {
         "name": "range_bootstrap.sco",
         "resource_type": 1,
-        "offset": 5341184,
+        "offset": 5343232,
         "allocated_bytes": 2048,
         "directory_size_or_flags": 1027,
         "directory_padding_or_flags": 1021,
@@ -39892,7 +39892,7 @@
       {
         "name": "vc_range.sco",
         "resource_type": 1,
-        "offset": 5343232,
+        "offset": 5345280,
         "allocated_bytes": 16384,
         "directory_size_or_flags": 15403,
         "directory_padding_or_flags": 981,
@@ -39904,7 +39904,7 @@
       {
         "name": "vc_stunts.sco",
         "resource_type": 1,
-        "offset": 5359616,
+        "offset": 5361664,
         "allocated_bytes": 8192,
         "directory_size_or_flags": 6495,
         "directory_padding_or_flags": 1697,
@@ -39916,7 +39916,7 @@
       {
         "name": "vc_regen.sco",
         "resource_type": 1,
-        "offset": 5367808,
+        "offset": 5369856,
         "allocated_bytes": 4096,
         "directory_size_or_flags": 3131,
         "directory_padding_or_flags": 965,
@@ -39928,7 +39928,7 @@
       {
         "name": "vc_euphoria.sco",
         "resource_type": 1,
-        "offset": 5371904,
+        "offset": 5373952,
         "allocated_bytes": 18432,
         "directory_size_or_flags": 17852,
         "directory_padding_or_flags": 580,
@@ -39940,7 +39940,7 @@
       {
         "name": "vc_fighting.sco",
         "resource_type": 1,
-        "offset": 5390336,
+        "offset": 5392384,
         "allocated_bytes": 12288,
         "directory_size_or_flags": 11212,
         "directory_padding_or_flags": 1076,
@@ -39952,19 +39952,19 @@
       {
         "name": "vc_menu.sco",
         "resource_type": 1,
-        "offset": 5402624,
-        "allocated_bytes": 307200,
-        "directory_size_or_flags": 306632,
-        "directory_padding_or_flags": 568,
-        "allocation_sha256": "7a2c115a76e7901f0c37fbfef4ffdae10c522fec43c1d2560e99d75633631c7c",
-        "size": 306632,
-        "padding_bytes": 568,
-        "sha256": "c8da5f63eebeb7bc64257fe519ea00d194a6123df4ac0f161bee43d7037fd096"
+        "offset": 5404672,
+        "allocated_bytes": 313344,
+        "directory_size_or_flags": 311940,
+        "directory_padding_or_flags": 1404,
+        "allocation_sha256": "21ed42fe735a8c5bb71b597020072a67221f6fdb7c1b4700ce05c50f7bc38c2d",
+        "size": 311940,
+        "padding_bytes": 1404,
+        "sha256": "5788adac547ae38e24df68edc91ce28e99646525651b2826e60845e900645e36"
       },
       {
         "name": "vc_sparrows.sco",
         "resource_type": 1,
-        "offset": 5709824,
+        "offset": 5718016,
         "allocated_bytes": 6144,
         "directory_size_or_flags": 4836,
         "directory_padding_or_flags": 1308,
@@ -39976,7 +39976,7 @@
       {
         "name": "vc_cutmem.sco",
         "resource_type": 1,
-        "offset": 5715968,
+        "offset": 5724160,
         "allocated_bytes": 2048,
         "directory_size_or_flags": 161,
         "directory_padding_or_flags": 1887,
@@ -39988,31 +39988,31 @@
       {
         "name": "vc_army.sco",
         "resource_type": 1,
-        "offset": 5718016,
-        "allocated_bytes": 26624,
-        "directory_size_or_flags": 25666,
-        "directory_padding_or_flags": 958,
-        "allocation_sha256": "bfae6b78064363448891ba54970f31f37b312cfb38ff0f18f9a515ff2e7fdae7",
-        "size": 25666,
-        "padding_bytes": 958,
-        "sha256": "0646921d973d27899056b8582346770d78013140b634a9fc943f8397d193ba94"
+        "offset": 5726208,
+        "allocated_bytes": 28672,
+        "directory_size_or_flags": 26917,
+        "directory_padding_or_flags": 1755,
+        "allocation_sha256": "83fa1622a78e7c613af4dee39afa2be01a5cdf2be28ce359b065e723944fb9d2",
+        "size": 26917,
+        "padding_bytes": 1755,
+        "sha256": "59ac79b52e1c2df3bd8c7cdedce18bcf47db86d6c1da3dd3773619a3640fa1e3"
       },
       {
         "name": "vc_rampage.sco",
         "resource_type": 1,
-        "offset": 5744640,
-        "allocated_bytes": 47104,
-        "directory_size_or_flags": 45060,
-        "directory_padding_or_flags": 2044,
-        "allocation_sha256": "ae5ade10ea48d99ed1bc5660416c6ccda1b57e08fba75125496016a959393054",
-        "size": 45060,
-        "padding_bytes": 2044,
-        "sha256": "56e89761f109dc4992707f9207a75887c7b0b7b674c72467df4071b2fa7f34a3"
+        "offset": 5754880,
+        "allocated_bytes": 45056,
+        "directory_size_or_flags": 45028,
+        "directory_padding_or_flags": 28,
+        "allocation_sha256": "b4ee1d66e170b4f2a86bd7e261de175bc859204cfb55744ed9edef09c394f24b",
+        "size": 45028,
+        "padding_bytes": 28,
+        "sha256": "b5827dd4610dbbf012007ea5a421c2c0ca7629f1131c47a5f245abad07b69337"
       },
       {
         "name": "vc_insane.sco",
         "resource_type": 1,
-        "offset": 5791744,
+        "offset": 5799936,
         "allocated_bytes": 8192,
         "directory_size_or_flags": 7084,
         "directory_padding_or_flags": 1108,
@@ -40024,7 +40024,7 @@
       {
         "name": "vc_robbery.sco",
         "resource_type": 1,
-        "offset": 5799936,
+        "offset": 5808128,
         "allocated_bytes": 10240,
         "directory_size_or_flags": 10209,
         "directory_padding_or_flags": 31,
@@ -40036,7 +40036,7 @@
       {
         "name": "vc_food.sco",
         "resource_type": 1,
-        "offset": 5810176,
+        "offset": 5818368,
         "allocated_bytes": 14336,
         "directory_size_or_flags": 13482,
         "directory_padding_or_flags": 854,
@@ -40048,7 +40048,7 @@
       {
         "name": "vc_security.sco",
         "resource_type": 1,
-        "offset": 5824512,
+        "offset": 5832704,
         "allocated_bytes": 10240,
         "directory_size_or_flags": 8770,
         "directory_padding_or_flags": 1470,
@@ -40060,7 +40060,7 @@
       {
         "name": "vc_skimmer.sco",
         "resource_type": 1,
-        "offset": 5834752,
+        "offset": 5842944,
         "allocated_bytes": 2048,
         "directory_size_or_flags": 1824,
         "directory_padding_or_flags": 224,
@@ -40072,7 +40072,7 @@
       {
         "name": "vc_office.sco",
         "resource_type": 1,
-        "offset": 5836800,
+        "offset": 5844992,
         "allocated_bytes": 4096,
         "directory_size_or_flags": 2072,
         "directory_padding_or_flags": 2024,
@@ -40084,7 +40084,7 @@
       {
         "name": "vc_classichud.sco",
         "resource_type": 1,
-        "offset": 5840896,
+        "offset": 5849088,
         "allocated_bytes": 26624,
         "directory_size_or_flags": 25932,
         "directory_padding_or_flags": 692,
@@ -40096,7 +40096,7 @@
       {
         "name": "vc_lowheal.sco",
         "resource_type": 1,
-        "offset": 5867520,
+        "offset": 5875712,
         "allocated_bytes": 4096,
         "directory_size_or_flags": 2651,
         "directory_padding_or_flags": 1445,
@@ -40108,19 +40108,19 @@
       {
         "name": "vc_revenue.sco",
         "resource_type": 1,
-        "offset": 5871616,
-        "allocated_bytes": 14336,
-        "directory_size_or_flags": 13920,
-        "directory_padding_or_flags": 416,
-        "allocation_sha256": "d23d249a47e6e0ada255231b66518cd736f6a1549eeccaee89b2d001f1717ead",
-        "size": 13920,
-        "padding_bytes": 416,
-        "sha256": "bd91b1d597ddcbd20aca5769aab4ecf3202b552fe14a8f1a242931bf2f6c5043"
+        "offset": 5879808,
+        "allocated_bytes": 24576,
+        "directory_size_or_flags": 23803,
+        "directory_padding_or_flags": 773,
+        "allocation_sha256": "0923eb4100c5b1312d666c9d263a8f1e0c2dd4d0fafaefe7aa25cc0915f2ef46",
+        "size": 23803,
+        "padding_bytes": 773,
+        "sha256": "7b920e21dab3421dc67d55119dfca51e1e51bd67beb446bc359a5680f292a1e2"
       },
       {
         "name": "vc_props.sco",
         "resource_type": 1,
-        "offset": 5885952,
+        "offset": 5904384,
         "allocated_bytes": 18432,
         "directory_size_or_flags": 17643,
         "directory_padding_or_flags": 789,
@@ -40132,7 +40132,7 @@
       {
         "name": "vc_stats.sco",
         "resource_type": 1,
-        "offset": 5904384,
+        "offset": 5922816,
         "allocated_bytes": 4096,
         "directory_size_or_flags": 3733,
         "directory_padding_or_flags": 363,
@@ -40144,7 +40144,7 @@
       {
         "name": "vc_mvoice.sco",
         "resource_type": 1,
-        "offset": 5908480,
+        "offset": 5926912,
         "allocated_bytes": 43008,
         "directory_size_or_flags": 41720,
         "directory_padding_or_flags": 1288,
@@ -40156,7 +40156,7 @@
       {
         "name": "vc_tutorial.sco",
         "resource_type": 1,
-        "offset": 5951488,
+        "offset": 5969920,
         "allocated_bytes": 4096,
         "directory_size_or_flags": 3698,
         "directory_padding_or_flags": 398,
@@ -40168,7 +40168,7 @@
       {
         "name": "parachutelauncher.sco",
         "resource_type": 1,
-        "offset": 5955584,
+        "offset": 5974016,
         "allocated_bytes": 8192,
         "directory_size_or_flags": 6501,
         "directory_padding_or_flags": 1691,
@@ -40180,7 +40180,7 @@
       {
         "name": "parachute_player.sco",
         "resource_type": 1,
-        "offset": 5963776,
+        "offset": 5982208,
         "allocated_bytes": 24576,
         "directory_size_or_flags": 23911,
         "directory_padding_or_flags": 665,
@@ -40192,7 +40192,7 @@
       {
         "name": "parachute_ai.sco",
         "resource_type": 1,
-        "offset": 5988352,
+        "offset": 6006784,
         "allocated_bytes": 8192,
         "directory_size_or_flags": 8139,
         "directory_padding_or_flags": 53,
@@ -40204,7 +40204,7 @@
       {
         "name": "vc8_parachute.sco",
         "resource_type": 1,
-        "offset": 5996544,
+        "offset": 6014976,
         "allocated_bytes": 2048,
         "directory_size_or_flags": 832,
         "directory_padding_or_flags": 1216,
@@ -40294,7 +40294,7 @@
     },
     {
       "path": "scripts/ambstreams.scasm",
-      "sha256": "c4c421c5f65ac811b110e0512d3e8e108541d38f84f1fd9639c2aab4e200005d"
+      "sha256": "067fc6c81c2a74fc289bb7e62e6446c512bbdef3b71fe8c1321fa7f7c6bce21e"
     },
     {
       "path": "scripts/ambulance.scasm",
@@ -40490,7 +40490,7 @@
     },
     {
       "path": "scripts/vc_army.scasm",
-      "sha256": "e162cd17704a47cdf2e7201d369b3619c101102102e139f869b183db6333b27b"
+      "sha256": "396b7deb2c82ba72eec91b2c0010f66b7dad363d2491be1c1c8d1fd330d9943d"
     },
     {
       "path": "scripts/vc_classichud.scasm",
@@ -40594,7 +40594,7 @@
     },
     {
       "path": "scripts/wanted_progression.scasm",
-      "sha256": "7d647d4097e62b1af262bbf920634615c160ffac9076711c55e09a35c5a2168b"
+      "sha256": "934bdfee25ee8c2cb9cb2af9c36ffa628e0aafa54533af3f1b0a65fc76f3c0da"
     },
     {
       "path": "scripts/weap_sounds.scasm",
@@ -40603,7 +40603,7 @@
   ],
   "build_dependency": {
     "path": "update/common/data/cdimages/script.img",
-    "origin": "Matching VCANGCE-287.zip release payload, supplied via --resources-from",
+    "origin": "Matching 2026-12-06 release release payload, supplied via --resources-from",
     "sha256": "831962b3b4ee89c46c8a9093dd9cda7d7b3633de1810b620354010790f5cefb3",
     "bytes": 863868928,
     "reason": "No game assets or network SCO binaries are embedded in this source export. All 4,200 noncanonical allocations must be preserved from the matching release."

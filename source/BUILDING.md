@@ -1,6 +1,6 @@
 # Building
 
-Current snapshot: **Build 287**, matching **VCANGCE-287.zip**. The current
+Source snapshot: **Build 2026-12-12** (12 December 2026). The current
 96-script tree includes the grouped alphabetical F7 selections. VCCore now
 includes the contextual litter controller and exact paired asset/input pins.
 Public defaults retain water droplets with BloodDrops=0; original lighting
@@ -9,9 +9,9 @@ their historical scope. See VALIDATION.json for current build evidence.
 
 
 Run these commands from the **source folder root**, the directory containing
-this file. This also applies when the folder is nested under `Source/` in a
+this file. This also applies when the folder is nested under `source/` in a
 larger repository. Keep outputs in a separate directory such as
-`../VCANGCE-build/`.
+`../avcng-build/`.
 
 Before editing, run `python3 tools/verify_source.py` to verify the published
 source snapshot. [PROVENANCE.json](PROVENANCE.json) records origins and export
@@ -46,20 +46,20 @@ No downloaded Windows SDK or original game files are needed for native builds.
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python -I tools/build_native.py --zig /path/to/zig --out ../VCANGCE-build/native
+python -I tools/build_native.py --zig /path/to/zig --out ../avcng-build/native
 ```
 
-On Windows, activate `.venv\Scripts\activate` instead. The default outputs are
-**VCCore.asi** and **ScriptHook.dll**. `--module vccore` or `--module scripthook`
-builds one of them. Optional legacy module IDs are `vcaudioheap`, `vcmemory`,
-`vcmusic` and `vcsh_loader`; they build the earlier standalone ASIs from the
-retained module sources. The consolidated release uses VCCore. Its dispatcher
-refuses to initialize if any legacy ASI is present, so remove those standalone
-outputs when using the consolidated layout. Settings use `VCCutscene.ini`,
-`VCMusic.ini`, `VCScriptHook.ini` and the other module-specific filenames;
-there is no replacement `VCCore.ini`, and `VCMemory.ini` is no longer read.
-Logs also keep module-specific filenames, including `VCAudioHeap.log`,
-`VCCutscene.log`, `VCLoading.log` and `VCAPC.log`.
+On Windows, activate `.venv\Scripts\activate` instead. The default output is
+**VCCore.asi**. `--module scripthook` builds the legacy **ScriptHook.dll** ABI,
+and `--module vccore` builds only VCCore. Optional legacy module IDs are
+`vcaudioheap`, `vcmemory`, `vcmusic` and `vcsh_loader`; they build historical
+standalone ASIs from the retained module sources and are not release outputs.
+The consolidated release uses VCCore. Its dispatcher refuses to initialize if
+any legacy ASI is present, so never ship a legacy ASI beside VCCore; remove
+those standalone outputs when using the consolidated layout. The consolidated
+modules read one settings file, `VCCore.ini`, and write one log,
+`VCCore.log`; the historical standalone `VCMemory.asi` still reads
+`VCMemory.ini`. Logs also keep module prefixes inside `VCCore.log`.
 
 `--fixtures` additionally compiles the isolated audio-heap guard and VCCore
 dispatcher fixtures; running them under Windows or Wine is a separate action. See [native/README.md](native/README.md)
@@ -76,10 +76,10 @@ library only; no game installation or save files are needed:
 python3 -I tools/check_model_order.py
 ```
 
-To check an extracted checkpoint-279 release or an installed game instead:
+To check an extracted checkpoint-287 release or an installed game instead:
 
 ```sh
-python3 -I tools/check_model_order.py --root "/path/to/release" --report ../VCANGCE-build/model-order.json
+python3 -I tools/check_model_order.py --root "/path/to/release" --report ../avcng-build/model-order.json
 ```
 
 The second command also checks that release's `GAME.DAT16` identity. This binary
@@ -97,12 +97,19 @@ These checks establish configuration identities and order, not gameplay.
 
 ## Scripts
 
+The maintained live tree is `project/sources/scripts-live/` in the project
+folder; the `scripts/` tree in this export is the checksummed Build 287
+snapshot. For a one-member change to an installed release, patch that member in
+a copy of the release image rather than rebuilding the whole archive. In
+particular, do not run `tools/scoasm/build_img.py`: it loads the whole archive
+and once replaced the release `vc_army.sco`.
+
 Script builds need `openssl` in PATH and the pinned **FourFury 0.13.3** from
 `requirements.txt`. Supply your own GTA IV CE executable to read its encryption
-key and the **checkpoint-279** release archive as a read-only resource baseline:
+key and the **checkpoint-287** release archive as a read-only resource baseline:
 
 ```sh
-python tools/build_scripts.py --exe "/path/to/GTAIV.exe" --resources-from "/path/to/release/update/common/data/cdimages/script.img" --out ../VCANGCE-build/scripts --compare "/path/to/release/update/common/data/cdimages/script.img"
+python tools/build_scripts.py --exe "/path/to/GTAIV.exe" --resources-from "/path/to/release/update/common/data/cdimages/script.img" --out ../avcng-build/scripts --compare "/path/to/release/update/common/data/cdimages/script.img"
 ```
 
 The baseline is hash-guarded to the current release; an older script-only IMG
@@ -111,8 +118,10 @@ gameplay scripts, **21** preserved network scripts and **4,179** other game
 resources. The builder assembles all 96 sources and retains the other **4,200**
 complete allocations, including their metadata and padding. It writes
 `script.img` and `build-report.json` outside this export and the game directory.
-With unedited sources, `--compare` checks the complete archive byte for byte.
-For edited scripts, omit `--compare` and review the report; the resource baseline
+With a reference built from the same sources, `--compare` checks the complete
+archive byte for byte. The packaged 287 baseline differs only where the
+exported canonical scripts were refreshed. For edited scripts, omit
+`--compare` and review the report; the resource baseline
 is still required. See [scripts/README.md](scripts/README.md) for details.
 
 The assembler models `PushS` as signed 16-bit and rejects out-of-range operands.
@@ -124,7 +133,7 @@ for the other CE constraints.
 Check the built archive's signed operands and direct global addresses with:
 
 ```sh
-python tools/check_script_contracts.py --exe "/path/to/GTAIV.exe" --image ../VCANGCE-build/scripts/script.img --report ../VCANGCE-build/script-contracts.json
+python tools/check_script_contracts.py --exe "/path/to/GTAIV.exe" --image ../avcng-build/scripts/script.img --report ../avcng-build/script-contracts.json
 ```
 
 The checker selects the 96 covered scripts from either a mixed archive or their
@@ -142,7 +151,7 @@ original NodixTech DualSense 1.4 ASI, which is not included:
 
 ```sh
 python -m pip install -r tools/requirements-patches.txt
-python -I tools/patch_dualsense.py --input "/path/to/original/GTA_IV_DualSense.asi" --output ../VCANGCE-build/GTA_IV_DualSense.asi
+python -I tools/patch_dualsense.py --input "/path/to/original/GTA_IV_DualSense.asi" --output ../avcng-build/GTA_IV_DualSense.asi
 ```
 
 The wrapper applies the two hash-guarded patches in order and verifies the

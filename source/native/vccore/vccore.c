@@ -31,7 +31,7 @@
  */
 #include <windows.h>
 #include <string.h>
-#include "startup_log.h"
+#include "../common/startup_log.h"
 #include "vc_image.h"
 
 BOOL WINAPI vcaudioheap_DllMain(HINSTANCE, DWORD, LPVOID);
@@ -39,6 +39,7 @@ BOOL WINAPI vccutscene_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcmusic_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcsh_loader_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcloading_DllMain(HINSTANCE, DWORD, LPVOID);
+BOOL WINAPI vcfusion_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcapc_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vccpufix_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcrain_DllMain(HINSTANCE, DWORD, LPVOID);
@@ -61,7 +62,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         *slash = 0;
         snprintf(log, sizeof log, "%s\\VCCore.log", dir);
         DeleteFileA(log);
-        note(log, "VCCore 1.7 (2026-12-06): Project Thunder + VCAudioHeap + VCCutscene + VCMusic + VCScriptHook + native loading handoff + VCAPC + CPU fixes + rain droplets\n");
+        note(log, "VCCore 1.8 (2026-12-12): Project Thunder + VCAudioHeap + VCCutscene + VCMusic + VCScriptHook + native loading handoff + VCAPC + CPU fixes + rain droplets + FusionFix camera centering\n");
         snprintf(line, sizeof line, "image: %s\n", vc_img_status());
         note(log, line);
         unsigned standalone_count = 0;
@@ -93,6 +94,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
             vcrain_DllMain(inst, reason, reserved);
             vccpufix_DllMain(inst, reason, reserved);
             vcapc_DllMain(inst, reason, reserved);
+            vcfusion_DllMain(inst, reason, reserved);
             vcloading_DllMain(inst, reason, reserved);
             for (unsigned i = COUNT; i > 0; i--) modules[i - 1].main(inst, reason, reserved);
             vcthunder_DllMain(inst, reason, reserved);
@@ -100,6 +102,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
             vcthunder_DllMain(inst, reason, reserved);
             for (unsigned i = 0; i < COUNT; i++) modules[i].main(inst, reason, reserved);
             vcloading_DllMain(inst, reason, reserved);
+            vcfusion_DllMain(inst, reason, reserved);
             vcapc_DllMain(inst, reason, reserved);
             vccpufix_DllMain(inst, reason, reserved);
             vcrain_DllMain(inst, reason, reserved);

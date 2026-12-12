@@ -28,20 +28,30 @@ BOOL WINAPI vccutscene_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;ret
 BOOL WINAPI vcmusic_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(2,r);}
 BOOL WINAPI vcsh_loader_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(3,r);}
 BOOL WINAPI vcloading_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(4,r);}
+BOOL WINAPI vcfusion_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(9,r);}
 BOOL WINAPI vcapc_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(5,r);}
 BOOL WINAPI vccpufix_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(6,r);}
 BOOL WINAPI vcrain_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(7,r);}
 BOOL WINAPI vcthunder_DllMain(HINSTANCE i,DWORD r,LPVOID p){(void)i;(void)p;return record(8,r);}
+/* vccore.c attach order: thunder, four legacy modules, loading, fusion, APC,
+ * CPU fixes, rain. Detach is the mirror. Ten handlers, ten records per reason. */
 static int check(unsigned f,unsigned l,unsigned d,unsigned mode){
  files=f;loaded=l;directories=d;pathmode=mode;count=0;active=0;output[0]=0;
  int expected=!mode&&!l&&(!f||d);
  if(!DllMain((HINSTANCE)1,DLL_PROCESS_ATTACH,NULL))return 1;
- if(count!=(expected?9:0))return 2;
- if(expected){if(seen[0]!=18)return 3;for(unsigned i=0;i<8;i++)if(seen[1+i]!=10+i)return 3;}
+ if(count!=(expected?10:0))return 2;
+ if(expected){
+   if(seen[0]!=18)return 3;
+   for(unsigned i=0;i<4;i++)if(seen[1+i]!=10+i)return 3;
+   if(seen[5]!=14||seen[6]!=19||seen[7]!=15||seen[8]!=16||seen[9]!=17)return 3;
+ }
  else if(!mode&&!strstr(output,"INACTIVE:"))return 4;
  DllMain((HINSTANCE)1,DLL_THREAD_ATTACH,NULL);DllMain((HINSTANCE)1,DLL_THREAD_DETACH,NULL);DllMain((HINSTANCE)1,DLL_PROCESS_DETACH,NULL);
- if(count!=(expected?36:0))return 5;
- if(expected){for(unsigned i=0;i<8;i++)if(seen[27+i]!=7-i)return 6;if(seen[35]!=8)return 6;}
+ if(count!=(expected?40:0))return 5;
+ if(expected){
+   static const unsigned detach[10]={7,6,5,9,4,3,2,1,0,8};
+   for(unsigned i=0;i<10;i++)if(seen[30+i]!=detach[i])return 6;
+ }
  return 0;
 }
 int main(void){unsigned cases=0;int r;

@@ -309,8 +309,8 @@ static DWORD WINAPI presenterThread(void*) {
           std::sort(ages.begin(), ages.end());
           median = ages[ages.size() / 2]; p90 = ages[(ages.size() * 9) / 10];
         }
-        log("[present] %u frames accepted by GDI in %.1f s, %.2f ms per blit; game Present to GDI %.0f ms median, %.0f ms 90th (frames ahead %d)",
-            presented, (now - lastStat) / 1000.0, blitMs / presented, median, p90, framesAheadSetting());
+        log("[present] %u frames accepted by GDI in %.1f s, %.2f ms per blit; game Present to GDI %.0f ms median, %.0f ms 90th (frames ahead %d, %u duplicate setters dropped)",
+            presented, (now - lastStat) / 1000.0, blitMs / presented, median, p90, framesAheadSetting(), takeSkippedSetters());
         if (generated) {
           double follow = 0;
           if (!follows.empty()) { std::sort(follows.begin(), follows.end()); follow = follows[follows.size() / 2]; }

@@ -2,7 +2,7 @@
   "schema_version": 2,
   "release_checkpoint": 287,
   "release_archive": {
-    "file": "VCANGCE-287.zip",
+    "file": "2026-12-06 release",
     "bytes": 8650985106,
     "sha256": "0550d299c7ca99bcfea28c49898912257aefb9c9bbdd8e65a62583579bfe161e",
     "scope": "Verified local package; owner manually publishes playable parts."

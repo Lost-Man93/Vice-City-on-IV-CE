@@ -6,7 +6,7 @@ separate decision. It needs Python 3.11+ and `fourfury==0.13.3` from the main
 requirements file. Run from the Source root:
 
 ```sh
-python assets/cutscene-pages/build.py --resources-from /path/to/277/release/update/common/data/cdimages/script.img --out ../VCANGCE-build/cutscene-pages
+python assets/cutscene-pages/build.py --resources-from /path/to/277/release/update/common/data/cdimages/script.img --out ../avcng-build/cutscene-pages
 ```
 
 Use the matching279 image with the normal script builder. This asset builder
