@@ -12,13 +12,13 @@ Nexus: https://www.nexusmods.com/gta4/mods/1887
 
 GitHub: https://github.com/Lost-Man93/Vice-City-on-IV-CE
 
-The Nexus download is one archive, `AVCNG64BIT-2026-12-12.zip`, 8,615,791,254 bytes, SHA-256 `98c268187296540dc1a124f9a551e09d69f08d124bebdb67cb9aa9167d0a78c5`. GitHub's automatic Source code buttons are not the mod. This archive does not contain a source tree. The source is the `source/` folder in that repository, **Build 2026-12-12**.
+The Nexus download is one archive, `AVCNG64BIT-2026-12-12.zip`, 8,615,815,906 bytes, SHA-256 `477a749a8c1c7c03faf0579f58f1868684a10884b465a71c80f8b71c0baa025e`. GitHub's automatic Source code buttons are not the mod. This archive does not contain a source tree. The source is the `source/` folder in that repository, **Build 2026-12-12**.
 
 ## This edition
 
 Windows and Linux use this same download. Steam and the Rockstar Launcher ship the same `GTAIV.exe`. On Windows that program is loaded at a different address each time, and these plugins follow it. There is no separate Windows patch and no separate Linux patch.
 
-A separate 64-bit process draws the game through DXVK 3.2 and Vulkan. Upscaling is in the download: **DLSS** on RTX cards that can run it, **XeSS** on Intel, and **FSR** on AMD and other cards. `DLSS-IV.cfg` ships with `upscaler=-1` (the automatic choice) and `quality=1` (Quality).
+A separate 64-bit process draws the game through DXVK 3.2.1 and Vulkan. That release turns descriptor heaps off on RTX 50 series cards. Upscaling is in the download: **DLSS** on RTX cards that can run it, **XeSS** on Intel, and **FSR** on AMD and other cards. `DLSS-IV.cfg` ships with `upscaler=-1` (the automatic choice) and `quality=1` (Quality).
 
 **Settings > Graphics > Upscaling** turns that upscaler on or off. Off is the game's own resolution. **Frame Generation** is on the same page and ships off (`fg=0`). Turning either one on saves the choice. Frame generation starts in that session when it can, and asks for a restart when it cannot. Upscaling asks for a restart when the saved value is not the one this session started with.
 

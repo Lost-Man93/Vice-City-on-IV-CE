@@ -38,7 +38,7 @@ Both editions contain the same city, missions, vehicles, characters, audio and s
 
 | | **64 bit** | **32 bit** |
 |---|---|---|
-| Graphics | A separate 64-bit process draws the game through DXVK 3.2 and Vulkan | The game draws its own picture through DXVK 3.2, in its own process |
+| Graphics | A separate 64-bit process draws the game through DXVK 3.2.1 and Vulkan | The game draws its own picture through DXVK 3.2, in its own process |
 | Upscaling | Automatic **DLSS** on RTX cards, **XeSS** on Intel, **FSR** on everything else | None |
 | Frame generation | Included. The switch ships off | None |
 | Texture headroom | Larger streaming budget and a separate pool for big texture sets | VCBudget adds 256 MiB and turns that extra off if memory gets tight |
@@ -68,7 +68,7 @@ On Nexus each edition is one zip. A GitHub release of the same archive is that z
 
 | File | SHA-256 | Bytes |
 |---|---|---|
-| `AVCNG64BIT-2026-12-12.zip` | `98c268187296540dc1a124f9a551e09d69f08d124bebdb67cb9aa9167d0a78c5` | 8,615,791,254 |
+| `AVCNG64BIT-2026-12-12.zip` | `477a749a8c1c7c03faf0579f58f1868684a10884b465a71c80f8b71c0baa025e` | 8,615,815,906 |
 | `AVCNG32BIT-2026-12-12.zip` | `3087dbdb85d04cbd51e4837a7cc547260eb9fb262cc56ce99ce2238dfd5a9653` | 8,404,841,094 |
 
 ---
