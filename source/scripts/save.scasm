@@ -54,7 +54,6 @@ L_000076:
     CallNative WAIT 1 0
     Call @L_000657
     Jump @L_000076
-    Return 0 0
 
 L_00008f:
     Function 0 6
@@ -516,58 +515,6 @@ L_00033e:
     CallNative SET_INT_STAT 2 0
     CallNative ACTIVATE_SAVE_MENU 0 0
     Jump @L_0005e4
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
 L_0005e4:
     Call @L_0021f8
     Push 4

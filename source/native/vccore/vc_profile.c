@@ -1,25 +1,21 @@
-/* Immutable startup snapshot of our own INI. No Windows profile API is used:
- * this code runs under the DLL loader lock before the DualSense worker starts.
- * Read-only after initialization. Never modifies the settings file. */
-#ifndef VC_PROFILE_SNAPSHOT_H
-#define VC_PROFILE_SNAPSHOT_H
+/* vc_profile.c - see vc_profile.h. No Windows profile API is used: this runs under the DLL loader lock before the
+ * DualSense worker starts. Never modifies the settings file. */
 #include <windows.h>
 #include <stdint.h>
+#include "vc_profile.h"
 #define VC_INI_MAX (1024u * 1024u)
 static char vc_ini_data[VC_INI_MAX + 1];
 static DWORD vc_ini_len;
-static int vc_ini_status; /* 1 loaded, 0 absent, -1 unreadable/oversized */
-static void vc_profile_load(const char *path) {
-    vc_ini_len = 0; vc_ini_status = 0; vc_ini_data[0] = 0;
+static int load(const char *path) {
     HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                            NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
-    if (f == INVALID_HANDLE_VALUE) { if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) vc_ini_status = -1; return; }
+    if (f == INVALID_HANDLE_VALUE) { if (GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) return -1; return 0; }
     LARGE_INTEGER z; DWORD n = 0;
     if (!GetFileSizeEx(f, &z) || z.QuadPart < 0 || z.QuadPart > VC_INI_MAX ||
         !ReadFile(f, vc_ini_data, (DWORD)z.QuadPart, &n, NULL) || n != (DWORD)z.QuadPart) {
-        CloseHandle(f); vc_ini_status = -1; return;
+        CloseHandle(f); return -1;
     }
-    CloseHandle(f); vc_ini_len = n; vc_ini_status = 1;
+    CloseHandle(f); vc_ini_len = n;
     /* Windows profile files can use UTF-16LE BOM. Keys and numbers are ASCII;
      * replace other code points with '?' without changing numeric content. */
     if (n >= 2 && (unsigned char)vc_ini_data[0] == 0xff && (unsigned char)vc_ini_data[1] == 0xfe) {
@@ -29,6 +25,12 @@ static void vc_profile_load(const char *path) {
         for (DWORD i = 3; i < n; i++) vc_ini_data[i - 3] = vc_ini_data[i]; n -= 3; vc_ini_len = n;
     }
     vc_ini_data[n] = 0;
+    return 1;
+}
+int vc_profile_load(const char *path) {
+    static int status, tried;
+    if (!tried) { tried = 1; status = load(path); }
+    return status;
 }
 static int vc_isspace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
 static char vc_lower(char c) { return c >= 'A' && c <= 'Z' ? (char)(c + ('a' - 'A')) : c; }
@@ -51,8 +53,8 @@ static int vc_number(const char *p, const char *end) {
     }
     return (int)(neg ? 0u - value : value);
 }
-static int vc_profile_int(const char *section, const char *key, int fallback, const char *path) {
-    (void)path; const char *p = vc_ini_data, *end = p + vc_ini_len; int in = 0;
+int vc_profile_int(const char *section, const char *key, int fallback) {
+    const char *p = vc_ini_data, *end = p + vc_ini_len; int in = 0;
     while (p < end) {
         const char *line = p; while (p < end && *p != '\n' && *p != '\r') p++;
         const char *e = p; while (p < end && (*p == '\n' || *p == '\r')) p++;
@@ -71,4 +73,3 @@ static int vc_profile_int(const char *section, const char *key, int fallback, co
     }
     return fallback;
 }
-#endif

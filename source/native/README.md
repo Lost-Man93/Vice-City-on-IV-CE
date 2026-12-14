@@ -1,88 +1,51 @@
-# Native project code
+# Native code
 
-The native builder reproduces **VCCore.asi** for Advanced Vice City Next Gen, **Build 2026-12-12**. The portable builder writes a fresh
-output without reading or changing an installed game. Use Python 3.11+ and
-Zig 0.13.0 from the source folder root:
+`tools/build_native.py` builds **`VCCore.asi`** from the folders below with Zig 0.13.0. `vcrender`, `paired-dlssiv` and
+`vcbudget` are separate programs with their own builds.
 
-```sh
-python3 -I tools/build_native.py --zig /path/to/zig --out ../avcng-build/native
-```
+| Folder | What it does |
+|---|---|
+| `vccore` | Entry point: starts the modules in order, and stops if an old standalone plugin is still installed |
+| `vccore/vclitter*` | Wind-blown litter by place and weather |
+| `vcaudioheap` | Enlarges the game's physical audio heap |
+| `vccutscene` | Tommy's cutscene outfits and the language menu entry |
+| `vcmusic` | Wanted, death and flying music, and the 2002 mission sounds |
+| `vcsh_loader` | DualSense: virtual pad, triggers, haptics, light bar, speaker |
+| `vcloading` | Loading-screen fix from FusionFix (GPL-3.0, upstream copy in `upstream/`) |
+| `vcapc` | Indestructible APC and Rhino |
+| `vccpufix` | Mjolnir's CPU fixes |
+| `vcrain` | Rain droplets ([README](vcrain/README.md)) |
+| `vcthunder` | Project Thunder ([README](vcthunder/README.md)) |
+| `vcfusion` | Camera centring ([README](vcfusion/README.md)); steps aside when FusionFix is installed |
+| `vcaudio` | The audio player the music and thunder modules use ([README](vcaudio/README.md)) |
 
-The default builds `VCCore.asi`. `--module scripthook` still builds the legacy
-`ScriptHook.dll` ABI; `--module vccore` builds VCCore alone. Opus 1.6 is
-compiled from the bundled source for VCCore; no Windows SDK download or game
-files are needed.
+Shared code, one copy of each:
 
-`vccore` is the only release output. Rows marked *historical standalone
-target* can still be built alone with `--module`, but their ASI must never be
-shipped beside VCCore: the dispatcher refuses that layout.
+| File | What it holds |
+|---|---|
+| `vccore/vc_image.*` | Where `GTAIV.exe` is in memory, and byte checks |
+| `vccore/vc_game.*` | Native calls, the frame hook, patching, the player |
+| `vccore/vc_profile.*` | `VCCore.ini`, read once |
+| `common/startup_log.h` | `VCCore.log` |
+| `common/rpf2.h` | RPF2 archives |
+| `common/xaudio2_min.h` | XAudio2 |
 
-| Directory | Current role | Authoring checkpoint | Dependencies |
-|---|---|---|---|
-| `vccore` | `VCCore.asi` dispatcher, linking the six components below | 252 | Bundled startup logging helper |
-| `vcfusion` | FusionFix camera-centering module inside VCCore (2026-12-12) | 2026-12-12 | VCrain's vendored safetyhook, Zydis and Hooking.Patterns |
-| `vcaudioheap` | Embedded physical audio heap fix; historical standalone target | 220 | Windows APIs; isolated guard fixture |
-| `vccutscene` | Embedded cutscene outfit selection and language-menu entry | 248 | Bundled outfit and scene headers |
-| `vcapc` | Embedded APC/Rhino invulnerability | 252 | 14 byte-guarded CE vehicle natives |
-| `vcloading` | Embedded FusionFix ed3ace loading-screen flush backport (GPL-3.0) | 251 | Exact CE code guards; upstream source and license in `upstream/` |
-| `vcmemory` | Historical standalone memory module, replaced by `vccutscene` | 220 | Windows PSAPI; bundled outfit and scene headers |
-| `vcmusic` | Embedded music bridge; historical standalone target | 220 | Loads the playable release's BASS library dynamically |
-| `vcsh_loader` | Embedded controller and ScriptHook worker; historical standalone target | 220 | Bundled Opus 1.6; Windows HID, SetupAPI, OLE and multimedia APIs |
-| `scripthook` | Legacy separate `ScriptHook.dll` native ABI (`--module scripthook`) | 219 | Bundled export definition and generated native-name table |
+Rules:
 
-Shared module headers live in `native/common/` (`startup_log.h`,
-`profile_snapshot.h`, `outfit_select.h`, `known_scenes.h`). Each module includes
-them by relative path, so the legacy standalone targets still compile alone.
+- All modules read `VCCore.ini` and write `VCCore.log`.
+- Every patch checks the exact bytes first and does nothing if they differ.
+- Do not call the Windows profile functions or open C runtime files while a DLL is loading. That deadlocked the game's
+  start.
+- Keep the start order in `vccore.c`.
+- `vccore/vclitter_map.h` and `vccore/natives_table.h` are generated. Do not edit them by hand.
+- The litter module runs only while every file in `vccore/vclitter_inputs.h` matches, the script archive's directory
+  included.
 
-VCCore compiles each component separately with a renamed `DllMain` and
-`-fno-common`, links them in the order listed in `tools/build_native.py`, then
-initializes AudioHeap, VCCutscene, Music and ScriptHook, followed by the
-loading handoff and VCAPC. VCAPC therefore chains the game-loop call outside
-the three existing frame hooks. The audio heap, music and controller loader
-sources and headers are unchanged from 220. VCCutscene keeps VCMemory's outfit
-and language support without its world clearing, model-budget and density
-overrides. The consolidated modules read one settings file, `VCCore.ini`, and
-append to one log, `VCCore.log`; the historical standalone `VCMemory.asi`
-still reads `VCMemory.ini`. The loading handoff patches only two render-thread
-calls inside SetLoadingRenderFunction, after exact-byte checks. VCAPC checks
-code in the runtime-decrypted region only on the first frame. If any
-legacy standalone ASI is present on disk or already loaded, VCCore records the
-conflict and runs none of its embedded handlers. A partial old installation
-therefore needs all four old ASIs removed to activate VCCore. The playable
-release supplies that consolidated layout; this builder does not install it.
+`--fixtures` builds two tests: `vccore-fixture.exe` (start order and old-plugin checks) and `vcaudioheap-fixture.exe`.
 
-The builder retains explicit `--module vcaudioheap`, `vcmemory`, `vcmusic` and
-`vcsh_loader` targets to reproduce the historical standalone ASIs; `vcmemory`
-includes the cutscene clearing that the current build removed. They are
-excluded from the default build and are not current release outputs. Do not
-combine their outputs with VCCore. Vendor ASIs retain their separate upstream
-contracts. The optional, read-only `VCPhysicsCheck` developer logger is excluded
-from the playable release and this public source export.
+## Licences
 
-The startup repairs retain immutable settings snapshots and bounded direct
-Win32 logging. The ScriptHook ABI shim defers its initial file log until its
-first frame; the controller worker still loads that shim outside DLL
-initialization. Existing deferred BASS loading is retained. These changes
-address captured loader, profile and CRT stream lock cycles. They do not
-establish permanent startup reliability across every platform.
-
-A fresh build from this export, using Zig 0.13.0 and freshly compiled bundled
-Opus, reproduced the current VCCore and ScriptHook release bytes exactly.
-PE COFF timestamps are normalized to zero. `native-build.json` records each
-output's SHA256. Prior checkpoint-235 compiled dispatcher and synthetic x86
-startup/hook fixtures remain separate evidence from gameplay. Source publication
-does not launch the game or certify gameplay, device operation or save loading.
-
-`--fixtures` additionally compiles `vcaudioheap-fixture.exe` and
-`vccore-fixture.exe`; run them explicitly under Windows or Wine. The former
-checks the physical audio heap guards; the latter checks 23 dispatcher cases,
-including all legacy-file subsets, loaded names, invalid paths and the attach
-and reverse-detach order of all six components. Neither fixture calls the game. Compilation alone does not run them.
-
-`scripthook/natives_table.h` is the exact generated table used by the maintained
-shim; it originated from the retained SC-CL / IV-SDK native declaration
-reference. Regeneration is not needed to compile. This package does not claim
-ownership of the native API names or relicense that upstream reference.
+`vccore/natives_table.h` comes from the SC-CL / IV-SDK native declarations; the project claims no ownership of those names.
 
 The controller source cites LinuxAudio4Dualsense5 0.6 (GeorgLegato, AGPL-3.0) for
 Bluetooth speaker and haptics protocol work. Its preserved upstream license is
@@ -90,12 +53,14 @@ Bluetooth speaker and haptics protocol work. Its preserved upstream license is
 `../dependencies/opus-1.6/`. These notices preserve provenance and do not assign
 a new blanket license to every project file.
 
+## Binary patches
+
 `dualsense-patches/` holds the two original hash-guarded binary patch scripts,
 not NodixTech's full vendor source or binary. After installing
 `tools/requirements-patches.txt`, supply the original GTA IV DualSense 1.4 ASI:
 
 ```sh
-python3 -I tools/patch_dualsense.py --input /path/to/original/GTA_IV_DualSense.asi --output ../avcng-build/GTA_IV_DualSense.asi
+python3 -I tools/patch_dualsense.py --input /path/to/original/GTA_IV_DualSense.asi --output ../VCANGCE-build/GTA_IV_DualSense.asi
 ```
 
 The wrapper refuses an existing output, preserves the input, applies patches
@@ -109,18 +74,5 @@ that switches off GTA IV's native graphics-quality budget check, and keeps both
 CPU fixes. Standard-library Python only:
 
 ```sh
-python3 -I native/mjolnir-patch/patch_mjolnir.py /path/to/original/Mjolnir_IV.asi ../avcng-build/Mjolnir_IV.asi
+python3 -I native/mjolnir-patch/patch_mjolnir.py /path/to/original/Mjolnir_IV.asi ../VCANGCE-build/Mjolnir_IV.asi
 ```
-
-## Build 269 graphics modules
-
-[VCRender](vcrender/README.md) and [paired DLSS-IV](paired-dlssiv/README.md)
-are separate from VCCore and use their own portable Zig 0.15.2 builders. The
-32-bit client, 64-bit host and paired upscaler must be used as the compatible
-set described there. Root `DLSS-IV.asi` is disabled by the packaged `global.ini`;
-VCRender explicitly loads the paired client. Release DXVK, AMD and other vendor
-runtime libraries remain in the playable download, outside this source export.
-
-## 32-bit texture budget
-
-[VCBudget](vcbudget/README.md) ships only in the 32-bit edition. It raises the engine texture budget inside the game process. The 64-bit edition does not ship it. VCRender owns that budget there.

@@ -12,12 +12,13 @@ import subprocess
 ROOT = Path(__file__).resolve().parent
 COMMON = ['-std=c++17', '-O2', '-fno-exceptions', '-fno-rtti', '-Wall', '-Wextra',
           '-Wno-unused-parameter', '-Wno-missing-field-initializers', '-Wno-unused-function',
-          '-Wno-cast-function-type', '-fno-strict-aliasing']
+          '-Wno-cast-function-type', '-fno-strict-aliasing',
+          '-Wno-dll-attribute-on-redeclaration']   # vc_upscale_wire.h declares the exports undecorated; the definitions export them
 CLIENT = ['vcr_channel.cpp', 'vcr_present.cpp', 'vcr_util.cpp', 'vcr_resources.cpp',
           'vcr_device.cpp', 'vcr_window.cpp', 'vcr_d3d9.cpp', 'vcr_dxgi.cpp', 'vcr_budget.cpp',
           'vcr_interop.cpp', 'vcr_streamdiag.cpp', 'vcr_physpool.cpp', 'vcr_fgmenu.cpp']
-EXPECTED = {'VCRender.asi': '9c5bfa2b4c95d3cea118fe86c80a7656f1065e3408d086d66ed50fbd38951a6a',
-            'VCRenderHost.exe': '2857db28c21730f957237230c270916a033905bd38dfaf544aec9b99988d7d3b'}
+EXPECTED = {'VCRender.asi': '3c162580d2dba8197e1deeda2a20a17d68c473bff3d54d25f7f6c7539e711607',
+            'VCRenderHost.exe': '630bbb5867da72c710ccf6469b857f0ce60d5ec01907a9acc5787ae370231df6'}
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -26,7 +27,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zig', default=os.environ.get('ZIG', 'zig'))
     parser.add_argument('--output', type=Path, default=ROOT / 'build')
-    parser.add_argument('--check-release', action='store_true', help='Fail unless both binaries match earlier renderer archive')
+    parser.add_argument('--check-release', action='store_true', help='Fail unless both binaries match VCANGCE-269.zip')
     parser.add_argument('--tests', action='store_true', help='Also compile allocator/diagnostic stand-in executables')
     args = parser.parse_args()
     zig = shutil.which(args.zig)

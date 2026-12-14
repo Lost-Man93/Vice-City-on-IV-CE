@@ -1315,7 +1315,6 @@ L_000d72:
     CallNative GET_CHAR_COORDINATES 4 0
 L_000dac:
     Jump @L_000477
-    Return 0 0
 
 L_000db4:
     Function 0 6

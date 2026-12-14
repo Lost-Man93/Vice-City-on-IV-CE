@@ -18,40 +18,6 @@
     CallNative TERMINATE_THIS_SCRIPT 0 0
     Return 0 0
 
-    Function 0 5
-    CallNative GET_PLAYER_ID 0 1
-    Push 4
-    GetLocalPs
-    pSet
-    Push 4
-    GetLocalPs
-    pGet
-    Push 3
-    GetLocalPs
-    pSet
-    Push 3
-    GetLocalPs
-    pGet
-    Push 4
-    GetLocalPs
-    pSet
-    Push 4
-    GetLocalPs
-    pGet
-    Push 2
-    GetLocalPs
-    pSet
-    Push 2
-    GetLocalPs
-    pGet
-    Push 4
-    GetLocalPs
-    pSet
-    Push 4
-    GetLocalPs
-    pGet
-    Return 0 1
-
 .data   ; statics + globals and any trailing bytes, verbatim
     636f6d70696c6564207573696e672073636f636c20627920416c6578616e6465
     7220426c616465

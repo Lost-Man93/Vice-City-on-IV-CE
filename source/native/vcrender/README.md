@@ -1,72 +1,42 @@
-# VCRender source
+# VCRender
 
-**Build 2026-12-12.** A 32-bit Direct3D 9 client
-(`VCRender.asi`) and a separate 64-bit DXVK host (`VCRenderHost.exe`). The game
-itself remains 32-bit. This tree includes the resource-creation error
-propagation, streaming diagnostics and bounded physical-resource allocator used
-by the release.
+Runs the game's Direct3D 9 rendering in a separate 64-bit process, so the graphics driver does not use the game's 32-bit
+address space. `VCRender.asi` is the 32-bit client inside the game; `VCRenderHost.exe` is the 64-bit host with DXVK. The
+host also runs the upscaler and frame generation.
+
+| Folder | |
+|---|---|
+| `src/client` | The Direct3D 9 objects the game sees, the window, the texture budget, the resource pool and the graphics menu rows |
+| `src/server` | The host |
+| `src/upscale` | The host's side of the upscaler |
+| `src/shared` | The protocol between the two |
+| `tests` | Fixtures; see [tests/REVIEW-TESTS.md](tests/REVIEW-TESTS.md) |
 
 ## Build
 
-Install **Python 3** and the official **Zig 0.15.2** distribution. Zig includes the Clang/MinGW headers and libraries needed here; this renderer build does not need a separate Windows SDK. Linux x86_64 is the verified build host.
-
-The official Zig Linux archive is [zig-x86_64-linux-0.15.2.tar.xz](https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz), SHA256 `02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239`. Do not substitute the separate Zig 0.13 toolchain used by the older gameplay plugins.
-
-From this directory:
+Python 3 and [Zig 0.15.2](https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz) (SHA256
+`02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239`). Nothing else.
 
 ```sh
-python3 -I build.py --zig /path/to/zig-0.15.2/zig --check-release --tests
+python3 build.py --zig /path/to/zig-0.15.2/zig --output ../../../build/vcrender --check-release --tests
 ```
-
-Outputs go to `build/`, or the directory passed with `--output`. `ZIG` is also accepted as an environment variable. The script never installs or launches the game. It preserves the original compiler flags and PE timestamp normalization; only tool discovery/output selection and verification/reporting have been made portable.
-
-Expected release artifacts:
 
 | File | Bytes | SHA256 |
 |---|---:|---|
-| VCRender.asi | 423424 | 9c5bfa2b4c95d3cea118fe86c80a7656f1065e3408d086d66ed50fbd38951a6a |
-| VCRenderHost.exe | 374272 | 2857db28c21730f957237230c270916a033905bd38dfaf544aec9b99988d7d3b |
+| VCRender.asi | 452608 | `3c162580d2dba8197e1deeda2a20a17d68c473bff3d54d25f7f6c7539e711607` |
+| VCRenderHost.exe | 411136 | `630bbb5867da72c710ccf6469b857f0ce60d5ec01907a9acc5787ae370231df6` |
 
-`build/build.json` records the exact source hashes, commands, output hashes and release comparisons. `--check-release` exits unsuccessfully if a binary differs. Byte identity is checked for this pinned toolchain; other compiler versions/platforms are not assumed identical. The checked-in `build/` artifacts are the later 2026-12-10 HUD-less local build (`9785ddb4…` client, `da53f242…` host); the table above is the 269 release identity.
-
-## Tests
-
-`--tests` also builds the 32-bit allocator and diagnostic stand-ins. Run them with Wine/Proton in an isolated prefix, or on a suitable Windows test system, from the build output directory:
-
-```text
-physpool_test.exe VCRender.asi physpool-results.txt
-streamdiag_test.exe VCRender.asi streamdiag-results.txt
-```
-
-These use synthetic engine-layout fixtures; they do not modify a game. Other retained `.cpp` tests cover D3D9 differentials, FSR interop, presentation, budgets and latency. Graphics tests require a real compatible DXVK/Vulkan device, an appropriate presentation environment and the matching runtime dependency set. The source snapshot is not a claim of successful playthrough coverage.
-
-The repository's **VCRender build and release hashes** CI job runs the portable
-builder with `--check-release --tests` on Ubuntu using the checksum-verified
-Zig 0.15.2 archive above. It checks exact client/host release hashes and compiles
-the two stand-ins. It does not execute Windows fixtures, graphics tests, the
-paired upscaler build or gameplay.
+`--check-release` fails if a file differs from these. `--tests` also builds two programs that run in Wine or Windows:
+`physpool_test.exe` and `streamdiag_test.exe`, each with `VCRender.asi results.txt` as arguments.
 
 ## Runtime dependency set
 
-Use the matching files together: `plugins/VCRender.asi`, `plugins/VCRender.ini`, `plugins/global.ini`, `plugins/VCRender/{VCRenderHost.exe,d3d9.dll,dxgi.dll,dxvk.conf,dlssiv-client.dll,dlssiv-helper-bridge.exe}`, and `plugins/VCRender/DLSSIV/` for the vendor libraries (`nvngx_dlss.dll`, `libxess.dll`, the FidelityFX loader and upscaler, `dlssiv-fg.dll`) and their licenses. There is no `DLSSIV` folder beside the game. The host DLLs are unmodified DXVK **v3.1.1-97-ga78a467cadb22be-pcos** from Proton-CachyOS **cachyos-11.0-20261015-slr**; `LICENSE-DXVK.txt` records their provenance. This source export does not build or redistribute those vendor binaries. The 2026-12-04 live rebuild is not the `build.py` `--check-release` identity.
+Use the matching files together: `plugins/VCRender.asi`, `plugins/VCRender.ini`, `plugins/global.ini`, `plugins/VCRender/{VCRenderHost.exe,d3d9.dll,dxgi.dll,dxvk.conf,dlssiv-client.dll,dlssiv-helper-bridge.exe}`, and `plugins/VCRender/DLSSIV/` for the vendor libraries (`nvngx_dlss.dll`, `libxess.dll`, the FidelityFX loader and upscaler, `dlssiv-fg.dll`) and their licenses. There is no `DLSSIV` folder beside the game. The host DLLs are unmodified DXVK **v3.1.1-97-ga78a467cadb22be-pcos** from Proton-CachyOS **cachyos-11.0-20261015-slr**; `LICENSE-DXVK.txt` records their provenance. This source export does not build or redistribute those vendor binaries.
 
-The paired client/helper source and its separate build requirements are in [`../paired-dlssiv`](../paired-dlssiv/README.md). The release also supplies the `DLSSIV` vendor runtime directory. DXVK, AMD/NVIDIA/Intel runtime DLLs and the game executable are dependencies, not outputs of this renderer build. Do not replace only one member of a client/host pair; the renderer uses protocol 4.
+The paired client/helper source and its separate build requirements are in [`../paired-dlssiv`](../paired-dlssiv/README.md). The release also supplies the `DLSSIV` vendor runtime directory. DXVK, AMD/NVIDIA/Intel runtime DLLs and the game executable are dependencies, not outputs of this renderer build. Do not replace only one member of a client/host pair; a mixed pair is refused.
+
+The public settings are `config/game/plugins/VCRender.ini`, `global.ini` and `VCRender/dxvk.conf` in this source.
 
 ## Notices and scope
 
 The Vulkan headers are vendored at **Khronos Vulkan-Headers vulkan-sdk-1.4.357.0**, retaining their MIT/Apache notices in `src/third_party/vulkan`. The upscaler service retains DLSS-IV's Apache-2.0 notice and the MIT DLSS5-Feeder/derived protocol notices under `src/upscale`. Those notices are independent of the project's own renderer code; no blanket licence over unrelated third-party work is implied.
-
-`defaults/` holds the release renderer settings. The separate source snapshot's `config/game` contains the complete exported public configuration. Texture/model/audio assets are distributed with the playable package rather than this source tree.
-
-## Changes through 269
-
-The source includes window lifecycle and retained-swapchain repairs, borderless
-activation handling and the bounded one-time main-window startup handoff.
-Build 269 fixes implicit-surface Reset ownership, retries transient frame mappings,
-pins capture slots and propagates FSR quarantine into shutdown/Reset/destruction.
-Restart the game after a quarantined helper failure. Renderer protocol 4 rejects
-mixed client/host generations. Source publication does not launch a game.
-
-[tests/REVIEW-TESTS.md](tests/REVIEW-TESTS.md) identifies the additional review
-fixture sources and their dependencies. Their retained results are described in
-SOURCE-STATUS.md; exporting a fixture is separate from rerunning it.

@@ -159,4 +159,39 @@ uint32_t vertexCount(D3DPRIMITIVETYPE t, uint32_t n) {
   }
 }
 
+int redirectExports(HMODULE m, const char* const* names, void* const* replacements, void** original, int count) {
+  auto* dos = (IMAGE_DOS_HEADER*) m; auto* nt = (IMAGE_NT_HEADERS32*) ((BYTE*) m + dos->e_lfanew);
+  if (dos->e_magic != IMAGE_DOS_SIGNATURE || nt->Signature != IMAGE_NT_SIGNATURE) return 0;
+  auto& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
+  if (!dir.VirtualAddress) return 0;
+  auto* ex = (IMAGE_EXPORT_DIRECTORY*) ((BYTE*) m + dir.VirtualAddress);
+  DWORD* funcs = (DWORD*) ((BYTE*) m + ex->AddressOfFunctions);
+  DWORD* nameRvas = (DWORD*) ((BYTE*) m + ex->AddressOfNames);
+  WORD* ords = (WORD*) ((BYTE*) m + ex->AddressOfNameOrdinals);
+  int done = 0;
+  for (DWORD i = 0; i < ex->NumberOfNames; i++) for (int k = 0; k < count; k++) {
+    if (strcmp((const char*) m + nameRvas[i], names[k])) continue;
+    DWORD* slot = &funcs[ords[i]];
+    if (original) original[k] = (BYTE*) m + *slot;
+    DWORD old;
+    if (!VirtualProtect(slot, 4, PAGE_READWRITE, &old)) continue;
+    *slot = (DWORD) ((uintptr_t) replacements[k] - (uintptr_t) m);   // wraps modulo 2^32 like the loader's own arithmetic
+    VirtualProtect(slot, 4, old, &old); done++;
+  }
+  return done;
+}
+
+// A crash leaves the old file or the new one.
+bool replaceFile(const wchar_t* path, const void* data, size_t bytes) {
+  wchar_t tmp[MAX_PATH + 8]; swprintf(tmp, MAX_PATH + 8, L"%ls.tmp", path);
+  HANDLE h = CreateFileW(tmp, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return false;
+  DWORD w = 0;
+  bool ok = WriteFile(h, data, (DWORD) bytes, &w, nullptr) && w == (DWORD) bytes && FlushFileBuffers(h);
+  CloseHandle(h);
+  ok = ok && MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+  if (!ok) DeleteFileW(tmp);
+  return ok;
+}
+
 }  // namespace vcr

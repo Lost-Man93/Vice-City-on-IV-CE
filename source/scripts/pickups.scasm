@@ -18,7 +18,6 @@ L_00001c:
     Push 0
     CallNative WAIT 1 0
     Jump @L_00001c
-    Return 0 0
 
 L_000030:
     Function 0 6
@@ -4330,7 +4329,6 @@ L_003b98:
     Call @L_0000fc
 L_003ba2:
     Jump @L_001829
-    Return 0 0
 
 L_003baa:
     Function 0 5

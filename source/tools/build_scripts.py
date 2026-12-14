@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build all 96 Advanced Vice City Next Gen scripts, preserving the release's mixed IMG resources."""
+"""Build all 96 VCANGCE scripts, preserving the release's mixed IMG resources."""
 from __future__ import annotations
 
 import argparse

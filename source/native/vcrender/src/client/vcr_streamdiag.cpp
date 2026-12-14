@@ -40,20 +40,14 @@ static bool __cdecl rscRetry(void* a, void* b, uint32_t c) { InterlockedIncremen
 static void* __cdecl rawFirst(uint32_t a, uint32_t b) { void* p = ((RawFn) (kRaw + g_dd))(a, b); if (!p) InterlockedIncrement(&g_rawFirstFail); return p; }
 static void* __cdecl rawRetry(uint32_t a, uint32_t b) { InterlockedIncrement(&g_rawRetries); return ((RawFn) (kRaw + g_dd))(a, b); }
 
-static bool readable(uintptr_t a, size_t n) {
-  MEMORY_BASIC_INFORMATION mi;
-  return VirtualQuery((void*) a, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) &&
-         a + n <= (uintptr_t) mi.BaseAddress + mi.RegionSize;
-}
-
 static bool __attribute__((fastcall)) loadWrap(void* self, void*, void* req, void* entry) {
   bool ok = ((LoadFn) (kLoad + g_dd))(self, req, entry);
   InterlockedIncrement(&g_loads);
   if (ok) return ok;
   LONG n = InterlockedIncrement(&g_loadFail);
   uint32_t index = 0, dw = 0, fl = 0;
-  if (readable((uintptr_t) req + 8, 2)) index = *(const uint16_t*) ((const uint8_t*) req + 8);
-  if (readable((uintptr_t) entry, 16)) { dw = *(const uint32_t*) entry; fl = *(const uint16_t*) ((const uint8_t*) entry + 0xE); }
+  if (vc_img_readable((uintptr_t) req + 8, 2)) index = *(const uint16_t*) ((const uint8_t*) req + 8);
+  if (vc_img_readable((uintptr_t) entry, 16)) { dw = *(const uint32_t*) entry; fl = *(const uint16_t*) ((const uint8_t*) entry + 0xE); }
   const bool resource = (fl >> 13) & 1;
   const uint32_t virt = resource ? (dw & 0x7FF) << (((dw >> 11) & 0xF) + 8) : dw;
   const uint32_t phys = resource ? ((dw >> 15) & 0x7FF) << (((dw >> 26) & 0xF) + 8) : 0;
@@ -65,7 +59,7 @@ static bool __attribute__((fastcall)) loadWrap(void* self, void*, void* req, voi
   LeaveCriticalSection(&g_diagLock);
   if (n <= 60 || n % 100 == 0 || same == 10 || same == 100) {
     uint32_t c[9] = {}; uint32_t un = 0, gap = 0;
-    if (g_live && readable(kManager + g_dd + 0x20, sizeof c)) memcpy(c, (const void*) (kManager + g_dd + 0x20), sizeof c);
+    if (g_live && vc_img_readable(kManager + g_dd + 0x20, sizeof c)) memcpy(c, (const void*) (kManager + g_dd + 0x20), sizeof c);
     budgetAddress(un, gap);
     log("[streaming] LOAD FAILED #%ld: resource #%u (%s, virtual %u KiB, physical %u KiB), its failure %u; "
         "virtual heap %u of %u MiB used, physical %u MiB used, %d MiB available; address %u MiB unmapped, gap %u MiB; "
@@ -99,7 +93,7 @@ static int patchAll() {
     { kRawFirst, kRaw, (void*) &rawFirst }, { kRawRetry, kRaw, (void*) &rawRetry } };
   for (auto& s : sites) {
     const uintptr_t at = s.at + g_dd;
-    if (!readable(at, 5) || *(const uint8_t*) at != 0xE8 || target(at) != s.want + g_dd || ((at + 1) & 63) > 60) {
+    if (!vc_img_readable(at, 5) || *(const uint8_t*) at != 0xE8 || target(at) != s.want + g_dd || ((at + 1) & 63) > 60) {
       log("[streaming] diagnostics not installed: the call at 0x%X is not the expected 1.2.0.59 code", (unsigned) s.at);
       return -1;
     }

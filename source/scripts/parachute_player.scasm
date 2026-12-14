@@ -1335,7 +1335,6 @@ L_000b26:
     JumpFalse @L_000b8b
     Push_1
     Return 0 1
-    Jump @L_000be7
 L_000b8b:
     Call @L_000292
     PushString "JUMP_STD\0"

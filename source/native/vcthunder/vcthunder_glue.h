@@ -22,6 +22,8 @@ extern "C" void *vca_proc(const char *name);
 #include <map>
 #include <algorithm>
 #include "thunder_settings.h"
+#include "../common/startup_log.h"
+#include "../common/rpf2.h"
 #include "../vccore/vc_image.h"   /* 2026-12-06: identity of GTAIV.exe at any base */
 
 namespace vct {
@@ -29,17 +31,7 @@ static char plugins[MAX_PATH];                       /* VCCore's folder */
 static char game[MAX_PATH];                          /* the game folder */
 static char logPath[MAX_PATH];
 
-static void LogV(const char *fmt, va_list ap) {
-    if (!logPath[0]) return;
-    char text[1024]; SYSTEMTIME t; GetLocalTime(&t);
-    int n = snprintf(text, sizeof text, "[%02d:%02d:%02d] thunder: ", t.wHour, t.wMinute, t.wSecond);
-    int m = vsnprintf(text + n, sizeof text - (size_t)n - 2, fmt, ap);
-    n = m < 0 ? n : (n + m > (int)sizeof text - 3 ? (int)sizeof text - 3 : n + m);
-    text[n++] = '\r'; text[n++] = '\n';
-    HANDLE h = CreateFileA(logPath, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (h == INVALID_HANDLE_VALUE) return;
-    DWORD w; WriteFile(h, text, (DWORD)n, &w, NULL); CloseHandle(h);
-}
+static void LogV(const char *fmt, va_list ap) { if (logPath[0]) vc_log_v(logPath, "thunder: ", fmt, ap); }
 static void Logf(const char *fmt, ...) { va_list a; va_start(a, fmt); LogV(fmt, a); va_end(a); }
 
 static const char *Setting(const char *sec, const char *key) {
@@ -48,78 +40,39 @@ static const char *Setting(const char *sec, const char *key) {
     return nullptr;
 }
 
-/* ---- projectthunder.rpf (RPF2, same layout as ds5rpf.h reads) ---- */
-struct Entry { unsigned off, size; std::string path, low; };
-static HANDLE file = INVALID_HANDLE_VALUE;
-static std::vector<Entry> entries;
-static std::map<std::string, std::vector<unsigned char>> cache;
-static CRITICAL_SECTION cs; static bool csReady;
+/* ---- projectthunder.rpf (common/rpf2.h) ---- */
+static Rpf2 archive;
+static std::map<const Rpf2File *, std::vector<unsigned char>> cache;
+static CRITICAL_SECTION cs;
 
-static std::string Lower(std::string s) {
-    for (auto &c : s) { if (c >= 'A' && c <= 'Z') c = (char)(c + 32); if (c == '\\') c = '/'; }
-    return s;
-}
-static std::string Member(const char *p) {           /* "PT:\a\b" or "a\b" -> "a/b" (lower case) */
-    std::string s = p ? p : "";
-    if (s.compare(0, 3, "PT:") == 0) s = s.substr(3);
-    while (!s.empty() && (s[0] == '\\' || s[0] == '/')) s.erase(0, 1);
-    return Lower(s);
-}
-static bool Rd(unsigned off, void *b, unsigned n) {
-    OVERLAPPED ov; memset(&ov, 0, sizeof ov); ov.Offset = off; DWORD got = 0;
-    return ReadFile(file, b, n, &got, &ov) && got == n;
-}
-static unsigned Open(const char *path) {
-    if (!csReady) { InitializeCriticalSection(&cs); csReady = true; }
-    file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return 0;
-    unsigned h[5];
-    if (!Rd(0, h, sizeof h) || memcmp(h, "RPF2", 4) || h[4] != 0 || h[2] == 0 || h[2] > 100000 || h[1] > (64u << 20)) {
-        CloseHandle(file); file = INVALID_HANDLE_VALUE; return 0;
-    }
-    unsigned n = h[2], toc = h[1];
-    std::vector<unsigned char> t(toc);
-    if (!Rd(2048, t.data(), toc) || n * 16u > toc) { CloseHandle(file); file = INVALID_HANDLE_VALUE; return 0; }
-    const char *names = (const char *)t.data() + n * 16u; unsigned nlen = toc - n * 16u;
-    std::vector<std::string> dpath(n); std::vector<bool> reach(n); reach[0] = true;
-    for (unsigned i = 0; i < n; i++) {
-        const unsigned *e = (const unsigned *)(t.data() + i * 16u);
-        if (!(e[2] & 0x80000000u) || !reach[i]) continue;
-        unsigned first = e[2] & 0x7FFFFFFFu, cnt = e[3];
-        if (first > n || cnt > n - first) { entries.clear(); CloseHandle(file); file = INVALID_HANDLE_VALUE; return 0; }
-        for (unsigned c = first; c < first + cnt; c++) {
-            const unsigned *ce = (const unsigned *)(t.data() + c * 16u);
-            if (ce[0] >= nlen) { entries.clear(); CloseHandle(file); file = INVALID_HANDLE_VALUE; return 0; }
-            std::string p = dpath[i].empty() ? std::string(names + ce[0]) : dpath[i] + "/" + (names + ce[0]);
-            if (ce[2] & 0x80000000u) { dpath[c] = p; reach[c] = true; }
-            else entries.push_back({ ce[2] & 0xFFFFFF00u, ce[1], p, Lower(p) });
-        }
-    }
-    return (unsigned)entries.size();
+static const char *Member(const char *p) {           /* "PT:\a\b" or "a\b" -> "a\b"; rpf2 ignores case and slash direction */
+    if (!p) return "";
+    if (!strncmp(p, "PT:", 3)) p += 3;
+    while (*p == '\\' || *p == '/') p++;
+    return p;
 }
 static const std::vector<unsigned char> *Read(const char *p) {
-    std::string m = Member(p);
+    const Rpf2File *f = rpf2_find(&archive, Member(p));
+    if (!f) return nullptr;
     EnterCriticalSection(&cs);
-    auto it = cache.find(m);
-    const std::vector<unsigned char> *r = it != cache.end() ? &it->second : nullptr;
-    if (!r)
-        for (const auto &e : entries)
-            if (e.low == m) {
-                std::vector<unsigned char> b(e.size);
-                if (Rd(e.off, b.data(), e.size)) r = &(cache[m] = std::move(b));
-                break;
-            }
+    auto it = cache.find(f);
+    if (it == cache.end()) {
+        std::vector<unsigned char> b(f->size);
+        if (rpf2_read_at(&archive, f->off, b.data(), f->size)) it = cache.emplace(f, std::move(b)).first;
+    }
+    const std::vector<unsigned char> *r = it == cache.end() ? nullptr : &it->second;
     LeaveCriticalSection(&cs);
     return r;
 }
 /* the names of the files directly in dir with extension ext, sorted as an NTFS folder lists them */
 static std::vector<std::string> List(const char *dir, const char *ext) {
-    std::string d = Member(dir) + "/", x = std::string(".") + Lower(ext);
+    const std::string d = std::string(Member(dir)) + "/", x = std::string(".") + ext;
     std::vector<std::string> out;
-    for (const auto &e : entries)
-        if (e.low.compare(0, d.size(), d) == 0 && e.low.find('/', d.size()) == std::string::npos &&
-            e.low.size() > x.size() && e.low.compare(e.low.size() - x.size(), x.size(), x) == 0)
-            out.push_back(e.path.substr(d.size()));
+    for (unsigned i = 0; i < archive.count; i++) {
+        const char *path = archive.files[i].path; const size_t n = strlen(path);
+        if (n > d.size() + x.size() && rpf2_same(path, d.c_str(), d.size()) && !strchr(path + d.size(), '/') && !_stricmp(path + n - x.size(), x.c_str()))
+            out.push_back(path + d.size());
+    }
     std::sort(out.begin(), out.end(), [](const std::string &a, const std::string &b) { return _stricmp(a.c_str(), b.c_str()) < 0; });
     return out;
 }
@@ -145,7 +98,8 @@ static bool Begin(HINSTANCE inst, char *dataDir, size_t dataCap) {
         if (a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY)) { Logf("a separate %s is installed - the built-in copy stays off", p); return false; }
     }
     char rpf[MAX_PATH]; snprintf(rpf, sizeof rpf, "%s\\update\\pc\\audio\\Sfx\\projectthunder.rpf", game);
-    unsigned files = Open(rpf);
+    InitializeCriticalSection(&cs);
+    unsigned files = rpf2_open(&archive, rpf);
     if (files) Logf("projectthunder.rpf: %u files", files);
     else Logf("projectthunder.rpf missing or unreadable (%s) - no thunder sounds or data", rpf);
     snprintf(dataDir, dataCap, "PT:");

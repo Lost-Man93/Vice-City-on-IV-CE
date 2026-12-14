@@ -37,7 +37,7 @@ static int x_clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v
 static void x_apply(void) { ca_spk_pct = x_clamp(ca_spk_pct, 0, 100); ca_spk_vol = ca_spk_pct / 100.f; }
 static void ca_set_spk_vol(int pct) { ca_spk_pct = pct; x_apply(); }   /* the Settings > Audio slider (menusync.h) */
 static void x_load_ini(void) {
-#define XI(key, def) vc_profile_int("ControllerAudio", key, def, g_ini)
+#define XI(key, def) vc_profile_int("ControllerAudio", key, def)
     ca_spk_pct = XI("SpeakerVolume", 100); x_apply();
     wm_on = XI("WantedMusic", 1) != 0;
     wm_vol = x_clamp(XI("WantedMusicVolume", 70), 0, 100) / 100.f;   /* headroom for the siren on the same speaker */
@@ -108,55 +108,51 @@ static ULONGLONG ph_start_t, ph_ring_t;
 static volatile LONG ph_bound;
 static void ph_copy(char *dst, size_t cap, UINT32 src) {
     dst[0] = 0; const char *s = (const char *)(uintptr_t)src; size_t i = 0;
-    if (!s || !readable((uintptr_t)s, 1)) return;
-    for (; i + 1 < cap && readable((uintptr_t)(s + i), 1) && s[i]; i++) dst[i] = s[i];
+    if (!s || !vc_img_readable((uintptr_t)s, 1)) return;
+    for (; i + 1 < cap && vc_img_readable((uintptr_t)(s + i), 1) && s[i]; i++) dst[i] = s[i];
     dst[i] = 0;
 }
 enum { PW_RING, PW_RING_STOP, PW_NEW, PW_SPEAKER, PW_LINE, PW_START, PW_ABORT, PW_COUNT };
-static DNatFn ph_real[PW_COUNT];
+static VcNative ph_real[PW_COUNT];
 #define PH_ARGS(c) ((const UINT32 *)(c)->args)
-static void __cdecl ph_w_ring(DNatCtx *c) { if (c->argc >= 1) ph_ring_id = (int)PH_ARGS(c)[0]; ph_ring_req = 1; ph_real[PW_RING](c); }
-static void __cdecl ph_w_ring_stop(DNatCtx *c) { ph_ring_req = -1; ph_real[PW_RING_STOP](c); }
-static void __cdecl ph_w_new(DNatCtx *c) {
+static void __cdecl ph_w_ring(VcNativeCtx *c) { if (c->argc >= 1) ph_ring_id = (int)PH_ARGS(c)[0]; ph_ring_req = 1; ph_real[PW_RING](c); }
+static void __cdecl ph_w_ring_stop(VcNativeCtx *c) { ph_ring_req = -1; ph_real[PW_RING_STOP](c); }
+static void __cdecl ph_w_new(VcNativeCtx *c) {
     ph_nlines = 0; ph_started = 0; ph_last = -2; memset(ph_spk, 0, sizeof ph_spk); ph_real[PW_NEW](c);
 }
-static void __cdecl ph_w_speaker(DNatCtx *c) {
+static void __cdecl ph_w_speaker(VcNativeCtx *c) {
     if (c->argc >= 3) { UINT32 i = PH_ARGS(c)[0]; if (i < PH_SPK) { ph_spk[i].ped = PH_ARGS(c)[1]; ph_copy(ph_spk[i].voice, sizeof ph_spk[i].voice, PH_ARGS(c)[2]); } }
     ph_real[PW_SPEAKER](c);
 }
-static void __cdecl ph_w_line(DNatCtx *c) {
+static void __cdecl ph_w_line(VcNativeCtx *c) {
     if (c->argc >= 2 && ph_nlines < PH_LINES) { ph_line[ph_nlines].spk = (int)PH_ARGS(c)[0]; ph_copy(ph_line[ph_nlines].ctx, sizeof ph_line[0].ctx, PH_ARGS(c)[1]); ph_nlines++; }
     ph_real[PW_LINE](c);
 }
-static void __cdecl ph_w_start(DNatCtx *c) { ph_started = 1; ph_last = -2; ph_start_t = GetTickCount64(); ph_real[PW_START](c); }
-static void __cdecl ph_w_abort(DNatCtx *c) { ph_abort = 1; ph_real[PW_ABORT](c); }
-static const struct { const char *name; DNatFn mine; } ph_wrap[PW_COUNT] = {
+static void __cdecl ph_w_start(VcNativeCtx *c) { ph_started = 1; ph_last = -2; ph_start_t = GetTickCount64(); ph_real[PW_START](c); }
+static void __cdecl ph_w_abort(VcNativeCtx *c) { ph_abort = 1; ph_real[PW_ABORT](c); }
+static const struct { const char *name; VcNative mine; } ph_wrap[PW_COUNT] = {
     { "START_CUSTOM_MOBILE_PHONE_RINGING", ph_w_ring }, { "STOP_MOBILE_PHONE_RINGING", ph_w_ring_stop },
     { "NEW_SCRIPTED_CONVERSATION", ph_w_new }, { "ADD_NEW_CONVERSATION_SPEAKER", ph_w_speaker },
     { "ADD_LINE_TO_CONVERSATION", ph_w_line }, { "START_SCRIPT_CONVERSATION", ph_w_start },
     { "ABORT_SCRIPTED_CONVERSATION", ph_w_abort } };
 static uint32_t ph_hash[PW_COUNT];
-static void *__stdcall ph_lookup(uint32_t hash) {          /* replaces the binder's call to 0x86FCE0 */
-    void *f = dn_lookup(hash);
+static VcNative __stdcall ph_lookup(uint32_t hash) {          /* replaces the binder's call to 0x86FCE0 */
+    VcNative f = vc_native(hash);
     if (f) for (int i = 0; i < PW_COUNT; i++) if (ph_hash[i] == hash) {
-        if (!ph_real[i]) ph_real[i] = (DNatFn)f;
-        if (ph_real[i] == (DNatFn)f) { InterlockedIncrement(&ph_bound); return (void *)ph_wrap[i].mine; }
+        if (!ph_real[i]) ph_real[i] = f;
+        if (ph_real[i] == f) { InterlockedIncrement(&ph_bound); return ph_wrap[i].mine; }
     }
     return f;
 }
-#ifndef DN_TEST
 static void ph_hook(void) {
     const uintptr_t site = VC_VA(0x86E508);
-    if (!bytes_eq(0x86E508 - 1, "57 E8 ?? ?? ?? ?? 8B D8 85 DB 75 17") || site + 5 + *(int32_t *)(site + 1) != VC_VA(DN_LOOKUP)) {
+    if (!vc_img_match(0x86E508 - 1, "57 E8 ?? ?? ?? ?? 8B D8 85 DB 75 17") || site + 5 + *(int32_t *)(site + 1) != VC_VA(VC_NATIVE_LOOKUP)) {
         llog("speaker: script native binder not as expected - phone ring and caller lines stay off the controller"); return;
     }
-    for (int i = 0; i < PW_COUNT; i++) if (!(ph_hash[i] = dn_hash_of(ph_wrap[i].name))) { llog("speaker: no hash for %s - phone off", ph_wrap[i].name); return; }
-    DWORD old; VirtualProtect((void *)(site + 1), 4, PAGE_EXECUTE_READWRITE, &old);
-    *(int32_t *)(site + 1) = (int32_t)((uintptr_t)ph_lookup - (site + 5));
-    VirtualProtect((void *)(site + 1), 4, old, &old); FlushInstructionCache(GetCurrentProcess(), (void *)site, 5);
+    for (int i = 0; i < PW_COUNT; i++) if (!(ph_hash[i] = vc_native_id(ph_wrap[i].name))) { llog("speaker: no hash for %s - phone off", ph_wrap[i].name); return; }
+    if (!vc_patch_branch(site, 0xE8, (const void *)ph_lookup)) { llog("speaker: script native binder not writable - phone off"); return; }
     llog("speaker: script native binder hooked at %08X (phone ring + conversation lines observed)", (unsigned)site);
 }
-#endif
 static int ph_is_caller(int line) {
     if (line < 0 || line >= ph_nlines) return 0;
     int s = ph_line[line].spk; if (s < 0 || s >= PH_SPK || !ph_spk[s].voice[0]) return 0;
@@ -198,36 +194,26 @@ static void ph_frame(void) {
 #define HB_WAV "vc/heartbeat.wav"
 #define HB_PAD_GAIN 1.68f       /* +4.5 dB: the old pad beat's loudness (-15.2 LUFS; the file is -19.7) */
 #define HB_HAPTIC_GAIN 0.55f    /* the old beat's energy below 1 kHz at the old 0.8 (this beat is bass-heavier) */
-typedef struct { UINT32 Flags, AudioBytes; const BYTE *pAudioData; UINT32 PlayBegin, PlayLength, LoopBegin, LoopLength, LoopCount; void *pContext; } XBuf;
-typedef struct { void *pCurrentBufferContext; UINT32 BuffersQueued; UINT64 SamplesPlayed; } XState;
-#define VCALL(o, slot, T) ((T)(*(void ***)(o))[slot])
 static void *hb_tv_voice; static volatile LONG x_tv_ready; static Ds5Sample *hb_wav;
 static DWORD WINAPI x_tv_thread(LPVOID _) {
     (void)_; CoInitializeEx(NULL, COINIT_MULTITHREADED);
-    HMODULE xa = LoadLibraryExW(L"xaudio2_9.dll", NULL, 0x800); if (!xa) xa = LoadLibraryExW(L"xaudio2_8.dll", NULL, 0x800);
-    HRESULT (__stdcall *cr)(void **, UINT32, UINT32) = xa ? (void *)GetProcAddress(xa, "XAudio2Create") : NULL;
-    void *x = NULL, *mv = NULL, *v = NULL; Sleep(4000);
-    if (!hb_wav || !cr || FAILED(cr(&x, 0, 1)) || !x) { llog("heartbeat: no XAudio2 or no sound for the PC/TV output"); return 0; }
+    void *x = NULL, *v = NULL; Sleep(4000);
+    if (!hb_wav || !(x = vc_xa_engine())) { llog("heartbeat: no XAudio2 or no sound for the PC/TV output"); return 0; }
     WAVEFORMATEX f = { 1 /* PCM */, (WORD)hb_wav->channels, 48000, 48000u * 2u * hb_wav->channels, (WORD)(2 * hb_wav->channels), 16, 0 };
-    HRESULT hr = VCALL(x, 7, HRESULT (__stdcall *)(void *, void **, UINT32, UINT32, UINT32, LPCWSTR, const void *, int))(x, &mv, 0, 48000, 0, NULL, NULL, 6 /* GameEffects */);
-    if (FAILED(hr) || FAILED(VCALL(x, 5, HRESULT (__stdcall *)(void *, void **, const WAVEFORMATEX *, UINT32, float, void *, const void *, const void *))(x, &v, &f, 0, 2.0f, NULL, NULL, NULL))) {
-        llog("heartbeat: PC/TV voice failed (0x%08lX)", hr); return 0;
+    HRESULT hr = vc_xa_voice(x, 0, 48000, NULL, &f, &v);
+    if (FAILED(hr)) {
+        llog("heartbeat: PC/TV voice failed (0x%08lX)", hr); vc_com_release(x); return 0;
     }
-    VCALL(v, 19, HRESULT (__stdcall *)(void *, UINT32, UINT32))(v, 0, 0);
     hb_tv_voice = v; InterlockedExchange(&x_tv_ready, 1);
     llog("heartbeat: PC/TV output ready (default device)");
     return 0;
 }
 static void hb_beat(void) {
-    float sfx = readable(VC_VA(0x1160CAC), 4) ? (float)x_clamp(*(int32_t *)VC_VA(0x1160CAC), 0, 10) / 10.f : 1.f;   /* PREF_SFX_VOLUME 0-10 */
+    float sfx = vc_img_readable(VC_VA(0x1160CAC), 4) ? (float)x_clamp(*(int32_t *)VC_VA(0x1160CAC), 0, 10) / 10.f : 1.f;   /* PREF_SFX_VOLUME 0-10 */
     void *v = hb_tv_voice;
-    if (v && x_tv_ready && hb_wav) {
-        XState s; memset(&s, 0, sizeof s); VCALL(v, 25, void (__stdcall *)(void *, XState *, UINT32))(v, &s, 0);
-        if (!s.BuffersQueued) {
-            XBuf b = { 0x40, hb_wav->frames * 2u * hb_wav->channels, (const BYTE *)hb_wav->pcm, 0, 0, 0, 0, 0, NULL };
-            VCALL(v, 12, HRESULT (__stdcall *)(void *, float, UINT32))(v, hb_tv_vol * sfx, 0);
-            VCALL(v, 21, HRESULT (__stdcall *)(void *, const XBuf *, const void *))(v, &b, NULL);
-        }
+    if (v && x_tv_ready && hb_wav && !vc_xa_queued(v)) {
+        VC_COM(v, 12, HRESULT (__stdcall *)(void *, float, UINT32))(v, hb_tv_vol * sfx, 0);          /* SetVolume */
+        vc_xa_submit(v, hb_wav->pcm, hb_wav->frames * 2u * hb_wav->channels, VC_XA_END_OF_STREAM);
     }
     if (hb_haptic) mx_play(HB_WAV, MX_IMPACT, HB_HAPTIC_GAIN, 1.f);
     mx_spk_stop(3); mx_spk_play(3, HB_WAV, HB_PAD_GAIN, 0);          /* restart: beats never overlap (floor below) */
@@ -237,7 +223,7 @@ static void hb_beat(void) {
 static void x_frame(void) {
     static ULONGLONG last_cop, hb_next; static int sr_logged, hb_logged;
     ULONGLONG now = GetTickCount64();
-    int live = g_ready && C.enabled && G.ped && dn_bind();
+    int live = g_ready && C.enabled && G.ped && vc_natives_ready();
     mx_spkvol = live && G.paused ? 0.f : ca_spk_vol;                 /* the pause menu silences the pad speaker */
     if (!live) { if (mx_spk_busy(0)) mx_spk_stop(0); return; }
     ph_frame();
@@ -268,9 +254,7 @@ static void x_init(void) {
     mx_spkvol = ca_spk_vol;
     hb_wav = hb_on ? ds5_sample(HB_WAV) : NULL;
     if (hb_on) { HANDLE h = CreateThread(NULL, 0, x_tv_thread, NULL, 0, NULL); if (h) CloseHandle(h); }
-#ifndef DN_TEST
     ph_hook();
-#endif
     llog("speaker: wanted music %d, siren %d (full <= 5 m, gone at %.0f m), phone ring %d, caller lines %d, heartbeat %d (<= %d %%), volume %d%%",
          wm_on, sr_on, sr_range, ph_ring_on, ph_lines_on, hb_on, hb_pct, (int)(ca_spk_vol * 100));
 }

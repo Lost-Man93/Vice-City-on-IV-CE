@@ -1147,23 +1147,18 @@ L_000b50:
 L_000ba6:
     Push_1
     Return 0 1
-    Jump @L_000bd3
 L_000baf:
     Push_2
     Return 0 1
-    Jump @L_000bd3
 L_000bb8:
     Push_2
     Return 0 1
-    Jump @L_000bd3
 L_000bc1:
     Push_1
     Return 0 1
-    Jump @L_000bd3
 L_000bca:
     Push_1
     Return 0 1
-    Jump @L_000bd3
 L_000bd3:
     Push_1
     Return 0 1

@@ -547,7 +547,6 @@ L_00042e:
     pSet
 L_0005b9:
     Jump @L_00006b
-    Return 0 0
 
 L_0005c1:
     Function 0 6

@@ -15,7 +15,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
     char *slash = strrchr(path, '\\');
     if (!slash || (size_t)(slash - path) + sizeof "\\VCCore.log" > sizeof path)
         return TRUE;
-    strcpy(slash, "\\VCCore.log");                       /* 2026-12-02 consolidation: one log (VCCore.log, appended, prefixed) and one settings file (VCCore.ini) */
+    strcpy(slash, "\\VCCore.log");
     char message[512];
     const char *detail = result == AH_APPLIED
         ? "APPLIED before audio initialization: physical audio heap 126/115 -> 192 MiB (both RAM branches).\n"

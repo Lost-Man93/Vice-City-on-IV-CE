@@ -17,7 +17,6 @@ L_00000e:
     CallNative WAIT 1 0
     Call @L_00fa95
     Jump @L_00000e
-    Return 0 0
 
 L_000027:
     Function 0 6

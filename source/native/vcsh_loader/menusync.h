@@ -16,24 +16,22 @@
  * - value changed anywhere else (the game zeroing/loading its settings) = restored to the current volume. */
 #include <stdlib.h>
 
-#ifndef MS_PREFS   /* test.c points these at its own simulated game */
 #define MS_PREFS      0x1160C48u
 #define MS_SCREEN     0x1160C40u
-#endif
 #define MS_PREF_ID    28
 #define MS_MAXPOS     20
 
 static int ms_entry_ok(uintptr_t entry, uint32_t id, const char *name) {
-    if (!readable(VC_VA(entry), 8)) return 0;
+    if (!vc_img_readable(VC_VA(entry), 8)) return 0;
     const uint32_t *e = (const uint32_t *)VC_VA(entry); size_t n = strlen(name) + 1;   /* e[1]: live pointer */
-    return e[0] == id && readable(e[1], n) && !memcmp((const char *)(uintptr_t)e[1], name, n);
+    return e[0] == id && vc_img_readable(e[1], n) && !memcmp((const char *)(uintptr_t)e[1], name, n);
 }
 static int ms_verify(void) {
     return ms_entry_ok(0xF8DD48 + MS_PREF_ID * 8, MS_PREF_ID, "PREF_BASS") &&
            ms_entry_ok(0xF8D8C0, 7, "SCR_AUDIO") && ms_entry_ok(0xF8DA68, 60, "SCR_TAUDIO") &&
-           bytes_eq(0x8B5966, "B9 A5 00 00 00 BF 48 0C 16 01 F3 AB") &&                       /* zero all prefs */
-           bytes_eq(0x8B97DB, "B9 A5 00 00 00 8D 74 24 14 BF 48 0C 16 01 F3 A5") &&             /* load all prefs */
-           bytes_eq(0x8BB33F, "A1 40 0C 16 01 83 C4 04 8D 04 40 8B 04 C5 A0 33 9D 01");          /* screens[current] */
+           vc_img_match(0x8B5966, "B9 A5 00 00 00 BF 48 0C 16 01 F3 AB") &&                       /* zero all prefs */
+           vc_img_match(0x8B97DB, "B9 A5 00 00 00 8D 74 24 14 BF 48 0C 16 01 F3 A5") &&             /* load all prefs */
+           vc_img_match(0x8BB33F, "A1 40 0C 16 01 83 C4 04 8D 04 40 8B 04 C5 A0 33 9D 01");          /* screens[current] */
 }
 static int ms_pos_of(int pct) { int p = (pct + 2) / 5; return p < 0 ? 0 : p > MS_MAXPOS ? MS_MAXPOS : p; }
 

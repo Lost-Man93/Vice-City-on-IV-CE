@@ -1,116 +1,86 @@
 # Advanced Vice City Next Gen
 
-**Tommy Vercetti's 1986 Vice City, played inside GTA IV: The Complete Edition.** The whole city and
-the whole story, running on GTA IV's lighting, physics and Euphoria, with HD community art, the
-activities and dialogue restored as native scripts, a native Vice City HUD, native PlayStation 5
-DualSense support, and a wearable parachute.
+**Vice City, its city and its story, inside GTA IV: The Complete Edition.** No downgrade, no Games for Windows Live, no .NET, and your `GTAIV.exe` is never replaced.
 
-**Build 2026-12-12** (12 December 2026).
+**Final release, build 2026-12-14.** Download it from [Releases](https://github.com/Lost-Man93/Vice-City-on-IV-CE/releases) or from [Nexus Mods](https://www.nexusmods.com/gta4/mods/1887).
 
-No downgrade. No Games for Windows Live. No .NET runtime. It installs onto a clean, current
-**GTA IV: The Complete Edition 1.2.0.59** and leaves your `GTAIV.exe` alone.
+> [!IMPORTANT]
+> **Start a new game.** Saves from earlier builds do not work with this release.
 
-> **You need your own copy of GTA IV: The Complete Edition 1.2.0.59.** The game is not in this
-> download, and no part of the retail game is redistributed here.
+> [!NOTE]
+> The Pole Position dancers are nude. This mod is for adults.
 
-Windows and Linux use the same download. Steam and the Rockstar Launcher ship the same `GTAIV.exe`. On Windows that program is loaded at a different address each time, and these plugins follow it. There is no separate Windows patch and no separate Linux patch.
+## Which edition?
 
-This repository is the authored source of both editions. The source snapshot is [`source/`](source/). [`source/BUILDING.md`](source/BUILDING.md) is the build procedure. From a clone:
+Both have the same city, missions, vehicles, audio and scripts, and share saves. Only the way the picture is drawn differs.
+
+| | **64 bit** | **32 bit** |
+|---|---|---|
+| Best for | Most players | Anyone who wants a single process and no `.exe` files |
+| Picture | Drawn by a separate 64-bit program (DXVK 3.2.1, Vulkan) | Drawn by the game itself (DXVK 3.2.1, Vulkan) |
+| Upscaling | DLSS, XeSS or FSR, chosen for your card | None |
+| Frame generation | Included, off by default | None |
+| Extra texture memory | 1,024 MiB | 256 to 512 MiB, adjusted as you play by VCBudget 2 |
+| Files | 359 | 333 |
+| Download | `AVCNG64BIT-FINAL-2026-12-14.zip`, 8.6 GB | `AVCNG32BIT-FINAL-2026-12-14.zip`, 8.4 GB |
+
+**If you are not sure, take 64 bit.** GTA IV itself stays a 32-bit program in both.
+
+## What you need
+
+- Your own **GTA IV: The Complete Edition 1.2.0.59**, run once to the main menu. The game is not included.
+- A 64-bit system and a Vulkan 1.3 graphics card that meets [DXVK's driver requirements](https://github.com/doitsujin/dxvk/wiki/Driver-support).
+- Windows: Visual C++ Redistributable **x86**, and also **x64** for the 64 bit edition.
+- Linux and Steam Deck: a current Proton, and the launch option `WINEDLLOVERRIDES="dinput8=n,b" %command%`
+- About 30 GB free while installing.
+
+## Install
+
+1. Back up your game folder and your saves (`Documents\Rockstar Games\GTA IV\Profiles`).
+2. Download **every part** of one edition from [Releases](https://github.com/Lost-Man93/Vice-City-on-IV-CE/releases) into one folder, then open the `.001` file with [7-Zip](https://www.7-zip.org/). Windows' own unzip cannot open split files. Nexus has each edition as one zip.
+3. Copy everything inside `release` next to `GTAIV.exe`.
+4. In the display settings, leave **Graphics API** on **Vulkan** and **Anti-aliasing** **Off**.
+5. Start a new game. **F7** opens the Vice City menu.
+
+GitHub's automatic *Source code* downloads are not the mod.
+
+## What's in it
+
+- **Vice City, whole.** The city and its story on GTA IV's lighting, physics and Euphoria, plus the Everglades and Gator Keys, with HD vehicles, characters and interiors.
+- **Things to do.** 35 rampages, hidden packages, business income, pizza throws, shop hold-ups, food counters, the shooting range, stunt bonuses, 154-item completion and the Vice City stats page.
+- **Street life.** District pedestrians and traffic, parked cars, gang territories that follow the story, Ken Rosenberg's office and the Pole Position club.
+- **A new wanted response.** Vice Squad Cheetahs from 3 stars, Enforcers from 4, FBI Ranchers from 5, and the army with the Rhino and the Hunter at 6. Levels drop once the police lose sight of you.
+- **Sound.** 62 restored mission lines across 13 missions, activity voices, chase and death music, thunder, and seven text languages.
+- **Driving and gear.** Handling tuned per vehicle, an indestructible Rhino, Skimmer water take-off, motorcycle helmets, tuned weapons and a wearable parachute.
+- **HUD and menu.** A native Vice City HUD and an F7 menu in pink and black. No ScriptHook, no .NET.
+- **DualSense.** Over USB and Bluetooth: adaptive triggers, haptics, a speaker siren and heartbeat, and a health and police light bar.
+- **Small touches.** Paper and leaves that blow through the streets, water droplets on the camera without screen blood, and street lamps that stay lit in the distance.
+
+## New in this release
+
+- All 96 game scripts cleaned: 255 KB of code that could never run is gone.
+- Fixed the crash when the wanted level rose.
+- Tidied VCCore and the renderer. VCCore is 120 KB smaller.
+- DXVK 3.2.1 in both editions.
+- 32 bit: VCBudget 2. It now raises and lowers texture memory in steps, measures free memory correctly on current Wine, and no longer drops a large part of the city at once when memory gets tight.
+
+## Source
+
+[`source/`](source/) holds the code for both editions; [`source/BUILDING.md`](source/BUILDING.md) explains how to build it. Check a clone with:
 
 ```sh
 python3 -I source/tools/verify_source.py
 ```
 
-That checks the 2026-12-12 source tree against `source/SHA256SUMS.txt`. GitHub's automatic *Source code* buttons are a snapshot of this repository. They are not the mod.
+## Checksums
 
-The install download has no source archive. Each edition is one zip on Nexus:
-
-- `AVCNG64BIT-2026-12-12.zip`
-- `AVCNG32BIT-2026-12-12.zip`
-
-`SHA256SUMS.txt` inside the extracted `release` folder checksums every installed file. The archive checksums are in [Download and extract](#download-and-extract).
-
----
-
-## Which edition?
-
-Both editions contain the same city, missions, vehicles, characters, audio and scripts. They differ only in how the picture is drawn.
-
-| | **64 bit** | **32 bit** |
+| File | Bytes | SHA-256 |
 |---|---|---|
-| Graphics | A separate 64-bit process draws the game through DXVK 3.2.1 and Vulkan | The game draws its own picture through DXVK 3.2, in its own process |
-| Upscaling | Automatic **DLSS** on RTX cards, **XeSS** on Intel, **FSR** on everything else | None |
-| Frame generation | Included. The switch ships off | None |
-| Texture headroom | Larger streaming budget and a separate pool for big texture sets | VCBudget adds 256 MiB and turns that extra off if memory gets tight |
-| CPU | The game thread can use more than one core | The same |
-| 64-bit files | 9 | none. Every file is 32-bit, like GTA IV itself |
-| Files | 359 | 333 |
-| Readme | [README-64.md](README-64.md) | [README-32.md](README-32.md) |
-| Download | `AVCNG64BIT-2026-12-12.zip` | `AVCNG32BIT-2026-12-12.zip` |
-
-**Take the 64 bit edition if your system can run it.** It is the full build: DLSS, XeSS, FSR, optional frame generation, and more texture headroom. The graphics driver stays out of the game's 32-bit address space.
-
-**Take the 32 bit edition** to run a single process with no 64-bit files in the folder. It has no DLSS, XeSS, FSR, or frame generation. VCCore still lets the game thread use more than one core, and VCBudget adds texture memory so the city does not unload.
-
-GTA IV itself is a 32-bit program in **both** editions. Neither replaces `GTAIV.exe`.
-
----
-
-## Download and extract
-
-1. Download the edition you want.
-2. Extract it. You get a folder named **`release`**.
-3. Copy everything inside it next to `GTAIV.exe`. Do not replace `GTAIV.exe`.
-
-On Nexus each edition is one zip. A GitHub release of the same archive is that zip split into numbered parts, because one GitHub file has to stay under 2 GB. Open the `.001` file with 7-Zip. The joined bytes are the Nexus zip.
-
-### Checksums
-
-| File | SHA-256 | Bytes |
-|---|---|---|
-| `AVCNG64BIT-2026-12-12.zip` | `477a749a8c1c7c03faf0579f58f1868684a10884b465a71c80f8b71c0baa025e` | 8,615,815,906 |
-| `AVCNG32BIT-2026-12-12.zip` | `3087dbdb85d04cbd51e4837a7cc547260eb9fb262cc56ce99ce2238dfd5a9653` | 8,404,841,094 |
-
----
-
-## What you need
-
-- **GTA IV: The Complete Edition 1.2.0.59**, installed, updated, and run once to the main menu. A Steam copy and a Rockstar Launcher copy are the same program.
-- A **64-bit operating system** and a **Vulkan 1.3** GPU with a driver that meets [DXVK 3.2's requirements](https://github.com/doitsujin/dxvk/wiki/Driver-support). The game is a 32-bit program, so it needs your driver's 32-bit Vulkan support.
-- About **30 GB free** while installing, besides the download and your backups.
-- **Windows:** the Microsoft Visual C++ Redistributable. **x86** for both editions, and **x64** as well for the 64 bit edition.
-- **Linux and Steam Deck:** a current Proton. Use a 64-bit WoW64 prefix if you configure Wine yourself. That lets the 32-bit game use its full 4 GB.
-
-**Back up your saves** (`Documents\Rockstar Games\GTA IV\Profiles`) before installing.
-
----
-
-## After installing
-
-- In **Settings → Display**, leave **Graphics API** on **Vulkan** and set **Anti-aliasing** to **Off**.
-- On Proton or Wine, set `WINEDLLOVERRIDES="dinput8=n,b" %command%`
-- **F7** opens the Vice City menu.
-- The full option list is in the `README.md` inside the release you downloaded.
-
----
-
-## What's in it
-
-- **Vice City's city and story**, plus the Everglades and Gator Keys, HD vehicles, characters and interiors, and a photoreal texture pass.
-- **Native activities:** 35 rampages, hidden packages, business income, pizza throws, shop hold-ups, food counters, the shooting range, stunt bonuses, 154-item completion, and the Vice City stats page.
-- **2002 street life:** district pedestrians, traffic and parked cars, gang territories that follow the story, wanted levels that drop once the police lose sight of you, Vice Squad chases, real-size vehicles, Ken Rosenberg's office, and Pole Position.
-- **62 restored mission lines across 13 missions**, activity voices, chase and death music, and seven text languages.
-- **Driving and gear:** per-vehicle handling tuned toward the real vehicle each model represents, rollover tuning for the Sentinel XS, Mesa Grande and Hotring Racer, an indestructible Rhino, Skimmer water takeoff, motorcycle helmets, tuned weapons, and a wearable parachute.
-- **A native Vice City HUD and F7 menu** in pink and black. No ScriptHook .NET, and no .NET runtime.
-- **Native DualSense** over USB and Bluetooth: adaptive triggers, haptics, speaker siren and heartbeat, and a health and police light bar.
-- **Water droplets without screen blood.** World blood decals stay. Distant street lamps are no longer cut off at 300 metres.
-
----
+| `AVCNG64BIT-FINAL-2026-12-14.zip` | 8,615,696,965 | `34175ad56eadfac8ee9c76ceb2266f184a1a1f001dbb9f9ee43205ed74ded091` |
+| `AVCNG32BIT-FINAL-2026-12-14.zip` | 8,404,725,394 | `2eb4dfd61d7c52889e5630497c073056de406cfae22d70afbf2c144a5180c033` |
 
 ## Credits
 
-This package builds on Revolution Team's Vice City conversion, Kn4ckers' Complete Edition adaptation, and a large body of community art, alongside FusionFix, DXVK, DLSS-IV and the other projects named in `CREDITS.md`, which ships inside both editions. Vice City, GTA IV and their assets belong to Rockstar Games. Nothing of theirs is redistributed here.
+This mod builds on Revolution Team's Vice City NextGen Edition, Kn4ckers' Complete Edition version, and the work of many modders and artists, with FusionFix, DXVK and DLSS-IV. `CREDITS.md` in each download names everyone. AI tools were used for part of the programming and the texture work.
 
-Unofficial fan project. Not affiliated with Rockstar or Take-Two.
-
-`source/` is the authored source for both editions. The 32-bit plugin VCBudget is [`source/native/vcbudget`](source/native/vcbudget). The 64-bit renderer is [`source/native/vcrender`](source/native/vcrender) and [`source/native/paired-dlssiv`](source/native/paired-dlssiv).
+Unofficial fan project, not affiliated with Rockstar Games or Take-Two.

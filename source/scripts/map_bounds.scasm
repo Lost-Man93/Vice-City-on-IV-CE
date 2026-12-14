@@ -498,7 +498,6 @@ L_00060e:
     Call @L_0006e7
 L_000613:
     Jump @L_000188
-    Return 0 0
 
 L_00061b:
     Function 0 6

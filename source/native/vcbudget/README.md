@@ -1,19 +1,31 @@
-# VCBudget
+# VCBudget 2
 
-32-bit edition only. `VCBudget.asi` runs inside the game process and adds 256 MiB to GTA IV's texture budget, because that edition does not load VCRender. It turns the extra off if unmapped space drops under 600 MiB or the largest free gap drops under 200 MiB, and turns it back on after that recovers. Those limits are `VCBudget.ini` beside the plugin.
+32-bit edition only. GTA IV's own limit on texture memory is too low for this city. The 64-bit edition raises it from
+VCRender; here the graphics driver shares the game's 32-bit address space, so `VCBudget.asi` measures that space and moves
+the extra in 64 MiB steps. It redirects 13 calls to one engine routine and changes nothing else. If another plugin,
+such as VCRender, already owns those calls, it leaves them alone.
 
-If `plugins/VCRender.asi` is present and `[VCRender] Enabled` is not 0, this plugin leaves the engine calls alone.
+| Free address space | What it does |
+|---|---|
+| 1,100 MiB or more, largest gap 400 | adds a step after five good samples, up to 512 MiB |
+| between | holds |
+| under 700 MiB, or gap under 250 | gives one step back per sample |
+| under 450 MiB, or gap under 128 | gives everything back |
 
-The 64-bit edition does not ship `VCBudget.asi` or `VCBudget.ini`.
+It starts at +256 MiB. All limits are in `VCBudget.ini`. The decisions are in `budget_policy.h`, which has no Windows calls.
 
-Build with Zig 0.15.2:
+Free space is what `VirtualQuery` calls free, less what Linux has mapped there. Wine does not see the host graphics
+driver's mappings, and Wine 11 holds its free space as no-access reservations, so neither view is enough alone.
+
+Build with Zig 0.15.2, from this folder:
 
 ```sh
 zig cc -target x86-windows-gnu -shared -O2 -s -o VCBudget.asi vcbudget.c ../vccore/vc_image.c
 ```
 
-The link writes the clock into the COFF timestamp and again in `.buildid`. Set both to 0 afterwards, which is what `tools/build_native.py` does for VCCore, and the file no longer depends on the clock. Two builds then match.
+The linker writes the time in two places. With both set to 0, two builds are identical:
+`852de66fb3031915aaf191783ca33992259f6b1027d5761a1a0e7beae195d5ba`, 27,648 bytes.
 
-It finds `GTAIV.exe` through `../vccore/vc_image.c`, the same check VCCore uses, so it works wherever Windows loads the game (see that file). Until 2026-12-06 it required the game at `0x00400000`, which only Wine and Proton give, and so it did nothing on Windows.
-
-These sources build `ab853883d8f19524b38d11d615f1a85191f572eea8711a396dd773f0271ee325` (26624 bytes, 2026-12-06, timestamps cleared; repeat build identical). That build also keeps the maps buffer when `realloc` fails, and then uses VirtualQuery. The December 5 32-bit package ships the earlier `930a27933fb8450b3d4e2ca58fce496bcdd67144b0b44f2b940985ae00db0896` (21504 bytes), which accepts only `0x00400000`; its source is `local/aslr-2026-12-06/before/src/native/vcbudget/vcbudget.c`. The any-base build before this allocation fix was `257036aa45daba141e9ec4e91b1f62fe78f1760318ef5dfcac1844089435d047`.
+Tests: `tests/policy_test.c` is a normal program (build with `-UNDEBUG`). `tests/plugin_test.c` runs the plugin code
+against a stand-in for the engine routine; build it with `-DVC_IMAGE_TESTING` and `../../vccore/vc_image.c`, set the
+large-address-aware flag, and start it under Wine with `tests/run.py`.

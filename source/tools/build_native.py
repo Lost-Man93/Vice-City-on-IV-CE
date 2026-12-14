@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Advanced Vice City Next Gen's current project-native modules without reading or installing a game.
+"""Build VCANGCE's current project-native modules without reading or installing a game.
 
 Requires Python 3.9+ and Zig 0.13.0. All intermediate and compiled files stay
 under --out; sources and bundled dependencies are read only.
@@ -16,8 +16,6 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("vccore",)   # ScriptHook.dll is no longer shipped (2026-12-02); still buildable as a legacy module
-LEGACY_MODULES = ("vcmusic", "vcmemory", "vcsh_loader", "vcaudioheap", "scripthook")
 # Object order equals the maintained project build, so outputs match the release bytes.
 CORE_MODULES = (("vcaudioheap", "vcaudioheap.c"), ("vccutscene", "vccutscene.c"),
                 ("vcapc", "vcapc.c"), ("vcloading", "vcloading.c"),
@@ -26,6 +24,8 @@ CORE_MODULES = (("vcaudioheap", "vcaudioheap.c"), ("vccutscene", "vccutscene.c")
 
 def run(command):
     result = subprocess.run(command, capture_output=True, text=True)
+    if result.stderr and "--show-warnings" in sys.argv:
+        print(result.stderr, file=sys.stderr)
     if result.returncode:
         raise RuntimeError("Command failed: " + subprocess.list2cmdline(command) +
                            "\n" + result.stdout + result.stderr)
@@ -148,8 +148,7 @@ def build_vcfusion(zig, work):
     inc = ["-I" + str(RAIN / "external/injector/include"),
            "-I" + str(RAIN / "external/injector/safetyhook/include"),
            "-I" + str(RAIN / "external/injector/zydis"),
-           "-I" + str(ROOT / "native/vccore"),
-           "-I" + str(ROOT / "native/scripthook")]
+           "-I" + str(ROOT / "native/vccore")]
     obj = work / "vcfusion.o"
     run([zig, "c++", "-target", "x86-windows-gnu", "-std=c++2b", "-O2",
          "-fms-extensions", "-w", *inc,
@@ -175,8 +174,9 @@ def build_core(base, output, library):
          "-c", str(ROOT / "native/vcaudio/vcaudio.c"), "-o", str(obj)])
     objects.append(obj)
     source = ROOT / "native/vccore"
-    # vc_image.c (2026-12-06): where GTAIV.exe is loaded (Windows ASLR); every module's addresses go through it
-    for filename in ("vclitter.c", "vclitter_logic.c", "vclitter_sha256.c", "vclitter_integrity.c", "vccore.c", "vc_image.c"):
+    # shared by every module: where GTAIV.exe is (vc_image), natives/frame call/player (vc_game), VCCore.ini (vc_profile)
+    for filename in ("vclitter.c", "vclitter_logic.c", "vclitter_sha256.c", "vclitter_integrity.c", "vccore.c", "vc_image.c",
+                     "vc_game.c", "vc_profile.c"):
         obj = work / (Path(filename).stem + ".o")
         run([*base, "-fno-common", "-I" + str(source), "-c", str(source / filename), "-o", str(obj)])
         objects.append(obj)
@@ -203,48 +203,16 @@ def build(args):
             "native", "dependencies", "tools", "scripts", "docs"):
         raise ValueError("Choose a build output directory outside the source directories")
     output.mkdir(parents=True, exist_ok=True)
-    chosen = MODULES if args.module == "all" else (args.module,)
-    library = None
-    report = {"compiler_version": version, "target": "x86-windows-gnu",
-              "pe_coff_timestamp": 0, "modules": {}}
-    if any(module in chosen for module in ("vcsh_loader", "vccore")):
-        library, report["opus"] = build_opus(compiler, output, args.jobs)
+    library, opus = build_opus(compiler, output, args.jobs)
     base = [compiler, "cc", "-target", "x86-windows-gnu", "-O2",
             "-Wall", "-Wextra", "-Wno-misleading-indentation"]
-    for module in chosen:
-        source = ROOT / "native" / module
-        extra = []
-        if module == "vccore":
-            target = build_core(base, output, library)
-            name = target.name
-        elif module == "vcmusic":
-            name, inputs = "VCMusic.asi", [source / "vcmusic.c", ROOT / "native/vcaudio/vcaudio.c", ROOT / "native/vccore/vc_image.c"]
-            flags = ["-I" + str(ROOT / "native/vccore"), "-I" + str(ROOT / "dependencies/minimp3-48e3a08")]
-            extra = ["-lole32"]
-        elif module == "vcmemory":
-            name, inputs = "VCMemory.asi", [source / "vcmemory.c"]
-            flags, extra = [], ["-lpsapi"]
-        elif module == "vcsh_loader":
-            name, inputs = "VCScriptHook.asi", [source / "vcsh_loader.c", ROOT / "native/vccore/vc_image.c"]
-            flags = ["-I" + str(ROOT / "dependencies/opus-1.6/include"), "-I" + str(ROOT / "native/vccore")]
-            extra = [str(library), "-lsetupapi", "-lhid", "-lole32", "-lwinmm"]
-        elif module == "scripthook":
-            name, inputs = "ScriptHook.dll", [source / "vcsh.c", source / "vcsh.def"]
-            flags = []
-        else:
-            name, inputs = "VCAudioHeap.asi", [source / "vcaudioheap.c", ROOT / "native/vccore/vc_image.c"]
-            flags = ["-I" + str(ROOT / "native/vccore")]
-        if module != "vccore":
-            target = output / name
-            command = [*base, *flags, "-shared", "-s", "-o", str(target),
-                       *map(str, inputs), *extra]
-            run(command)
-        normalize_pe_timestamp(target)
-        for suffix in (".lib", ".pdb"):
-            target.with_suffix(suffix).unlink(missing_ok=True)
-        report["modules"][module] = {"file": name, "bytes": target.stat().st_size,
-                                     "sha256": sha256(target)}
-        print(name + " " + sha256(target), flush=True)
+    target = build_core(base, output, library)
+    normalize_pe_timestamp(target)
+    for suffix in (".lib", ".pdb"):
+        target.with_suffix(suffix).unlink(missing_ok=True)
+    report = {"compiler_version": version, "target": "x86-windows-gnu", "pe_coff_timestamp": 0, "opus": opus,
+              "modules": {"vccore": {"file": target.name, "bytes": target.stat().st_size, "sha256": sha256(target)}}}
+    print(target.name + " " + sha256(target), flush=True)
     if args.fixtures:
         report["fixtures"] = []
         for module in ("vcaudioheap", "vccore"):
@@ -263,11 +231,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--zig", default="zig", help="Zig 0.13.0 executable")
     parser.add_argument("--out", default=str(ROOT / "build/native"), help="Build output directory")
-    parser.add_argument("--module", choices=("all", *MODULES, *LEGACY_MODULES), default="all",
-                        help="Default: current VCCore. Legacy IDs build historical standalone ASIs and the old ScriptHook ABI DLL.")
     parser.add_argument("--jobs", type=int, default=4, help="Parallel Opus compiler jobs")
     parser.add_argument("--fixtures", action="store_true",
                         help="Also build isolated audio-heap and VCCore dispatcher fixtures")
+    parser.add_argument("--show-warnings", action="store_true", help="Print the compiler's warnings")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Read-only checkpoint-245 model-order and radio-identity check (stdlib only).
+"""Read-only model-order and radio-identity check (stdlib only).
+
+Saved games refer to models by their place in one list, so the shipped list may only grow at its end.
 
 Default input: the authoring snapshot in ../config/game. --root accepts an
 extracted release or installed game. Reads default.dat, then gta.dat; resolves
@@ -116,26 +118,18 @@ def models(reader):
 
 def check(root, check_game):
     manifest = json.loads((SOURCE / "config/manifest.json").read_text("utf-8"))
-    baseline = json.loads((SOURCE / "config/model-order-224.json").read_text("utf-8"))
+    baseline = json.loads((SOURCE / "config/model-order.json").read_text("utf-8"))
     reader = Reader(root)
     sequence, loaded = models(reader)
-    prefix = [tuple(row) for row in baseline["sequence"]]
-    tail = [tuple(row) for row in manifest["appended_models"]]
-    expected = prefix + tail
+    shipped = [tuple(row) for row in baseline["sequence"]]
     errors = []
-    if sequence_digest(prefix) != baseline["sequence_sha256"]:
-        errors.append("Frozen baseline sequence digest mismatch")
-    if len(prefix) != baseline["count"]:
-        errors.append("Frozen baseline model count mismatch")
-    if len(sequence) != manifest["expected_model_count"]:
-        errors.append("Checkpoint model count mismatch")
-    if sequence_digest(sequence) != manifest["expected_sequence_sha256"]:
-        errors.append("Checkpoint sequence digest mismatch")
+    if len(shipped) != baseline["count"] or sequence_digest(shipped) != baseline["sequence_sha256"]:
+        errors.append("config/model-order.json is damaged")
     if loaded != manifest["loaded_ides"]:
-        errors.append("IDE load list differs from checkpoint 245")
-    mismatch = next((i for i, (a, b) in enumerate(zip(sequence, expected)) if a != b), None)
-    if sequence != expected:
-        errors.append("Model definition sequence differs from posted 224 prefix plus eight appended dancers")
+        errors.append("IDE load list differs from config/manifest.json")
+    mismatch = next((i for i, a in enumerate(shipped) if i >= len(sequence) or a != sequence[i]), None)
+    if mismatch is not None:
+        errors.append("A shipped model definition moved, changed or is missing")
     identities = []
     for row in manifest["files"]:
         data = reader.read(row["path"])
@@ -143,7 +137,7 @@ def check(root, check_game):
         valid = actual == row["sha256"] and data is not None and len(data) == row["bytes"]
         identities.append({"path": row["path"], "sha256": actual, "matches": valid})
         if not valid:
-            errors.append(f"Snapshot identity differs: {row['path']}")
+            errors.append(f"File differs from config/manifest.json: {row['path']}")
     critical = {}
     for name, wanted in baseline["critical_model_indices_zero_based"].items():
         positions = [i for i, (_, model) in enumerate(sequence) if model == name]
@@ -156,15 +150,14 @@ def check(root, check_game):
                     "actual_sha256": None if raw is None else digest(raw),
                     "checked": check_game}
     if check_game and (raw is None or digest(raw) != radio["sha256"] or len(raw) != radio["bytes"]):
-        errors.append("GAME.DAT16 is missing or differs from checkpoint 245")
-    return {"schema": 1, "status": "PASS" if not errors else "FAIL", "root": str(reader.root),
-            "model_count": len(sequence), "posted_224_prefix_count": len(prefix),
-            "prefix_matches": sequence[:len(prefix)] == prefix,
-            "appended_models_match": sequence[len(prefix):] == tail,
+        errors.append("GAME.DAT16 is missing or differs from config/manifest.json")
+    return {"schema": 2, "status": "PASS" if not errors else "FAIL", "root": str(reader.root),
+            "model_count": len(sequence), "shipped_count": len(shipped),
             "sequence_sha256": sequence_digest(sequence), "loaded_ides": loaded,
+            "appended_models": sequence[len(shipped):] if mismatch is None else [],
             "critical_model_indices_zero_based": critical,
             "first_mismatch": None if mismatch is None else {"index_zero_based": mismatch,
-                "expected": expected[mismatch], "actual": sequence[mismatch]},
+                "expected": shipped[mismatch], "actual": sequence[mismatch] if mismatch < len(sequence) else None},
             "file_identities": identities, "radio_game_dat16": radio_result,
             "errors": errors,
             "scope": "Read-only configuration/identity check; no save parsing or gameplay certification. "

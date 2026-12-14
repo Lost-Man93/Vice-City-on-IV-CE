@@ -641,7 +641,6 @@ L_00064e:
     JumpFalse @L_0001a2
 L_000682:
     Jump @L_000064
-    Return 0 0
 
 L_00068a:
     Function 0 6

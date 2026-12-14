@@ -26040,7 +26040,6 @@ L_011984:
     CallNative WAIT 1 0
     Call @L_001d9c
     Jump @L_011984
-    Return 0 0
 
 L_01199d:
     Function 0 5

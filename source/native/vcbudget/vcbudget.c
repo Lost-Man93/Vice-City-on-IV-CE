@@ -1,19 +1,16 @@
-/* 32-bit texture-budget raise for Vice City on GTA IV CE 1.2.0.59.
+/* VCBudget 2 - texture memory for the 32-bit edition of Advanced Vice City Next Gen.
 
-VCRender's budgetStart() is what used to add ExtraTextureMiB. The public 32-bit
-build does not load VCRender, so the engine stays on the quality-table cap
-(about 1,070 MiB at High) and the world unloads into the void. This ASI does
-only that raise, inside the game process, and turns it off if the 32-bit
-address space runs low. It does not start a renderer, an upscaler, or snow.
+GTA IV's quality table holds streaming near 1,070 MiB at High, which is too little for this city: parts
+of it unload in view. The 64-bit edition raises that limit from VCRender, because its graphics driver
+lives in another process. Here the driver, DXVK and the game share one 32-bit address space, so a fixed
+raise is either too small or too much. This plugin measures the space and moves the raise in steps
+(budget_policy.h): up while there is room, down one step at a time when it gets tight, and to nothing in
+an emergency. Stepping down matters: dropping the whole raise at once makes the engine throw out that
+much of the visible city in one go, which version 1 did.
 
-If the 13 call sites already point somewhere else (VCRender got there first),
-this leaves them alone so the extra is not added twice.
-
-2026-12-06: the addresses below are link-time. Windows loads GTAIV.exe 1.2.0.59 at
-a random base (ASLR), from Steam or the Rockstar launcher alike, and this plugin
-used to refuse any base but 0x400000 (and any file name but GTAIV.exe), so it only
-ran under Wine/Proton. vc_image.c (shared with VCCore) now finds the game wherever
-it is; the identity check is the executable's header, not its name or address.
+It redirects the 13 calls to the engine's "video memory available" routine (0x427E40) and nothing else.
+If another plugin already redirected them, it leaves them alone. Addresses are link-time; vc_image.c
+finds GTAIV.exe 1.2.0.59 wherever Windows put it.
 */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -22,6 +19,7 @@ it is; the identity check is the executable's header, not its name or address.
 #include <stdlib.h>
 #include <string.h>
 #include "../vccore/vc_image.h"
+#include "budget_policy.h"
 
 float vcrBudgetExtra = 0.0f;
 uintptr_t vcrAvailTarget = 0x427E40;
@@ -59,10 +57,7 @@ static const uintptr_t kSites[13] = {
 };
 
 static HMODULE g_module;
-static int g_extraMiB = 256;
-static int g_lowMiB = 600;
-static int g_lowGapMiB = 200;
-static volatile LONG g_open;
+static BudgetPolicy g_policy;
 static wchar_t g_logPath[MAX_PATH];
 static wchar_t g_iniPath[MAX_PATH];
 
@@ -91,127 +86,163 @@ static uintptr_t callTarget(uintptr_t site) {
   return site + 5 + (uintptr_t) rel;
 }
 
-/* Linux view of this Wine process. VirtualQuery misses the driver mappings. */
-static int addressRoom(uint64_t *unmapped, uint64_t *gap) {
-  *unmapped = 0;
-  *gap = 0;
-  char exe[MAX_PATH];
-  GetModuleFileNameA(NULL, exe, MAX_PATH);
-  const char *name = strrchr(exe, '\\');
-  name = name ? name + 1 : exe;
-  WIN32_FIND_DATAA fd;
-  HANDLE find = FindFirstFileA("Z:\\proc\\*", &fd);
-  unsigned long pid = 0;
-  if (find != INVALID_HANDLE_VALUE) {
-    do {
-      if (fd.cFileName[0] < '0' || fd.cFileName[0] > '9') continue;
-      char path[80];
-      snprintf(path, sizeof path, "Z:\\proc\\%s\\cmdline", fd.cFileName);
-      HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-      if (f == INVALID_HANDLE_VALUE) continue;
-      char buf[1024]; DWORD n = 0;
-      if (!ReadFile(f, buf, sizeof buf - 1, &n, NULL)) n = 0;
-      CloseHandle(f);
-      buf[n] = 0;
-      for (DWORD i = 0; i < n; i++) if (!buf[i]) buf[i] = ' ';
-      if (strstr(buf, name) && !strstr(buf, "wineserver")) {
-        unsigned long got = strtoul(fd.cFileName, NULL, 10);
-        if (got > pid) pid = got;
-      }
-    } while (FindNextFileA(find, &fd));
-    FindClose(find);
+/* A growing view of one /proc file. The buffer is kept between samples, so measuring memory does not
+   itself churn the address space it measures. */
+static const char *g_proc = "Z:\\proc";   /* the test points this at a prepared copy */
+static char *g_buf;
+static size_t g_cap;
+
+static size_t readFile(const char *path) {
+  HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+  if (f == INVALID_HANDLE_VALUE) return 0;
+  size_t len = 0;
+  for (;;) {
+    DWORD n = 0;
+    if (g_cap - len < 65537) {
+      size_t cap = g_cap ? g_cap * 2 : 1u << 19;
+      char *grown = cap <= (8u << 20) ? (char *) realloc(g_buf, cap) : NULL;
+      if (!grown) { len = 0; break; }   /* a cut-off list would report space that is not free */
+      g_buf = grown;
+      g_cap = cap;
+    }
+    if (!ReadFile(f, g_buf + len, 65536, &n, NULL) || n == 0) break;
+    len += n;
   }
-  if (pid) {
-    char mp[80];
-    snprintf(mp, sizeof mp, "Z:\\proc\\%lu\\maps", pid);
-    HANDLE f = CreateFileA(mp, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-    if (f != INVALID_HANDLE_VALUE) {
-      size_t cap = 1 << 20, len = 0;
-      char *buf = (char *) malloc(cap);
-      /* A failed grow must keep the old block. A truncated maps file would
-         under-count free space, so that path falls through to VirtualQuery. */
-      int complete = buf != NULL;
-      while (complete) {
-        DWORD n = 0;
-        if (len + 65536 > cap) {
-          char *grown = (char *) realloc(buf, cap * 2);
-          if (!grown) { complete = 0; break; }
-          buf = grown;
-          cap *= 2;
-        }
-        if (!ReadFile(f, buf + len, 65536, &n, NULL) || n == 0) break;
-        len += n;
-      }
-      CloseHandle(f);
-      if (!complete) free(buf);
-      else {
-        buf[len < cap ? len : cap - 1] = 0;
-        const uint64_t top = 0x100000000ull;
-        uint64_t prev = 0x10000;
-        for (char *line = buf; line && *line; ) {
-          char *next = strchr(line, '\n');
-          if (next) *next++ = 0;
-          char *dash = strchr(line, '-');
-          if (dash) {
-            uint64_t a = strtoull(line, NULL, 16), b = strtoull(dash + 1, NULL, 16);
-            if (a < top) {
-              if (b > top) b = top;
-              if (a > prev) {
-                uint64_t g = a - prev;
-                *unmapped += g;
-                if (g > *gap) *gap = g;
-              }
-              if (b > prev) prev = b;
-            }
-          }
-          line = next;
-        }
-        free(buf);
-        return 1;
+  CloseHandle(f);
+  if (g_buf && g_cap) g_buf[len] = 0;
+  return len;
+}
+
+static const char *baseName(const char *path) {
+  const char *name = path;
+  for (; *path; path++) if (*path == '\\' || *path == '/') name = path + 1;
+  return name;
+}
+
+typedef struct { uint64_t from, to; } Span;
+
+/* What Linux has in use below 4 GiB, from /proc/PID/maps, sorted by address. Written over g_buf (a line is
+   always longer than a Span). Memory with no access and no file is left out: Wine 11 holds all of its own
+   free space that way, and VirtualQuery already knows about it. Returns the count, or -1 if the file is
+   unreadable or lacks this plugin's own address: another program's list must never be taken for ours. */
+static int readMaps(unsigned long pid) {
+  const uint64_t top = 0x100000000ull, self = (uintptr_t) &g_buf;
+  char path[64];
+  snprintf(path, sizeof path, "%s\\%lu\\maps", g_proc, pid);
+  if (!readFile(path)) return -1;
+  int count = 0, ours = 0;
+  for (char *line = g_buf; line && *line; ) {
+    char *next = strchr(line, '\n'), *end;
+    if (next) *next++ = 0;
+    uint64_t a = strtoull(line, &end, 16), b = *end == '-' ? strtoull(end + 1, &end, 16) : 0;
+    if (b > a && a < top) {
+      if (self >= a && self < b) ours = 1;
+      if (strncmp(end, " ---", 4) != 0 || strchr(end, '/')) {
+        Span span = {a, b < top ? b : top};
+        memcpy(g_buf + count++ * sizeof span, &span, sizeof span);
       }
     }
+    line = next;
+  }
+  return ours ? count : -1;
+}
+
+/* This process's Linux id, or 0. /proc/self would be the Wine server, so the list is searched for a
+   process whose program (its first argument, not any argument) is this executable. */
+static unsigned long findPid(void) {
+  char exe[MAX_PATH];
+  if (!GetModuleFileNameA(NULL, exe, MAX_PATH)) return 0;
+  const char *name = baseName(exe);
+  WIN32_FIND_DATAA fd;
+  HANDLE find = FindFirstFileA("Z:\\proc\\*", &fd);
+  if (find == INVALID_HANDLE_VALUE) return 0;
+  unsigned long found = 0;
+  do {
+    if (fd.cFileName[0] < '0' || fd.cFileName[0] > '9') continue;
+    char path[64];
+    snprintf(path, sizeof path, "Z:\\proc\\%.20s\\cmdline", fd.cFileName);
+    if (!readFile(path) || _stricmp(baseName(g_buf), name) != 0) continue;
+    unsigned long pid = strtoul(fd.cFileName, NULL, 10);
+    if (readMaps(pid) >= 0) found = pid;
+  } while (!found && FindNextFileA(find, &fd));
+  FindClose(find);
+  return found;
+}
+
+/* Free 32-bit address space: what VirtualQuery calls free, less what Linux has there. Wine does not know
+   about the memory its host's graphics driver maps, and Linux does not know which of Wine's reservations
+   are free, so under Wine and Proton both are needed. Returns 1 when the Linux side was read. */
+static int addressRoom(uint64_t *unmapped, uint64_t *gap) {
+  static unsigned long pid;
+  static int tries;
+  int count = -1, at = 0;
+  *unmapped = *gap = 0;
+  if (GetProcAddress(GetModuleHandleA("ntdll.dll"), "wine_get_version")) {
+    if (!pid && tries < 5) {
+      tries++;
+      pid = findPid();
+    }
+    if (pid && (count = readMaps(pid)) < 0) pid = 0;
   }
   MEMORY_BASIC_INFORMATION mi;
   uintptr_t p = 0x10000;
   while (p < 0xFFFF0000u && VirtualQuery((void *) p, &mi, sizeof mi)) {
+    uint64_t from = (uintptr_t) mi.BaseAddress, to = from + mi.RegionSize;
+    if (to <= p) break;
     if (mi.State == MEM_FREE) {
-      *unmapped += mi.RegionSize;
-      if (mi.RegionSize > *gap) *gap = mi.RegionSize;
+      for (uint64_t pos = from; pos < to; ) {
+        Span used = {to, to};
+        while (at < count) {
+          memcpy(&used, g_buf + at * sizeof used, sizeof used);
+          if (used.to > pos) break;
+          at++;
+          used.from = used.to = to;
+        }
+        uint64_t end = used.from < to ? used.from : to;
+        if (end > pos) {
+          *unmapped += end - pos;
+          if (end - pos > *gap) *gap = end - pos;
+        }
+        pos = used.to > pos && used.from < to ? used.to : to;
+      }
     }
-    uintptr_t next = (uintptr_t) mi.BaseAddress + mi.RegionSize;
-    if (next <= p) break;
-    p = next;
+    if (to > 0xFFFF0000u) break;
+    p = (uintptr_t) to;
   }
-  return 0;
+  return count >= 0;
 }
 
-static void setOpen(int on) {
-  InterlockedExchange(&g_open, on ? 1 : 0);
-  vcrBudgetExtra = on ? (float) ((double) g_extraMiB * 1048576.0) : 0.0f;
+static int freeRamMiB(void) {
+  MEMORYSTATUSEX ms;
+  ms.dwLength = sizeof ms;
+  if (!GlobalMemoryStatusEx(&ms)) return 0;
+  uint64_t mib = ms.ullAvailPhys >> 20;
+  return mib > 0x7FFFFFFF ? 0x7FFFFFFF : (int) mib;
 }
+
+static void setExtra(int mib) { vcrBudgetExtra = (float) mib * 1048576.0f; }
 
 static DWORD WINAPI watchThread(void *unused) {
   (void) unused;
-  const uint64_t lowB = (uint64_t) g_lowMiB << 20;
-  const uint64_t gapB = (uint64_t) g_lowGapMiB << 20;
-  const uint64_t reopenB = lowB + (256ull << 20);
-  const uint64_t reopenGapB = gapB + (128ull << 20);
+  BudgetState state = {g_policy.start, 0};
+  int logged = state.extra, low = 0x7FFFFFFF;
+  DWORD loggedAt = GetTickCount();
   for (;;) {
-    Sleep(2000);
+    /* Look more often when space is short, because loading a district takes about a second. */
+    Sleep(low < g_policy.growFree ? 1000 : 2000);
     uint64_t un = 0, gap = 0;
     addressRoom(&un, &gap);
-    if (g_open && (un < lowB || gap < gapB)) {
-      setOpen(0);
+    low = (int) (un >> 20);
+    int extra = budget_next(&g_policy, &state, low, (int) (gap >> 20), freeRamMiB());
+    setExtra(extra);
+    /* Log reaching either end, and other moves at most once a minute, so a long session keeps a small log. */
+    if (extra != logged && (extra == 0 || extra == g_policy.max || GetTickCount() - loggedAt > 60000)) {
       char line[180];
-      snprintf(line, sizeof line, "[budget] address space low: %llu MiB unmapped, gap %llu MiB; extra OFF",
-               (unsigned long long) (un >> 20), (unsigned long long) (gap >> 20));
+      snprintf(line, sizeof line, "[budget] extra %d -> %d MiB (free %d MiB, largest gap %d MiB)",
+               logged, extra, low, (int) (gap >> 20));
       logline(line);
-    } else if (!g_open && un >= reopenB && gap >= reopenGapB) {
-      setOpen(1);
-      char line[180];
-      snprintf(line, sizeof line, "[budget] address space recovered: %llu MiB unmapped, gap %llu; extra ON +%d MiB",
-               (unsigned long long) (un >> 20), (unsigned long long) (gap >> 20), g_extraMiB);
-      logline(line);
+      logged = extra;
+      loggedAt = GetTickCount();
     }
   }
   return 0;
@@ -270,6 +301,10 @@ static int vcrenderOwnsBudget(void) {
   return GetPrivateProfileIntW(L"VCRender", L"Enabled", 0, ini) != 0;
 }
 
+static int setting(const wchar_t *key, int standard, int lo, int hi) {
+  return clampi((int) GetPrivateProfileIntW(L"Streaming", key, standard, g_iniPath), lo, hi);
+}
+
 static DWORD WINAPI installThread(void *unused) {
   (void) unused;
   if (vcrenderOwnsBudget()) {
@@ -287,11 +322,19 @@ static DWORD WINAPI installThread(void *unused) {
     snprintf(line, sizeof line, "[budget] %s", vc_img_status());
     logline(line);
   }
-  g_extraMiB = clampi((int) GetPrivateProfileIntW(L"Streaming", L"ExtraTextureMiB", 256, g_iniPath), 0, 1024);
-  g_lowMiB = clampi((int) GetPrivateProfileIntW(L"Streaming", L"LowAddressMiB", 600, g_iniPath), 256, 2048);
-  g_lowGapMiB = clampi((int) GetPrivateProfileIntW(L"Streaming", L"LowGapMiB", 200, g_iniPath), 64, 1024);
-  if (g_extraMiB <= 0) {
-    logline("[budget] ExtraTextureMiB=0; the game's own texture budget applies");
+  g_policy.step = 64;
+  g_policy.growRam = 1024;
+  g_policy.max = setting(L"MaxTextureMiB", 512, 0, 1024);
+  g_policy.start = setting(L"StartTextureMiB", 256, 0, g_policy.max);
+  g_policy.stopFree = setting(L"StopAddressMiB", 450, 256, 2048);
+  g_policy.stopGap = setting(L"StopGapMiB", 128, 64, 1024);
+  g_policy.lowFree = setting(L"LowAddressMiB", 700, g_policy.stopFree, 2048);
+  g_policy.lowGap = setting(L"LowGapMiB", 250, g_policy.stopGap, 1024);
+  /* At least two steps between giving back and growing, or the two would chase each other. */
+  g_policy.growFree = setting(L"GrowAddressMiB", 1100, g_policy.lowFree + 2 * g_policy.step, 4096);
+  g_policy.growGap = setting(L"GrowGapMiB", 400, g_policy.lowGap + 2 * g_policy.step, 4096);
+  if (g_policy.max == 0) {
+    logline("[budget] MaxTextureMiB=0; the game's own texture budget applies");
     return 0;
   }
   char why[160] = "";
@@ -307,15 +350,15 @@ static DWORD WINAPI installThread(void *unused) {
     logline(line);
     return 0;
   }
-  setOpen(1);
   uint64_t un = 0, gap = 0;
   int linuxView = addressRoom(&un, &gap);
-  char line[280];
+  if ((int) (un >> 20) < g_policy.lowFree || (int) (gap >> 20) < g_policy.lowGap) g_policy.start = 0;
+  setExtra(g_policy.start);
+  char line[220];
   snprintf(line, sizeof line,
-           "[budget] texture budget raised by %d MiB (13 calls). Off below %d MiB unmapped or a %d MiB gap. Now %llu / gap %llu (%s)",
-           g_extraMiB, g_lowMiB, g_lowGapMiB,
-           (unsigned long long) (un >> 20), (unsigned long long) (gap >> 20),
-           linuxView ? "linux" : "virtualquery");
+           "[budget] VCBudget 2: extra %d MiB, up to %d (13 calls). Free %d MiB, largest gap %d MiB (%s)",
+           g_policy.start, g_policy.max, (int) (un >> 20), (int) (gap >> 20),
+           linuxView ? "Windows and Linux view" : "Windows view");
   logline(line);
   CloseHandle(CreateThread(NULL, 0, watchThread, NULL, 0, NULL));
   return 0;
@@ -332,6 +375,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
   if (slash) *(slash + 1) = 0;
   _snwprintf(g_iniPath, MAX_PATH, L"%lsVCBudget.ini", path);
   _snwprintf(g_logPath, MAX_PATH, L"%lsVCBudget.log", path);
+  DeleteFileW(g_logPath);
   CloseHandle(CreateThread(NULL, 0, installThread, NULL, 0, NULL));
   return TRUE;
 }

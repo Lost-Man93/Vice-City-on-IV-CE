@@ -19,10 +19,6 @@ static uint32_t *g_fix;             /* sorted RVAs of HIGHLOW fixups */
 static size_t g_nfix;
 static char g_status[200] = "GTAIV.exe image not checked yet";
 
-#ifdef VC_IMAGE_HARNESS             /* relocation test build only (local/aslr-2026-12-06/): see harness.c */
-typedef struct { uint8_t bytes[VC_CE_SIZE]; uint8_t mask[VC_CE_SIZE]; volatile LONG conflicts, records; } VcShadow;
-static VcShadow *g_shadow;
-#endif
 
 int vc_img_readable(uintptr_t a, size_t n) {
     MEMORY_BASIC_INFORMATION mi;
@@ -161,12 +157,6 @@ int vc_img_ok(void) {
     uintptr_t base = (uintptr_t)GetModuleHandleA(NULL);
     wchar_t path[MAX_PATH];
     DWORD n = GetModuleFileNameW(NULL, path, MAX_PATH);
-#ifdef VC_IMAGE_HARNESS
-    char v[MAX_PATH];
-    if (GetEnvironmentVariableA("VC_IMAGE_HARNESS_BASE", v, sizeof v)) base = (uintptr_t)strtoul(v, NULL, 16);
-    if (GetEnvironmentVariableW(L"VC_IMAGE_HARNESS_EXE", path, MAX_PATH)) n = 1;
-    if (GetEnvironmentVariableA("VC_IMAGE_HARNESS_SHADOW", v, sizeof v)) g_shadow = (VcShadow *)(uintptr_t)strtoul(v, NULL, 16);
-#endif
     if (!ce_header(base)) { snprintf(g_status, sizeof g_status, "not GTAIV.exe 1.2.0.59"); return 0; }
     g_base = base;
     uintptr_t delta = base - VC_LINK_BASE;
@@ -213,24 +203,8 @@ int vc_img_read(uintptr_t va, void *out, size_t n) {
     return 1;
 }
 
-#ifdef VC_IMAGE_HARNESS
-static int shadow_record(uintptr_t va, const uint8_t *want, const uint8_t *care, size_t n) {
-    uint32_t rva = (uint32_t)(va - VC_LINK_BASE);
-    if (va < VC_LINK_BASE || rva > VC_CE_SIZE || n > VC_CE_SIZE - rva) return 0;
-    for (size_t i = 0; i < n; i++) {
-        if (care && !care[i]) continue;
-        if (g_shadow->mask[rva + i] && g_shadow->bytes[rva + i] != want[i]) InterlockedIncrement(&g_shadow->conflicts);
-        g_shadow->bytes[rva + i] = want[i]; g_shadow->mask[rva + i] = 1;
-    }
-    InterlockedIncrement(&g_shadow->records);
-    return 1;
-}
-#endif
 
 int vc_img_eq(uintptr_t va, const void *want, size_t n) {
-#ifdef VC_IMAGE_HARNESS
-    if (g_shadow && vc_img_ok()) return shadow_record(va, want, NULL, n);
-#endif
     uint8_t chunk[256];
     for (size_t done = 0; done < n;) {
         size_t k = n - done < sizeof chunk ? n - done : sizeof chunk;
@@ -255,9 +229,6 @@ int vc_img_match(uintptr_t va, const char *hex) {
         }
         n++; q += 2;
     }
-#ifdef VC_IMAGE_HARNESS
-    if (g_shadow && vc_img_ok()) return shadow_record(va, want, care, n);
-#endif
     if (!vc_img_read(va, have, n)) return 0;
     for (size_t i = 0; i < n; i++) if (care[i] && have[i] != want[i]) return 0;
     return 1;

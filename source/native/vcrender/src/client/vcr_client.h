@@ -46,11 +46,14 @@ uint32_t newId();
 void freeId(uint32_t id);
 
 VcrControl* control();
-int fullscreenSetting();
+int fullscreenSetting();     // VCRender.ini FullscreenMode: 0 borderless + scale (default), 1 change display mode like DXVK
 int framesAheadSetting();   // VCRender.ini MaxFramesAhead: frames the game may run ahead of the picture on screen (1-3, default 1)
-void presenterNotePresent(uint32_t frameNo);   // the game's Present time of a frame, for the latency line   // VCRender.ini FullscreenMode: 0 borderless + scale (default), 1 change display mode like DXVK
+void presenterNotePresent(uint32_t frameNo);   // the game's Present time of a frame, for the latency line
 void waitFrameCompleted(uint32_t scId, int32_t frame);  // throttle
 const wchar_t* channelBase();
+// Points exports of a loaded module at replacements; original[i] (optional) receives the old address. Returns how many.
+int redirectExports(HMODULE m, const char* const* names, void* const* replacements, void** original, int count);
+bool replaceFile(const wchar_t* path, const void* data, size_t bytes);   // through a temporary file and a rename
 const wchar_t* pluginDir();
 void budgetStart();                             // phase 2 texture budget (vcr_budget.cpp)
 void budgetPoll();
@@ -463,7 +466,7 @@ public:
   void resetState(const D3DPRESENT_PARAMETERS& pp);
   void windowActivated(bool activated); // called by the window hook; takes no device lock
   void bindImplicitTargets();
-  HRESULT createImplicit(const D3DPRESENT_PARAMETERS& pp, const D3DDISPLAYMODEEX* fsMode, bool reset);
+  void needReset();
   void applyWindowMode(const D3DPRESENT_PARAMETERS& pp, const D3DDISPLAYMODEEX* fsMode);
   void restoreStartupWindow(const D3DPRESENT_PARAMETERS& pp);
   void leaveFullscreen();
@@ -649,9 +652,8 @@ uint32_t texKind(VBase* b);
 VcrSub subAddr(VSurface* s);
 void registerSurface(VSurface* s);
 HRESULT lockImg(ImgSub& s, const RECT* rc, const D3DBOX* box, DWORD flags, bool volume, D3DLOCKED_RECT* lr, D3DLOCKED_BOX* lb);
-HRESULT unlockImg(ImgSub& s, bool volume);
+HRESULT unlockImg(ImgSub& s);
 HRESULT readImg(ImgSub& s, uint8_t* dst, uint32_t dstPitch, uint32_t dstSlicePitch, int32_t l, int32_t t, int32_t r, int32_t b, int32_t front, int32_t back, bool whole);
-void uploadWholeResident(ImgSub& s);
 VSurface* surfaceFor(VBaseTexture* t, uint32_t face, uint32_t level, IUnknown* containerIface);
 void initTexture(VBaseTexture* t, uint32_t w, uint32_t h, uint32_t d);
 HRESULT moduleQuery(uint16_t op, const PAdapterQ& q, void* out, uint32_t cap);

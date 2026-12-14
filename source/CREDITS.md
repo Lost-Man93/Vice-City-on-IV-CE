@@ -1,6 +1,6 @@
-# Credits — Advanced Vice City Next Gen
+# Credits — Vice City Actual Next Gen CE
 
-Advanced Vice City Next Gen brings together the work of many creators. The original games, the Vice City mod and the community assets belong to their respective authors. This project contributes the Complete Edition integration, the native adaptations, and the fixes and additions described in the README.
+Vice City Actual Next Gen CE brings together the work of many creators. The original games, the Vice City mod and the community assets belong to their respective authors. This project contributes the Complete Edition integration, the native adaptations, and the fixes and additions described in the README.
 
 ### The original games
 
@@ -78,7 +78,7 @@ Earlier project prototypes used **Nixolas1**’s 2009 GTA IV parachute behavior 
 
 ### VCRender, 64-bit rendering and paired upscaling
 
-- **Advanced Vice City Next Gen project contributors** — VCRender's 32-bit client and 64-bit renderer, the paired DLSS-IV integration, Vulkan interop, GPU-side synchronization, texture-budget safety, streaming diagnostics and physical-resource allocation work. This is the project's renderer; GTA IV itself remains a 32-bit game.
+- **Vice City Actual Next Gen CE project contributors** — VCRender's 32-bit client and 64-bit renderer, the paired DLSS-IV integration, Vulkan interop, GPU-side synchronization, texture-budget safety, streaming diagnostics and physical-resource allocation work. This is the project's renderer; GTA IV itself remains a 32-bit game.
 - **Philip Rebohle, Joshua Ashton and DXVK contributors** — [DXVK](https://github.com/doitsujin/dxvk), the Direct3D-to-Vulkan implementation used by the 64-bit host. The bundled x64 Direct3D 9 and DXGI libraries are unmodified DXVK v3.1.1-97-ga78a467cadb22be-pcos from **Proton-CachyOS**; see `plugins/VCRender/LICENSE-DXVK.txt`.
 - **Chunk / ChunkLeChuck** — the paired [DLSS-IV](https://github.com/ChunkLeChuck/DLSSIV) client and helper used by VCRender's upscaling path (Apache-2.0), with project integration changes. Its original notice is preserved at `plugins/VCRender/NOTICE-DLSS-IV.txt` and its licence at `plugins/VCRender/LICENSE-DLSS-IV.txt`.
 - **Advanced Micro Devices, Inc. and GPUOpen contributors** — [AMD FidelityFX Super Resolution](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK), including the FSR 3.1.5 upscaler and RCAS sharpening components. AMD notices remain in `plugins/VCRender/DLSSIV/licenses` and the paired DLSS-IV notice.

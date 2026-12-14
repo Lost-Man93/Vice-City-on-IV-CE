@@ -109,7 +109,7 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
         n = GetModuleFileNameA(instance, path, MAX_PATH);
         slash = n && n < MAX_PATH ? strrchr(path, '\\') : NULL;
         if (slash && (size_t)(slash - path) + sizeof "\\VCCore.log" <= sizeof path) {
-            strcpy(slash, "\\VCCore.log");                   /* 2026-12-02 consolidation: one log (VCCore.log, appended, prefixed) and one settings file (VCCore.ini) */
+            strcpy(slash, "\\VCCore.log");
             static const char *messages[] = {
                 "ACTIVE: FusionFix ed3ace native loading handoff; two guarded CE callsites; transition flushes preserved.\n",
                 "INACTIVE: unsupported executable layout.\n",

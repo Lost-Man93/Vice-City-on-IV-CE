@@ -133,7 +133,6 @@ static int d5_bt_audio_packet(OpusEncoder *enc, D5Lp *lp, float hap_gain, BYTE s
 
 /* ---- USB: the pad's own 4-channel audio device ------------------------------------------------------------------ */
 typedef struct { void **vt; } D5Com;
-#define D5V(o, slot, T) ((T)((*(void ***)(o))[slot]))
 static const GUID D5_CLSID_MMDE = {0xBCDE0395,0xE52F,0x467C,{0x8E,0x3D,0xC4,0x57,0x92,0x91,0x69,0x2E}};
 static const GUID D5_IID_IMMDE  = {0xA95664D2,0x9614,0x4F35,{0xA7,0x46,0xDE,0x8D,0xB6,0x36,0x17,0xE6}};
 typedef struct { GUID fmtid; DWORD pid; } D5PropKey;
@@ -143,64 +142,55 @@ typedef struct { WORD vt, r1, r2, r3; union { LPWSTR pwszVal; ULONGLONG pad[2]; 
 static LPWSTR d5_find_endpoint(void) {
     D5Com *en = NULL, *col = NULL; LPWSTR found = NULL;
     if (FAILED(CoCreateInstance(&D5_CLSID_MMDE, NULL, CLSCTX_ALL, &D5_IID_IMMDE, (void **)&en)) || !en) return NULL;
-    if (SUCCEEDED(D5V(en, 3, HRESULT (__stdcall *)(void *, int, DWORD, void **))(en, 0 /* eRender */, 1 /* ACTIVE */, (void **)&col)) && col) {
-        UINT n = 0; D5V(col, 3, HRESULT (__stdcall *)(void *, UINT *))(col, &n);
+    if (SUCCEEDED(VC_COM(en, 3, HRESULT (__stdcall *)(void *, int, DWORD, void **))(en, 0 /* eRender */, 1 /* ACTIVE */, (void **)&col)) && col) {
+        UINT n = 0; VC_COM(col, 3, HRESULT (__stdcall *)(void *, UINT *))(col, &n);
         for (UINT i = 0; i < n && !found; i++) {
             D5Com *dev = NULL, *ps = NULL;
-            if (FAILED(D5V(col, 4, HRESULT (__stdcall *)(void *, UINT, void **))(col, i, (void **)&dev)) || !dev) continue;
-            if (SUCCEEDED(D5V(dev, 4, HRESULT (__stdcall *)(void *, DWORD, void **))(dev, 0 /* STGM_READ */, (void **)&ps)) && ps) {
+            if (FAILED(VC_COM(col, 4, HRESULT (__stdcall *)(void *, UINT, void **))(col, i, (void **)&dev)) || !dev) continue;
+            if (SUCCEEDED(VC_COM(dev, 4, HRESULT (__stdcall *)(void *, DWORD, void **))(dev, 0 /* STGM_READ */, (void **)&ps)) && ps) {
                 D5PropVar pv; memset(&pv, 0, sizeof pv);
-                if (SUCCEEDED(D5V(ps, 5, HRESULT (__stdcall *)(void *, const D5PropKey *, D5PropVar *))(ps, &D5_PKEY_FriendlyName, &pv)) && pv.vt == 31 && pv.pwszVal) {
+                if (SUCCEEDED(VC_COM(ps, 5, HRESULT (__stdcall *)(void *, const D5PropKey *, D5PropVar *))(ps, &D5_PKEY_FriendlyName, &pv)) && pv.vt == 31 && pv.pwszVal) {
                     WCHAR low[256]; int k = 0; for (; pv.pwszVal[k] && k < 255; k++) low[k] = towlower(pv.pwszVal[k]); low[k] = 0;
-                    if (wcsstr(low, L"dualsense") || wcsstr(low, L"wireless controller")) D5V(dev, 5, HRESULT (__stdcall *)(void *, LPWSTR *))(dev, &found);
+                    if (wcsstr(low, L"dualsense") || wcsstr(low, L"wireless controller")) VC_COM(dev, 5, HRESULT (__stdcall *)(void *, LPWSTR *))(dev, &found);
                     CoTaskMemFree(pv.pwszVal);
                 }
-                D5V(ps, 2, ULONG (__stdcall *)(void *))(ps);
+                vc_com_release(ps);
             }
-            D5V(dev, 2, ULONG (__stdcall *)(void *))(dev);
+            vc_com_release(dev);
         }
-        D5V(col, 2, ULONG (__stdcall *)(void *))(col);
+        vc_com_release(col);
     }
-    D5V(en, 2, ULONG (__stdcall *)(void *))(en);
+    vc_com_release(en);
     return found;
 }
-typedef struct { UINT32 Flags, AudioBytes; const BYTE *pAudioData; UINT32 PlayBegin, PlayLength, LoopBegin, LoopLength, LoopCount; void *pContext; } D5XBuf;
-typedef struct { void *pCurrentBufferContext; UINT32 BuffersQueued; UINT64 SamplesPlayed; } D5XState;
 typedef struct { WAVEFORMATEX f; WORD bits; DWORD mask; GUID sub; } D5Wfx;
 static volatile LONG d5_usb_audio;
 static DWORD WINAPI d5_usb_audio_thread(LPVOID _) {
     (void)_; CoInitializeEx(NULL, COINIT_MULTITHREADED);
-    HMODULE xa = LoadLibraryExW(L"xaudio2_9.dll", NULL, 0x800); if (!xa) xa = LoadLibraryExW(L"xaudio2_8.dll", NULL, 0x800);
-    HRESULT (__stdcall *cr)(void **, UINT32, UINT32) = xa ? (void *)GetProcAddress(xa, "XAudio2Create") : NULL;
     for (;;) {
         LPWSTR id = d5_find_endpoint();
         if (!id) { Sleep(3000); continue; }
-        void *x = NULL, *mv = NULL, *v = NULL;
+        void *x = NULL, *v = NULL;
         static const GUID KSFLOAT = {0x00000003,0x0000,0x0010,{0x80,0x00,0x00,0xaa,0x00,0x38,0x9b,0x71}};
         D5Wfx f; memset(&f, 0, sizeof f);
         f.f.wFormatTag = 0xFFFE; f.f.nChannels = 4; f.f.nSamplesPerSec = 48000; f.f.wBitsPerSample = 32; f.f.nBlockAlign = 16;
         f.f.nAvgBytesPerSec = 48000 * 16; f.f.cbSize = 22; f.bits = 32; f.mask = 0x33 /* FL FR BL BR */; f.sub = KSFLOAT;
-        if (!cr || FAILED(cr(&x, 0, 1)) || !x ||
-            FAILED(D5V(x, 7, HRESULT (__stdcall *)(void *, void **, UINT32, UINT32, UINT32, LPCWSTR, const void *, int))(x, &mv, 4, 48000, 0, id, NULL, 6)) ||
-            FAILED(D5V(x, 5, HRESULT (__stdcall *)(void *, void **, const WAVEFORMATEX *, UINT32, float, void *, const void *, const void *))(x, &v, &f.f, 0, 2.0f, NULL, NULL, NULL))) {
+        if (!(x = vc_xa_engine()) || FAILED(vc_xa_voice(x, 4, 48000, id, &f.f, &v))) {
             llog("controller: USB audio device found but XAudio2 refused it - haptics stay on the motors");
-            CoTaskMemFree(id); if (x) D5V(x, 2, ULONG (__stdcall *)(void *))(x); Sleep(10000); continue;
+            CoTaskMemFree(id); vc_com_release(x); Sleep(10000); continue;
         }
         CoTaskMemFree(id);
-        D5V(v, 19, HRESULT (__stdcall *)(void *, UINT32, UINT32))(v, 0, 0);
         InterlockedExchange(&d5_usb_audio, 1); llog("controller: USB audio device open (4 channels: speaker FL/FR, haptics RL/RR)");
         static float buf[3][480 * 4]; static float spk[480], hl[480], hr[480]; int k = 0;
         while (d5_conn && !d5_bt) {
-            D5XState st; memset(&st, 0, sizeof st); D5V(v, 25, void (__stdcall *)(void *, D5XState *, UINT32))(v, &st, 0);
-            if (st.BuffersQueued >= 3) { Sleep(2); continue; }
+            if (vc_xa_queued(v) >= 3) { Sleep(2); continue; }
             mx_render(spk, hl, hr, 480);
             for (int i = 0; i < 480; i++) { buf[k][i * 4] = buf[k][i * 4 + 1] = spk[i]; buf[k][i * 4 + 2] = hl[i]; buf[k][i * 4 + 3] = hr[i]; }
-            D5XBuf b; memset(&b, 0, sizeof b); b.AudioBytes = sizeof buf[k]; b.pAudioData = (const BYTE *)buf[k];
-            D5V(v, 21, HRESULT (__stdcall *)(void *, const D5XBuf *, const void *))(v, &b, NULL);
+            vc_xa_submit(v, buf[k], sizeof buf[k], 0);
             k = (k + 1) % 3;
         }
         InterlockedExchange(&d5_usb_audio, 0);
-        D5V(x, 2, ULONG (__stdcall *)(void *))(x);   /* releases the voices with the engine */
+        vc_com_release(x);   /* releases the voices with the engine */
         Sleep(1000);
     }
     return 0;

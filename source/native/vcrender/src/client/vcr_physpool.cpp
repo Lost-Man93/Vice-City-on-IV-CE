@@ -156,16 +156,11 @@ static bool TC oValid(void*, void* p) {
 static void TC oMark(void*, void* p) { if (!p || !poolFind(p, nullptr)) ((PtrFn) g_heapVt[S_MARK])(g_heap, p); }
 static void TC oUnmark(void*, void* p) { if (!p || !poolFind(p, nullptr)) ((PtrFn) g_heapVt[S_UNMARK])(g_heap, p); }
 
-static bool readable(uintptr_t a, size_t n) {
-  MEMORY_BASIC_INFORMATION mi;
-  return VirtualQuery((void*) a, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) &&
-         a + n <= (uintptr_t) mi.BaseAddress + mi.RegionSize;
-}
 #define AT(a) ((a) + g_pd)
 
 static int install() {
   const uintptr_t multi = AT(kMulti), heap = AT(kHeap);
-  if (!readable(multi, 0x28) || !readable(heap, 0x20) || !readable(AT(kHeapVt), kSlots * 4)) return -1;
+  if (!vc_img_readable(multi, 0x28) || !vc_img_readable(heap, 0x20) || !vc_img_readable(AT(kHeapVt), kSlots * 4)) return -1;
   const uint32_t* m = (const uint32_t*) multi;
   if (m[0] != AT(kMultiVt) || m[9] != 4 || m[1] != AT(kGeneral) || m[2] != heap || m[3] != heap || m[4] != heap) return -2;
   if (*(const uint32_t*) heap != AT(kHeapVt)) return -3;

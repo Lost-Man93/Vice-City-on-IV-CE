@@ -19,7 +19,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def download(url):
-    request = urllib.request.Request(url, headers={'User-Agent': 'AVCNG-source-sdk-fetch/264'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'VCANGCE-source-sdk-fetch/264'})
     with urllib.request.urlopen(request, timeout=120) as response:
         return response.read()
 

@@ -117,114 +117,25 @@ ig_Vlad, 		null,			CIVMALE, 		move_m@generic,		GESTURES@MALE,		GESTURES@M_PHONE,
 
 
 
-CS_Andrei, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Andrei,		-1,-1,		PED_TYPE_PLAYER,	ANDREI_PVG,  	VOICE_PLY_CR    
-CS_Angie,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	ANGIE_PVG,  	VOICE_PLY_CR    
-CS_Badman, 		CS_Badman_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Badman,		-1,-1,		PED_TYPE_PLAYER,	REAL_BADMAN_PVG,VOICE_PLY_CR    
-CS_Bledar, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	BLEEDAR_PVG,  	VOICE_PLY_CR    
-CS_Bulgarin, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	BULGARIN_PVG,  	VOICE_PLY_CR    
-CS_BulgarinHench, 	null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	BULGARINHENCH_PVG,  	VOICE_PLY_CR    
-CS_CIA,			CS_CIA_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_CIA,			-1,-1,		PED_TYPE_PLAYER,	CIA_PVG,  	VOICE_PLY_CR    
-CS_Dardan, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	DARDAN_PVG,  	VOICE_PLY_CR    
-CS_DaveTheMate, 	null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	DAVE_THE_MATE_PVG,  	VOICE_PLY_CR    
-CS_Dmitri, 		CS_Dmitri_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Dmitri,		10,0,		PED_TYPE_PLAYER,	DIMITRI_PVG,  	VOICE_PLY_CR    
-CS_EdTheMate, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	ED_THE_MATE_PVG,  	VOICE_PLY_CR    
-CS_Faustin, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Faustin,		-1,-1,		PED_TYPE_PLAYER,	FAUSTIN_PVG,  	VOICE_PLY_CR    
-CS_Francis,		CS_Francis_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Francis,		-1,-1,		PED_TYPE_PLAYER,	FRANCIS_MC_PVG,  	VOICE_PLY_CR    
-CS_Hossan, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	HOSSAN_PVG,  	VOICE_PLY_CR    
-CS_Ilyena, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Ilyena,		-1,-1,		PED_TYPE_PLAYER,	ILYENA_PVG,  	VOICE_PLY_CR    
-CS_Ivan, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	IVAN_PVG,  	VOICE_PLY_CR    
-CS_Jay,			CS_Jay_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Jay,			-1,-1,		PED_TYPE_PLAYER,	JAY_PVG,  	VOICE_PLY_CR    
-CS_Jimmy_Pegorino,	null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Jimmy_Pegorino,	1,9,		PED_TYPE_PLAYER,	JIMMY_PEGORINO_PVG,  	VOICE_PLY_CR    
-CS_Mel, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MEL_PVG,  	VOICE_PLY_CR    
-CS_Michelle, 		CS_Michelle_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Michelle,		10,0,		PED_TYPE_PLAYER,	MICHELLE_PVG,  	VOICE_PLY_CR    
-CS_Mickey, 		CS_Mickey_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MICKEY_PVG,  	VOICE_PLY_CR    
-CS_Official, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	OFFICIAL_PVG,  	VOICE_PLY_CR    
-CS_Ray_Boccino,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Ray_Boccino,		-1,-1,		PED_TYPE_PLAYER,	RAY_BOCCINO_PVG,  	VOICE_PLY_CR    
-CS_Sergei, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	SERGEI_PVG,  	VOICE_PLY_CR    
-CS_Vlad, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Vlad,		-1,-1,		PED_TYPE_PLAYER,	VLAD_PVG,  	VOICE_PLY_CR    
-CS_WhippingGirl,	null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	WHIPPING_GIRL_PVG,  	VOICE_PLY_CR    
-CS_manny, 		CS_manny_P,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_manny,		-1,-1,		PED_TYPE_PLAYER,	MANNY_PVG,  	VOICE_PLY_CR    
 
 
-CS_Anthony,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	ANTHONY_PVG,  	VOICE_PLY_CR    
-CS_Ashley,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	ASHLEY_PVG,  	VOICE_PLY_CR    
-CS_Assistant, 		null,			CIVFEMALE, 		move_f@generic,		GESTURES@FEMALE,	GESTURES@F_PHONE,	FACIALS@F_HI,		visemes@m_hi,		0, 		move_f@generic, 	null,			-1,-1,		PED_TYPE_PLAYER,	ASSISTANT_PVG,	VOICE_PLY_CR
-CS_Captain,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	CAPTAIN_PVG,  	VOICE_PLY_CR    
-CS_CharlieUC,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	CHARLIE_UC_PVG,  	VOICE_PLY_CR    
-CS_Darko,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Darko,		-1,-1,		PED_TYPE_PLAYER,	DARKO_PVG,  	VOICE_PLY_CR    
-CS_Dwayne,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Dwayne,		7,0,		PED_TYPE_PLAYER,	DWAYNE_PVG,  	VOICE_PLY_CR    
-CS_Eli_Jester, 		CS_Eli_Jester_p,	CIVMALE, 		move_gng@generic_b,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_gng@generic_b, 	null,			-1,-1,		PED_TYPE_PLAYER,	ELI_JESTER_PVG,	VOICE_PLY_CR
-CS_Elizabeta,		CS_Elizabeta_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Elizabeta,		-1,-1,		PED_TYPE_PLAYER,	ELIZABETA_PVG,  	VOICE_PLY_CR    
-CS_GayTony,		CS_GayTony_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	GAY_TONY_PVG,  	VOICE_PLY_CR    
-CS_GerryMc,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_GerryMc,		-1,-1,		PED_TYPE_PLAYER,	GERRY_MC_PVG,  	VOICE_PLY_CR    
-CS_Gordon,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	GORDON_PVG,  	VOICE_PLY_CR    
-CS_Issac,		CS_Issac_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	ISAAC_PVG,  	VOICE_PLY_CR    
-CS_JohnnyTheBiker,	null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_JohnnyTheBiker,	-1,-1,		PED_TYPE_PLAYER,	JOHNNY_BIKER_PVG,  	VOICE_PLY_CR    
-CS_JonGravelli,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_JonGravelli,		-1,-1,		PED_TYPE_PLAYER,	JON_GRAVELLI_PVG,  	VOICE_PLY_CR    
-CS_Jorge,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	JORGE_PVG,  	VOICE_PLY_CR    
-CS_Kat,			CS_Kat_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Kat,			-1,-1,		PED_TYPE_PLAYER,	KAT_PVG,  	VOICE_PLY_CR    
-CS_Killer,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	KILLER_PVG,  	VOICE_PLY_CR    
-CS_Luis,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	LUIS_PVG,  	VOICE_PLY_CR    
-CS_Magician, 		null,			CIVMALE, 		move_gng@generic_b,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_gng@generic_b, 	null,			-1,-1,		PED_TYPE_PLAYER,	MAGICIAN_PVG,	VOICE_PLY_CR
-CS_MaMc,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MA_MC_PVG,  	VOICE_PLY_CR    
-CS_Melody, 		null,			CIVFEMALE, 		move_f@generic,		GESTURES@FEMALE,	GESTURES@F_PHONE,	FACIALS@F_HI,		visemes@m_hi,		0, 		move_f@generic, 	null,			-1,-1,		PED_TYPE_PLAYER,	MELODY_PVG,	VOICE_PLY_CR
-CS_MitchCop,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MITCH_COP_PVG,  	VOICE_PLY_CR    
-CS_Mori,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MORI_PVG,  	VOICE_PLY_CR    
-CS_PBXGirl2, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	PBX_GIRL2_PVG,  	VOICE_PLY_CR    
 CS_PhilB,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_PhilB,		1,9,		PED_TYPE_PLAYER,	RICKY_PVG,  	VOICE_PLY_CR    
-CS_PlayboyX,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_PlayboyX,		7,0,		PED_TYPE_PLAYER,	PLAYBOY_PVG,  	VOICE_PLY_CR    
-CS_Priest,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	PRIEST_PVG,  	VOICE_PLY_CR    
-CS_Ricky,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Ricky,		-1,-1,		PED_TYPE_PLAYER,	RICKY_PVG,  	VOICE_PLY_CR    
-CS_Tommy,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	TOMMY_PVG,  	VOICE_PLY_CR    
-CS_Tramp,		CS_Tramp_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	TRAMP_PVG,  	VOICE_PLY_CR    
 
 
 
-CS_Brian,		CS_Brian_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	BRIAN_PVG,  	VOICE_PLY_CR    
-CS_Charise,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	CHERISE_PVG,  	VOICE_PLY_CR    
-CS_Clarence,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	CLARENCE_PVG,  	VOICE_PLY_CR    
-CS_EddieLow,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	PI_ED_LOW_PVG,  	VOICE_PLY_CR    
-CS_Gracie,		CS_Gracie_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	GRACIE_PVG,  	VOICE_PLY_CR    
-CS_Jeff,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	JEFF_PVG,  	VOICE_PLY_CR    
-CS_Marnie,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MARNIE_PVG,  	VOICE_PLY_CR    
-CS_Marshal,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MARSHAL_PVG,  	VOICE_PLY_CR    
-CS_Pathos,		CS_Pathos_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	PATHOS_PVG,  	VOICE_PLY_CR    
-CS_Sarah,		CS_Sarah_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	SARAH_PVG,  	VOICE_PLY_CR    
 
 
 # **************************************************************************************************************************************************************************************	*******************************************************************************************************************************************
 # ** CS SPLITS
 
-CS_Roman_D, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Roman_D,		11,0,		PED_TYPE_PLAYER,	ROMAN_PVG,  	VOICE_PLY_CR    
-CS_Roman_T, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Roman_T,		11,0,		PED_TYPE_PLAYER,	ROMAN_PVG,  	VOICE_PLY_CR    
-CS_Roman_W, 		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Roman_W,		11,0,		PED_TYPE_PLAYER,	ROMAN_PVG,  	VOICE_PLY_CR    
 
-CS_Brucie_B,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Brucie_B,		7,0,		PED_TYPE_PLAYER,	BRUCIE_PVG,  	VOICE_PLY_CR    
-CS_Brucie_T,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Brucie_T,		7,0,		PED_TYPE_PLAYER,	BRUCIE_PVG,  	VOICE_PLY_CR    
-CS_Brucie_W,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Brucie_W,		7,0,		PED_TYPE_PLAYER,	BRUCIE_PVG,  	VOICE_PLY_CR    
 
-CS_Bernie_CraneC,	CS_Bernie_Crane_p,	CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Bernie_CraneC,	8,0,		PED_TYPE_PLAYER,	BERNIE_PVG,  	VOICE_PLY_CR    
-CS_Bernie_CraneT,	CS_Bernie_Crane_p,	CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Bernie_CraneT,	8,0,		PED_TYPE_PLAYER,	BERNIE_PVG,  	VOICE_PLY_CR    
-CS_Bernie_CraneW,	CS_Bernie_Crane_p,	CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Bernie_CraneW,	8,0,		PED_TYPE_PLAYER,	BERNIE_PVG,  	VOICE_PLY_CR    
 
-CS_LilJacob_B, 		CS_LilJacob_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_LilJacob_B,		4,0,		PED_TYPE_PLAYER,	JACOB_PVG,  	VOICE_PLY_CR    
-CS_LilJacob_J, 		CS_LilJacob_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_LilJacob_J,		4,0,		PED_TYPE_PLAYER,	JACOB_PVG,  	VOICE_PLY_CR    
 
-CS_Mallorie_D, 		CS_Mallorie_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Mallorie_D,		-1,-1,		PED_TYPE_PLAYER,	MALLORIE_PVG,  	VOICE_PLY_CR    
-CS_Mallorie_J, 		CS_Mallorie_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Mallorie_J,		-1,-1,		PED_TYPE_PLAYER,	MALLORIE_PVG,  	VOICE_PLY_CR    
-CS_Mallorie_W, 		CS_Mallorie_p,		CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_Mallorie_W,		-1,-1,		PED_TYPE_PLAYER,	MALLORIE_PVG,  	VOICE_PLY_CR    
 
-CS_DerrickMc_B,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_DerrickMc_B,		12,0,		PED_TYPE_PLAYER,	DERRICK_MCREARY_PVG,VOICE_PLY_CR    
-CS_DerrickMc_D,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_DerrickMc_D,		12,0,		PED_TYPE_PLAYER,	DERRICK_MCREARY_PVG,VOICE_PLY_CR    
 
-CS_Michael_B,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MICHAEL_PVG,  	VOICE_PLY_CR    
-CS_Michael_D,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		null,			-1,-1,		PED_TYPE_PLAYER,	MICHAEL_PVG,  	VOICE_PLY_CR    
 
-CS_PackieMc_B,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_PackieMc_B,		-1,-1,		PED_TYPE_PLAYER,	PACKIE_MC_PVG,	VOICE_PLY_CR    
-CS_PackieMc_D,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_PackieMc_D,		-1,-1,		PED_TYPE_PLAYER,	PACKIE_MC_PVG,	VOICE_PLY_CR    
 
-CS_KateMc_D,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_KateMc_D,		11,0,		PED_TYPE_PLAYER,	KATE_MC_PVG,  	VOICE_PLY_CR    
-CS_KateMc_W,		null,			CIVMALE, 		move_player,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_HI,		visemes@m_hi,		0, 		move_player, 		CS_KateMc_W,		11,0,		PED_TYPE_PLAYER,	KATE_MC_PVG,  	VOICE_PLY_CR    
 
 
 
@@ -581,16 +492,6 @@ M_Y_Streetpunk_04, 	M_Y_Streetpunk_04_p, 	CIVMALE,		move_gng@generic_a,	GESTURES
 M_Y_Streetpunk_05, 	M_Y_Streetpunk_05_p, 	CIVMALE,		move_gng@latino_b,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_gng@latino_b,	null,			3,9,		PED_TYPE_PLAYER,	M_Y_Streetpunk_05,  	VOICE_PLY_CR
 M_Y_Tough_05, 		M_Y_Tough_05_p,		CIVMALE,		move_gng@generic_a,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_gng@generic_a,	null,			9,2,		PED_TYPE_PLAYER,	M_Y_Tough_05,  		VOICE_PLY_CR
 M_Y_Tourist_02,		M_Y_Tourist_02_p, 	CIVMALE,		move_m@bness_b,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@bness_b,		null,			6,9,		PED_TYPE_PLAYER,	M_Y_Tourist_02,  	VOICE_PLY_CR
-libertyrush_business,	M_M_PBusiness_01_p,	CIVMALE,		move_m@bness_b,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@bness_b,		null,			12,1,		PED_TYPE_PLAYER,	M_M_PRICH_01,  	VOICE_PLY_CR
-libertyrush_beatup,		m_m_pharbron_01_p, 	CIVMALE,		move_m@old_a,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@old_a,		null,			-1,-1,		PED_TYPE_PLAYER,	M_M_BUSINESS_02,  	VOICE_PLY_CR
-libertyrush_driver,		M_M_Train_01_p, 	CIVMALE, 		move_gng@afro_a,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_gng@afro_a,	null,			8,1,		PED_TYPE_PLAYER,	M_M_Train_01,  		VOICE_PLY_CR
-libertyrush_security,		M_M_ARMOURED_p, 	CIVMALE,			move_m@casual,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@casual,		null,			-1,-1,		PED_TYPE_PLAYER,	M_M_ARMOURED,  		VOICE_PLY_CR
-libertyrush_default,		M_Y_shady_02_p,		CIVMALE,		move_m@bness_a, 	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@bness_a, 	null,			2,3,		PED_TYPE_PLAYER,	M_Y_shady_02,  		VOICE_PLY_CR
-libertyrush_asian,			M_M_Chinatown_01_p, 	CIVMALE, 		move_m@generic,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@generic, 	null,			9,6,		PED_TYPE_PLAYER,	M_M_Chinatown_01,  	VOICE_PLY_CR
-libertyrush_hispanic,		M_Y_Drug_01_p, 		CIVMALE, 		move_gng@latino_b,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_gng@latino_b,      null,			3,8,		PED_TYPE_PLAYER,	M_Y_Drug_01,  		VOICE_PLY_CR
-libertyrush_hobo,		M_M_Crackhead_p, 	CIVMALE,		move_m@bum,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@bum,		null,			5,3,		PED_TYPE_PLAYER,	M_M_BUMSWHITE_PVG,  	VOICE_PLY_CR
-libertyrush_hood,		M_Y_PHarlem_01_p,	CIVMALE,		move_m@casual,		GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_m@casual,		null,			7,11,		PED_TYPE_PLAYER,	M_Y_PHarlem_01,		VOICE_PLY_CR
-libertyrush_jamaican,		M_Y_runner_p, 		CIVMALE, 		move_gng@afro_c,	GESTURES@MALE,		GESTURES@M_PHONE,	FACIALS@M_LO,		visemes@m_lo,		0, 		move_gng@afro_c,	null,			4,5,		PED_TYPE_PLAYER,	M_Y_runner,  		VOICE_PLY_CR
 
 
 # *********************************************************************************************************************************************************************************************************************************************************************************************************************************

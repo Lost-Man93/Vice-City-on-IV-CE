@@ -1,5 +1,5 @@
 /* VCMusic.asi - native port of AVCNG's .NET music scripts for GTA IV CE 1.2.0.59
- * (Advanced Vice City Next Gen). Claude, 2026-10-31.
+ * (Vice City Actual Next Gen port). Claude, 2026-10-31.
  *
  * Replaces, without .NET / ScriptHook:
  *   VWantedMusic  (ItsClonkAndre)  chase music from N wanted stars
@@ -20,8 +20,8 @@
 
 /* ---------------- log ---------------- */
 #include "../common/startup_log.h"
-#include "vc_image.h"   /* 2026-12-06: GTAIV.exe at any base (Windows ASLR); addresses below are link-time */
-#include "../common/profile_snapshot.h"
+#include "vc_game.h"
+#include "vc_profile.h"
 
 static char g_dir[MAX_PATH];      /* ...\plugins */
 static char g_logpath[MAX_PATH];
@@ -51,7 +51,7 @@ static DWORD (WINAPI *pBASS_ChannelIsActive)(DWORD);
 static BOOL (WINAPI *pBASS_ChannelSetAttribute)(DWORD, DWORD, float);
 static BOOL (WINAPI *pBASS_ChannelSlideAttribute)(DWORD, DWORD, float, DWORD);
 static BOOL (WINAPI *pBASS_ChannelIsSliding)(DWORD, DWORD);
-/* optional (controller speaker, 2026-12-02): a DSP tap copies the wanted music to the DualSense speaker */
+/* controller speaker (2026-12-02): a DSP tap copies the wanted music to the DualSense speaker */
 typedef DWORD HDSP;
 typedef void (CALLBACK *DSPPROC)(HDSP, DWORD, void *, DWORD, void *);
 typedef struct { DWORD freq, chans, flags, ctype, origres, plugin, sample; const char *filename; } BassChanInfo;
@@ -65,10 +65,8 @@ static int bass_load(void) {
     GETP(BASS_Init) GETP(BASS_ErrorGetCode) GETP(BASS_StreamCreateFile) GETP(BASS_StreamFree)
     GETP(BASS_ChannelPlay) GETP(BASS_ChannelPause) GETP(BASS_ChannelIsActive)
     GETP(BASS_ChannelSetAttribute) GETP(BASS_ChannelSlideAttribute) GETP(BASS_ChannelIsSliding)
-    *(void **)&pBASS_ChannelSetDSP = vca_proc("BASS_ChannelSetDSP");
-    *(void **)&pBASS_ChannelGetInfo = vca_proc("BASS_ChannelGetInfo");
-    *(void **)&pBASS_ChannelGetAttribute = vca_proc("BASS_ChannelGetAttribute");
-    *(void **)&pBASS_GetConfig = vca_proc("BASS_GetConfig");
+    GETP(BASS_ChannelSetDSP) GETP(BASS_ChannelGetInfo) GETP(BASS_ChannelGetAttribute) GETP(BASS_GetConfig)
+#undef GETP
     if (!pBASS_Init(-1, 44100, 0, NULL, NULL)) {
         int e = pBASS_ErrorGetCode();
         if (e != BASS_ERROR_ALREADY) { vlog("BASS_Init failed (%d) - music disabled", e); return 0; }
@@ -78,15 +76,6 @@ static int bass_load(void) {
 }
 
 /* ---------------- CE natives ---------------- */
-typedef struct {            /* CE scrNativeCallContext, layout taken from ProjectThunderCE */
-    void *ret; uint32_t argc; void *args; uint32_t datacount;
-    uint32_t fix[4]; uint8_t tmp[0x40]; uint32_t buf[32];
-} NativeCtx;
-typedef void (__cdecl *NativeFn)(NativeCtx *);
-typedef NativeFn (__stdcall *GetNativeFn)(uint32_t);
-static GetNativeFn g_getNative;
-static uint32_t *g_nativeSize;
-
 enum { N_GET_PLAYER_ID, N_GET_PLAYER_CHAR, N_DOES_CHAR_EXIST, N_IS_CHAR_DEAD, N_IS_PLAYER_DEAD,
        N_GET_CHAR_HEALTH, N_STORE_WANTED_LEVEL, N_IS_CHAR_IN_FLYING_VEHICLE, N_GET_CAR_CHAR_IS_USING,
        N_DOES_VEHICLE_EXIST, N_IS_VEHICLE_ON_ALL_WHEELS, N_IS_PAUSE_MENU_ACTIVE, N_GET_INT_STAT, N_SET_INT_STAT, N_COUNT };
@@ -94,25 +83,19 @@ static const uint32_t k_hash[N_COUNT] = {  /* CE hashes (IVSDK .NET data/natives
     0x62E319C6, 0x511454A9, 0x46531797, 0x6A6B4F18, 0x12AE0E27,
     0x4B6C2256, 0x12AA6D71, 0x7FA763E8, 0x1B067237,
     0x67A42263, 0x4D460265, 0x6C4568A7, 0x48994D58, 0x1B64665B };
-static NativeFn g_nat[N_COUNT];
+static VcNative g_nat[N_COUNT];
 static int g_natReady;
 
-static uint32_t ncall(int id, int argc, const uint32_t *argv) {
-    NativeCtx c; memset(&c, 0, sizeof c);
-    c.ret = c.args = c.buf; c.argc = argc;
-    for (int i = 0; i < argc; i++) c.buf[i] = argv[i];
-    g_nat[id](&c);
-    return c.buf[0];
-}
+static uint32_t ncall(int id, unsigned argc, const uint32_t *argv) { return vc_native_call(g_nat[id], argc, argv); }
 static uint32_t n0(int id) { return ncall(id, 0, NULL); }
 static uint32_t n1(int id, uint32_t a) { uint32_t v[1] = {a}; return ncall(id, 1, v); }
 static uint32_t n2(int id, uint32_t a, uint32_t b) { uint32_t v[2] = {a, b}; return ncall(id, 2, v); }
 
 static int natives_resolve(void) {
     if (g_natReady) return 1;
-    if (!*g_nativeSize) return 0;                 /* table not built yet */
+    if (!vc_natives_ready()) return 0;
     for (int i = 0; i < N_COUNT; i++) {
-        g_nat[i] = g_getNative(k_hash[i]);
+        g_nat[i] = vc_native(k_hash[i]);
         if (!g_nat[i]) { vlog("native %08X not found - music disabled", k_hash[i]); return -1; }
     }
     g_natReady = 1; vlog("natives resolved (%d)", N_COUNT); return 1;
@@ -124,24 +107,20 @@ static struct {
     int deathOn, deathVol, deathFade, nearDeath, nearDeathHealth;
     int flyOn, flyVol, flyFade, flyResume;
 } S;
-static int ini(const char *sec, const char *key, int def) {
-    char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\VCCore.ini", g_dir);   /* 2026-12-02 consolidation: one log (VCCore.log, appended, prefixed) and one settings file (VCCore.ini) */
-    return vc_profile_int(sec, key, def, p);
-}
 static void settings_load(void) {
-    S.wantedOn = ini("Wanted", "Enabled", 1); S.wantedStart = ini("Wanted", "StartAt", 3);
-    S.wantedVol = ini("Wanted", "Volume", 40); S.wantedFade = ini("Wanted", "FadingSpeed", 6000);
-    S.wantedNext = ini("Wanted", "PlayAnotherTrackWhenDone", 1);
-    S.deathOn = ini("Death", "Enabled", 1); S.deathVol = ini("Death", "Volume", 40);
-    S.deathFade = ini("Death", "FadingSpeed", 3000); S.nearDeath = ini("Death", "PlayWhenNearDeath", 1);
-    S.nearDeathHealth = ini("Death", "NearDeathHealth", 10);
-    S.flyOn = ini("Flying", "Enabled", 1); S.flyVol = ini("Flying", "Volume", 60);
-    S.flyFade = ini("Flying", "FadingSpeed", 2000); S.flyResume = ini("Flying", "ResumeWhereLeft", 1);
+    S.wantedOn = vc_profile_int("Wanted", "Enabled", 1); S.wantedStart = vc_profile_int("Wanted", "StartAt", 3);
+    S.wantedVol = vc_profile_int("Wanted", "Volume", 40); S.wantedFade = vc_profile_int("Wanted", "FadingSpeed", 6000);
+    S.wantedNext = vc_profile_int("Wanted", "PlayAnotherTrackWhenDone", 1);
+    S.deathOn = vc_profile_int("Death", "Enabled", 1); S.deathVol = vc_profile_int("Death", "Volume", 40);
+    S.deathFade = vc_profile_int("Death", "FadingSpeed", 3000); S.nearDeath = vc_profile_int("Death", "PlayWhenNearDeath", 1);
+    S.nearDeathHealth = vc_profile_int("Death", "NearDeathHealth", 10);
+    S.flyOn = vc_profile_int("Flying", "Enabled", 1); S.flyVol = vc_profile_int("Flying", "Volume", 60);
+    S.flyFade = vc_profile_int("Flying", "FadingSpeed", 2000); S.flyResume = vc_profile_int("Flying", "ResumeWhereLeft", 1);
 }
 
 /* ---------------- tracks ---------------- */
 typedef struct { char dir[16]; int count; char name[16][MAX_PATH]; } TrackList;
-static TrackList T_wanted = {"Wanted"}, T_death = {"Death"}, T_fly = {"Flying"};
+static TrackList T_wanted = {.dir = "Wanted"}, T_death = {.dir = "Death"}, T_fly = {.dir = "Flying"};
 static void tracks_scan(TrackList *t) {      /* the files directly in <dir>/ of vcmusic.rpf, in folder (name) order */
     size_t dl = strlen(t->dir); const char *m; t->count = 0;
     for (unsigned i = 0; (m = vca_archive_name(i)) != NULL; i++) {
@@ -168,34 +147,32 @@ static Slot D = {&T_death, 0, -1, 0, &S.deathVol, &S.deathFade};
 static Slot F = {&T_fly, 0, -1, 0, &S.flyVol, &S.flyFade};
 static Slot *const ALL[3] = {&D, &W, &F};
 
-/* ---------------- controller speaker (inside VCCore.asi only) ----------------
+/* ---------------- controller speaker ----------------
  * User, 2026-12-02: the DualSense speaker plays the wanted music "when it activates" and the caller's side of phone
- * calls. VCCore exports VCCore_PadSpeakerFeed / VCCore_PadSpeakerLine (vcsh_loader.c); a standalone VCMusic.asi has
- * neither, so nothing here runs there. The wanted stream gets a BASS DSP that hands its decoded samples over, with the
- * stream's current fade (volume attribute / configured volume) as gain. */
-typedef void (__cdecl *PadFeedFn)(const short *, unsigned, unsigned, unsigned, float, unsigned);
-typedef void (__cdecl *PadLineFn)(const char *);
-static PadFeedFn g_padFeed; static PadLineFn g_padLine;
+ * calls (vc_pad_feed / vc_pad_line, vcsh_loader.c). The wanted stream gets a BASS DSP that hands its decoded samples
+ * over, with the stream's current fade (volume attribute / configured volume) as gain. */
+void vc_pad_feed(const short *pcm, unsigned frames, unsigned rate, unsigned channels, float gain, unsigned lead_ms);
+void vc_pad_line(const char *name);
 static volatile float g_padGain;
 static struct { unsigned rate, ch, lead; int is_float; } g_padTap;
 static void CALLBACK pad_dsp(HDSP d, DWORD chan, void *buf, DWORD len, void *user) {
     (void)d; (void)chan; (void)user;
-    unsigned ch = g_padTap.ch; if (!g_padFeed || !ch || !buf) return;
-    if (!g_padTap.is_float) { g_padFeed((const short *)buf, len / (2u * ch), g_padTap.rate, ch, g_padGain, g_padTap.lead); return; }
+    unsigned ch = g_padTap.ch; if (!ch || !buf) return;
+    if (!g_padTap.is_float) { vc_pad_feed((const short *)buf, len / (2u * ch), g_padTap.rate, ch, g_padGain, g_padTap.lead); return; }
     const float *f = (const float *)buf; DWORD n = len / 4; short tmp[2048];
     while (n >= ch) {
         DWORD k = n > 2048 ? 2048 : n; k -= k % ch;
         for (DWORD i = 0; i < k; i++) { float x = f[i] * 32767.f; tmp[i] = (short)(x > 32767.f ? 32767 : x < -32767.f ? -32767 : x); }
-        g_padFeed(tmp, k / ch, g_padTap.rate, ch, g_padGain, g_padTap.lead); f += k; n -= k;
+        vc_pad_feed(tmp, k / ch, g_padTap.rate, ch, g_padGain, g_padTap.lead); f += k; n -= k;
     }
 }
 static void pad_tap(HSTREAM h) {
     BassChanInfo ci; memset(&ci, 0, sizeof ci);
-    if (!g_padFeed || !h || !pBASS_ChannelSetDSP || !pBASS_ChannelGetInfo || !pBASS_ChannelGetInfo(h, &ci)) return;
+    if (!h || !pBASS_ChannelGetInfo(h, &ci)) return;
     if ((ci.flags & 1 /* BASS_SAMPLE_8BITS */) || !ci.chans || !ci.freq) return;
     g_padTap.rate = ci.freq; g_padTap.ch = ci.chans;
-    g_padTap.is_float = (ci.flags & 0x100 /* BASS_SAMPLE_FLOAT */) || (pBASS_GetConfig && pBASS_GetConfig(25 /* BASS_CONFIG_FLOATDSP */));
-    g_padTap.lead = pBASS_GetConfig ? (unsigned)pBASS_GetConfig(0 /* BASS_CONFIG_BUFFER, ms */) : 500;
+    g_padTap.is_float = (ci.flags & 0x100 /* BASS_SAMPLE_FLOAT */) || pBASS_GetConfig(25 /* BASS_CONFIG_FLOATDSP */);
+    g_padTap.lead = (unsigned)pBASS_GetConfig(0 /* BASS_CONFIG_BUFFER, ms */);
     g_padGain = 0.f;
     if (!pBASS_ChannelSetDSP(h, pad_dsp, NULL, 0)) vlog("controller speaker: BASS_ChannelSetDSP failed (%d)", pBASS_ErrorGetCode());
 }
@@ -282,7 +259,7 @@ static void housekeeping(void) {
 static char g_vcFile[256][40]; static int g_vcLoaded, g_vcNext, g_commLast, g_vcActiveId; static HSTREAM g_vcH; static DWORD g_commUntil, g_commAt, g_stripAt; static int g_stripLast;
 static int g_vcDialoguePaused;
 static void vc_stop_dialogue(void) {
-    if (g_vcActiveId >= 222 && g_vcActiveId <= 227 && g_padLine) g_padLine(NULL);
+    if (g_vcActiveId >= 222 && g_vcActiveId <= 227) vc_pad_line(NULL);
     if (g_vcActiveId >= 220 && g_vcActiveId <= 227) {
         if (g_vcH && pBASS_ChannelIsActive(g_vcH)) pBASS_StreamFree(g_vcH);
         g_vcH = 0; g_vcActiveId = 0; g_vcNext = 0; g_vcDialoguePaused = 0;
@@ -321,12 +298,12 @@ static void vc_play(int id, int vol) {   /* vol: 1-100 % of [VC2002Sounds] Volum
     /* Avoid orphaning a bank clip if a different VC sound replaces it. */
     if (g_vcActiveId >= 212 && g_vcActiveId <= 227 && g_vcH && pBASS_ChannelIsActive(g_vcH)) pBASS_StreamFree(g_vcH);
     g_vcDialoguePaused = 0;
-    pBASS_ChannelSetAttribute(h, BASS_ATTRIB_VOL, ini("VC2002Sounds", "Volume", 90) / 100.0f * (vol > 0 && vol <= 100 ? vol / 100.0f : 1.0f));
+    pBASS_ChannelSetAttribute(h, BASS_ATTRIB_VOL, vc_profile_int("VC2002Sounds", "Volume", 90) / 100.0f * (vol > 0 && vol <= 100 ? vol / 100.0f : 1.0f));
     pBASS_ChannelPlay(h, FALSE); g_vcH = h; g_vcActiveId = id;
-    if (g_padLine && pad_caller_line(id)) g_padLine(pad_caller_line(id));
+    if (pad_caller_line(id)) vc_pad_line(pad_caller_line(id));
 }
 static void vc2002_sounds(void) {
-    if (!ini("VC2002Sounds", "Enabled", 1)) return;
+    if (!vc_profile_int("VC2002Sounds", "Enabled", 1)) return;
     if (!g_vcLoaded) vc_load_table();
     if (g_vcNext && (!g_vcH || !pBASS_ChannelIsActive(g_vcH))) { int n = g_vcNext; g_vcNext = 0; vc_play(n, g_vcNextVol); }
     uint32_t v = n1(N_GET_INT_STAT, 284); DWORD now = GetTickCount();
@@ -408,11 +385,9 @@ static void game_tick(void) {
         if (!W.h || W.fadingOut) slot_start(&W, 1);
         else if (S.wantedNext && pBASS_ChannelIsActive(W.h) == BASS_ACTIVE_STOPPED) slot_start(&W, 0);
     } else slot_fadeout(&W);
-    if (g_padFeed) {                      /* the pad copy follows the stream's fade in/out */
-        float v = 0.f;
-        if (W.h && pBASS_ChannelGetAttribute && pBASS_ChannelGetAttribute(W.h, BASS_ATTRIB_VOL, &v) && S.wantedVol > 0) v /= S.wantedVol / 100.0f;
-        g_padGain = v < 0.f ? 0.f : v > 1.f ? 1.f : v;
-    }
+    float pad = 0.f;                      /* the pad copy follows the stream's fade in/out */
+    if (W.h && pBASS_ChannelGetAttribute(W.h, BASS_ATTRIB_VOL, &pad) && S.wantedVol > 0) pad /= S.wantedVol / 100.0f;
+    g_padGain = pad < 0.f ? 0.f : pad > 1.f ? 1.f : pad;
     /* flying: resume the same long track where it stopped */
     if (want == M_FLY) {
         if (F.h && pBASS_ChannelIsActive(F.h) == BASS_ACTIVE_PAUSED) slot_resume(&F);
@@ -436,38 +411,16 @@ static DWORD WINAPI watchdog(LPVOID _) {
 }
 
 /* ---------------- hook ---------------- */
-uintptr_t vcm_prev __asm__("vcm_prev");
-__attribute__((force_align_arg_pointer)) void vcm_tick(void) __asm__("vcm_tick");
+VC_FRAME_STUB(hook_stub, vcm_tick, vcm_prev)
 void vcm_tick(void) { game_tick(); }
-__attribute__((naked)) static void hook_stub(void) {
-    __asm__ volatile("pushal\n\tpushfl\n\tcall vcm_tick\n\tpopfl\n\tpopal\n\tjmp *vcm_prev\n");
-}
-
-/* "56 8B 35 ?? .." at link-time address a; Windows' relocation fixups are taken back out first (vc_image.h) */
-static int bytes_eq(uintptr_t a, const char *hex) { return vc_img_match(a, hex); }
 
 static void init(void) {
     settings_load();
     g_rng = GetTickCount() ^ GetCurrentProcessId();
     vlog("VCMusic 1.0 (native port of VWantedMusic/DeathMusicIV/VFlyingMusic)");
-    /* CE 1.2.0.59: native lookup and game-loop call slot */
-    const uintptr_t getNative_link = 0x86FCE0, slot_link = 0x5C2A41;
-    if (!vc_img_ok()) { vlog("not GTAIV.exe - inactive (%s)", vc_img_status()); return; }
-    if (!bytes_eq(getNative_link, "56 8B 35 ?? ?? ?? ?? 85 F6 75 06 33 C0 5E C2 04 00 53 57 8B 7C 24 10") ||
-        !bytes_eq(slot_link - 5, "E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? E8") ||
-        !bytes_eq(slot_link + 15, "B9 ?? ?? ?? ?? E8")) {
-        vlog("unsupported GTAIV.exe (byte check failed) - music disabled"); return;
-    }
-    const uintptr_t getNative = VC_VA(getNative_link), slot = VC_VA(slot_link);
-    g_getNative = (GetNativeFn)getNative;
-    g_nativeSize = *(uint32_t **)(getNative + 3);   /* the live operand: Windows already relocated it */
-    /* chain the call slot (the audio player starts later, on the game thread, never under the loader lock) */
-    DWORD old; VirtualProtect((void *)slot, 5, PAGE_EXECUTE_READWRITE, &old);
-    vcm_prev = slot + 5 + *(int32_t *)(slot + 1);
-    *(int32_t *)(slot + 1) = (int32_t)((uintptr_t)hook_stub - (slot + 5));
-    VirtualProtect((void *)slot, 5, old, &old);
-    FlushInstructionCache(GetCurrentProcess(), (void *)slot, 5);
-    vlog("game-loop hook at %08X (previous target %08X)", (unsigned)slot, (unsigned)vcm_prev);
+    /* the audio player starts later, on the game thread, never under the loader lock */
+    if (!vc_frame_chain(hook_stub, &vcm_prev)) { vlog("unsupported GTAIV.exe - music disabled (%s)", vc_img_status()); return; }
+    vlog("game-loop call chained (previous target %08X)", (unsigned)vcm_prev);
     g_active = 1;
 }
 
@@ -485,32 +438,15 @@ static int audio_start(void) {
     g_audioState = 1; vlog("audio ready"); return 1;
 }
 
-__declspec(dllexport) void vcm_selftest(void) {   /* test harness only, never called by the game */
-    settings_load(); if (!audio_start()) return;
-    for (int k = 0; k < 3; k++) { Slot *s = ALL[k]; if (slot_start(s, 1)) { Sleep(1500);
-        vlog("selftest %s playing=%lu", s->list->dir, pBASS_ChannelIsActive(s->h)); slot_fadeout(s); Sleep(*s->fade + 300);
-        vlog("selftest %s faded, sliding=%d", s->list->dir, pBASS_ChannelIsSliding(s->h, BASS_ATTRIB_VOL)); slot_free(s); } }
-    vc_load_table();   /* step 179: every VC2002 sound family, then a queued pair like a vendor exchange */
-    int ids[] = {1, 10, 30, 50, 60, 70, 80, 100};
-    for (int k = 0; k < 8; k++) { vc_play(ids[k], 0); Sleep(300); vlog("selftest VC2002 %d %s playing=%lu", ids[k], g_vcFile[ids[k]], g_vcH ? pBASS_ChannelIsActive(g_vcH) : 0);
-        while (g_vcH && pBASS_ChannelIsActive(g_vcH)) Sleep(50); }
-    vc_play(24, 0); g_vcNext = 41; DWORD t0 = GetTickCount();
-    while (g_vcNext && GetTickCount() - t0 < 15000) { if (!pBASS_ChannelIsActive(g_vcH)) { int n = g_vcNext; g_vcNext = 0; vc_play(n, 0); vlog("selftest queue second %d started playing=%lu", n, pBASS_ChannelIsActive(g_vcH)); } Sleep(50); }
-    vc_play(159, 40); Sleep(300); vlog("selftest step190 %d %s vol40 playing=%lu", 159, g_vcFile[159], g_vcH ? pBASS_ChannelIsActive(g_vcH) : 0); while (g_vcH && pBASS_ChannelIsActive(g_vcH)) Sleep(50); vc_play(211, 0); Sleep(300); vlog("selftest step190 %d %s vol0 playing=%lu", 211, g_vcFile[211], g_vcH ? pBASS_ChannelIsActive(g_vcH) : 0); while (g_vcH && pBASS_ChannelIsActive(g_vcH)) Sleep(50); vlog("selftest done");
-}
-
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID _) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(inst);
-        g_padFeed = (PadFeedFn)GetProcAddress(inst, "VCCore_PadSpeakerFeed");   /* present only inside VCCore.asi */
-        g_padLine = (PadLineFn)GetProcAddress(inst, "VCCore_PadSpeakerLine");
         GetModuleFileNameA(inst, g_dir, MAX_PATH);
         char *s = strrchr(g_dir, '\\'); if (s) *s = 0;
         snprintf(g_logpath, sizeof g_logpath, "%s\\VCCore.log", g_dir);   /* VCCore deletes it at start */
         InitializeCriticalSection(&g_cs);
         char config[MAX_PATH]; snprintf(config, sizeof config, "%s\\VCCore.ini", g_dir);
-        vc_profile_load(config);
-        if (vc_ini_status < 0) { vlog("settings unreadable or oversized; inactive before hooks"); return TRUE; }
+        if (vc_profile_load(config) < 0) { vlog("settings unreadable or oversized; inactive before hooks"); return TRUE; }
         init();
     }
     return TRUE;

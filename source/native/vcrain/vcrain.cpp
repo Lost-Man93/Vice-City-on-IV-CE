@@ -26,6 +26,7 @@
 #undef dllexport
 #undef InitializeASI
 #undef DllMain
+#include "../common/startup_log.h"
 #include "../vccore/vc_image.h"   /* 2026-12-06: identity of GTAIV.exe at any base */
 
 #include <cstdarg>
@@ -34,14 +35,7 @@
 
 static char vcrain_log_path[MAX_PATH];
 static void vcrain_log(const char *fmt, ...) {
-    char text[512]; SYSTEMTIME t; GetLocalTime(&t);
-    int n = snprintf(text, sizeof text, "[%02d:%02d:%02d] rain: ", t.wHour, t.wMinute, t.wSecond);
-    va_list a; va_start(a, fmt); n += vsnprintf(text + n, sizeof text - (size_t)n - 2, fmt, a); va_end(a);
-    if (n < 0 || n > (int)sizeof text - 2) n = (int)sizeof text - 2;
-    text[n++] = '\r'; text[n++] = '\n';
-    HANDLE h = CreateFileA(vcrain_log_path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (h == INVALID_HANDLE_VALUE) return;
-    DWORD w; WriteFile(h, text, (DWORD)n, &w, NULL); CloseHandle(h);
+    va_list a; va_start(a, fmt); vc_log_v(vcrain_log_path, "rain: ", fmt, a); va_end(a);
 }
 static bool vcrain_separate_plugin(const char *plugins_dir, char *which, size_t cap) {
     static const char *const names[] = { "GTAIV.FusionRainDroplets.asi", "GTAIV.XboxRainDroplets.asi" };

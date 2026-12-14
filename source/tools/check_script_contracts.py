@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check signed PushS and direct-immediate globals in the 96 canonical scripts of a Advanced Vice City Next Gen IMG.
+"""Check signed PushS and direct-immediate globals in the 96 canonical scripts of a VCANGCE IMG.
 
 Requires the same fourfury/openssl dependencies as build_scripts.py. This is a
 focused bytecode audit, not a proof of computed indices or gameplay behavior.

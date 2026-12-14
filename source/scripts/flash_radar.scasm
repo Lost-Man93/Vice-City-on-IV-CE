@@ -91,7 +91,6 @@ L_000004:
     pGet
     CallNative DISPLAY_RADAR 1 0
     Jump @L_000004
-    Return 0 0
 
 .data   ; statics + globals and any trailing bytes, verbatim
     636f6d70696c6564207573696e672073636f636c20627920416c6578616e6465

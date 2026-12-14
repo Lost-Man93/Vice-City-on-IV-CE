@@ -666,7 +666,6 @@ L_0007b4:
     CallNative SETTIMERC 1 0
 L_0007e9:
     Jump @L_00002d
-    Return 0 0
 
 L_0007f1:
     Function 0 6

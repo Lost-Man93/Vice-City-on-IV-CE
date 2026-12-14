@@ -38,6 +38,8 @@
 #include <string.h>
 #include <math.h>
 #include "../common/startup_log.h"
+#include "../common/rpf2.h"
+#include "../common/xaudio2_min.h"
 #define MINIMP3_IMPLEMENTATION
 #define MINIMP3_FLOAT_OUTPUT
 #define MINIMP3_NO_STDIO
@@ -110,7 +112,7 @@ static volatile int g_err;
 static int g_init, g_device;
 static HANDLE g_thread, g_ready;
 static volatile LONG g_stop;
-static void *g_xa, *g_master, *g_voice;
+static void *g_voice;
 static float g_out[VCA_NBUF][VCA_BLOCK * 2];
 static char g_log[MAX_PATH];
 
@@ -461,19 +463,15 @@ static void render(float *out) {
 }
 
 /* ---------- output: XAudio2 ---------- */
-typedef struct { UINT32 Flags, AudioBytes; const BYTE *pAudioData; UINT32 PlayBegin, PlayLength, LoopBegin, LoopLength, LoopCount; void *pContext; } VcaXBuf;
-typedef struct { void *pCurrentBufferContext; UINT32 BuffersQueued; UINT64 SamplesPlayed; } VcaXState;
-#define VCALL(o, slot, T) ((T)(*(void ***)(o))[slot])
 static int xa_open(void) {
-    HMODULE xa = LoadLibraryExW(L"xaudio2_9.dll", NULL, 0x800); if (!xa) xa = LoadLibraryExW(L"xaudio2_8.dll", NULL, 0x800);
-    HRESULT (__stdcall *create)(void **, UINT32, UINT32) = xa ? (HRESULT (__stdcall *)(void **, UINT32, UINT32))GetProcAddress(xa, "XAudio2Create") : NULL;
-    if (!create || FAILED(create(&g_xa, 0, 1)) || !g_xa) { vca_logf("no XAudio2 - VCCore's music and thunder sounds are off"); return 0; }
+    void *x = vc_xa_engine();
+    if (!x) { vca_logf("no XAudio2 - VCCore's music and thunder sounds are off"); return 0; }
     WAVEFORMATEX f = { 3 /* IEEE float */, 2, VCA_RATE, VCA_RATE * 8, 8, 32, 0 };
-    HRESULT hr = VCALL(g_xa, 7, HRESULT (__stdcall *)(void *, void **, UINT32, UINT32, UINT32, LPCWSTR, const void *, int))(g_xa, &g_master, 0, 0, 0, NULL, NULL, 6);
-    if (FAILED(hr) || FAILED(VCALL(g_xa, 5, HRESULT (__stdcall *)(void *, void **, const WAVEFORMATEX *, UINT32, float, void *, const void *, const void *))(g_xa, &g_voice, &f, 0, 2.0f, NULL, NULL, NULL))) {
-        vca_logf("XAudio2 voice failed (0x%08lX) - VCCore's music and thunder sounds are off", hr); return 0;
+    HRESULT hr = vc_xa_voice(x, 0, 0, NULL, &f, &g_voice);
+    if (FAILED(hr)) {
+        vca_logf("XAudio2 voice failed (0x%08lX) - VCCore's music and thunder sounds are off", hr);
+        vc_com_release(x); g_voice = NULL; return 0;
     }
-    VCALL(g_voice, 19, HRESULT (__stdcall *)(void *, UINT32, UINT32))(g_voice, 0, 0);
     return 1;
 }
 static DWORD WINAPI mixer(LPVOID arg) {
@@ -486,13 +484,10 @@ static DWORD WINAPI mixer(LPVOID arg) {
     unsigned next = 0; DWORD t0 = GetTickCount(); unsigned long long blocks = 0;
     while (!g_stop) {
         if (g_voice) {
-            VcaXState s; memset(&s, 0, sizeof s);
-            VCALL(g_voice, 25, void (__stdcall *)(void *, VcaXState *, UINT32))(g_voice, &s, 0);
-            unsigned queued = s.BuffersQueued;
+            unsigned queued = vc_xa_queued(g_voice);
             while (queued < VCA_QUEUE) {
                 render(g_out[next]);
-                VcaXBuf b = { 0, sizeof g_out[next], (const BYTE *)g_out[next], 0, 0, 0, 0, 0, NULL };
-                VCALL(g_voice, 21, HRESULT (__stdcall *)(void *, const VcaXBuf *, const void *))(g_voice, &b, NULL);
+                vc_xa_submit(g_voice, g_out[next], sizeof g_out[next], 0);
                 next = (next + 1) % VCA_NBUF; queued++;
             }
             Sleep(4);
@@ -700,66 +695,21 @@ static DWORD WINAPI vca_ChannelGetData(DWORD h, void *buf, DWORD len) {
 }
 
 /* ---------------- vcmusic.rpf ---------------- */
-typedef struct { unsigned off, size; char path[120]; } VcaMember;
-static HANDLE g_arcFile = INVALID_HANDLE_VALUE, g_arcMap;
-static VcaMember *g_arc; static unsigned g_arcCount;
-static int arc_read(unsigned off, void *b, unsigned n) {
-    OVERLAPPED ov; memset(&ov, 0, sizeof ov); ov.Offset = off; DWORD got = 0;
-    return ReadFile(g_arcFile, b, n, &got, &ov) && got == n;
-}
-static int arc_eq(const char *a, const char *b) {
-    for (;; a++, b++) {
-        char x = *a == '\\' ? '/' : *a, y = *b == '\\' ? '/' : *b;
-        if (x >= 'A' && x <= 'Z') x += 32; if (y >= 'A' && y <= 'Z') y += 32;
-        if (x != y) return 0; if (!x) return 1;
-    }
-}
-/* the number of files in the archive (0: missing or malformed); entries are directories or files as in ds5rpf.h */
+static Rpf2 g_arc; static HANDLE g_arcMap;
+/* the number of files in the archive (0: missing or malformed) */
 unsigned vca_archive_open(const char *path) {
-    if (g_arcCount) return g_arcCount;
-    g_arcFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_arcFile == INVALID_HANDLE_VALUE) return 0;
-    unsigned h[5], n, toc; unsigned char *t = NULL; char (*dpath)[120] = NULL; unsigned char *reach = NULL;
-    if (!arc_read(0, h, sizeof h) || memcmp(h, "RPF2", 4) || h[4] != 0 || h[2] == 0 || h[2] > 100000 || h[1] > (64u << 20)) goto bad;
-    n = h[2]; toc = h[1];
-    t = (unsigned char *)HeapAlloc(GetProcessHeap(), 0, toc);
-    dpath = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, n * sizeof *dpath);
-    reach = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, n);
-    g_arc = (VcaMember *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, n * sizeof(VcaMember));
-    if (!t || !dpath || !reach || !g_arc || !arc_read(2048, t, toc) || n * 16u > toc) goto bad;
-    const char *names = (const char *)t + n * 16u; unsigned nlen = toc - n * 16u;
-    reach[0] = 1;
-    for (unsigned i = 0; i < n; i++) {
-        const unsigned *e = (const unsigned *)(t + i * 16u);
-        if (!(e[2] & 0x80000000u) || !reach[i]) continue;
-        unsigned first = e[2] & 0x7FFFFFFFu, cnt = e[3];
-        if (first > n || cnt > n - first) goto bad;
-        for (unsigned c = first; c < first + cnt; c++) {
-            const unsigned *ce = (const unsigned *)(t + c * 16u);
-            if (ce[0] >= nlen) goto bad;
-            char p[120]; snprintf(p, sizeof p, "%s%s%s", dpath[i], dpath[i][0] ? "/" : "", names + ce[0]);
-            if (ce[2] & 0x80000000u) { snprintf(dpath[c], sizeof dpath[c], "%s", p); reach[c] = 1; }
-            else { VcaMember *m = &g_arc[g_arcCount++]; m->off = ce[2] & 0xFFFFFF00u; m->size = ce[1]; snprintf(m->path, sizeof m->path, "%s", p); }
-        }
-    }
-    HeapFree(GetProcessHeap(), 0, t); HeapFree(GetProcessHeap(), 0, dpath); HeapFree(GetProcessHeap(), 0, reach);
-    g_arcMap = CreateFileMappingA(g_arcFile, NULL, PAGE_READONLY, 0, 0, NULL);
-    if (!g_arcMap) { g_arcCount = 0; return 0; }
-    return g_arcCount;
-bad:
-    if (t) HeapFree(GetProcessHeap(), 0, t); if (dpath) HeapFree(GetProcessHeap(), 0, dpath); if (reach) HeapFree(GetProcessHeap(), 0, reach);
-    CloseHandle(g_arcFile); g_arcFile = INVALID_HANDLE_VALUE; g_arcCount = 0; return 0;
+    if (g_arc.count) return g_arc.count;
+    if (!rpf2_open(&g_arc, path)) return 0;
+    g_arcMap = CreateFileMappingA(g_arc.file, NULL, PAGE_READONLY, 0, 0, NULL);
+    if (!g_arcMap) rpf2_close(&g_arc);
+    return g_arc.count;
 }
 /* the i-th file's path ("Wanted/1. WantedMusic.mp3"), NULL past the end */
-const char *vca_archive_name(unsigned i) { return i < g_arcCount ? g_arc[i].path : NULL; }
-static const VcaMember *arc_find(const char *member) {
-    for (unsigned i = 0; i < g_arcCount; i++) if (arc_eq(g_arc[i].path, member)) return &g_arc[i];
-    return NULL;
-}
+const char *vca_archive_name(unsigned i) { return i < g_arc.count ? g_arc.files[i].path : NULL; }
 /* BASS_StreamCreateFile for an archive member: played in place from a view of that member */
 DWORD vca_archive_stream(const char *member, DWORD flags) {
     if (g_init != 1) return fail0(VE_INIT);
-    const VcaMember *m = arc_find(member); if (!m || !m->size) return fail0(VE_FILEOPEN);
+    const Rpf2File *m = rpf2_find(&g_arc, member); if (!m || !m->size) return fail0(VE_FILEOPEN);
     VcaChan tmp; memset(&tmp, 0, sizeof tmp);
     unsigned base = m->off & ~0xFFFFu, delta = m->off - base;
     tmp.base = (const unsigned char *)MapViewOfFile(g_arcMap, FILE_MAP_READ, 0, base, (SIZE_T)delta + m->size);
@@ -770,10 +720,7 @@ DWORD vca_archive_stream(const char *member, DWORD flags) {
 }
 /* a member as NUL-terminated text (HeapFree it); NULL if absent */
 char *vca_archive_text(const char *member, unsigned *size) {
-    const VcaMember *m = arc_find(member); if (!m) return NULL;
-    char *b = (char *)HeapAlloc(GetProcessHeap(), 0, m->size + 1); if (!b) return NULL;
-    if (!arc_read(m->off, b, m->size)) { HeapFree(GetProcessHeap(), 0, b); return NULL; }
-    b[m->size] = 0; if (size) *size = m->size; return b;
+    return (char *)rpf2_load(&g_arc, rpf2_find(&g_arc, member), size);
 }
 
 /* the functions by their BASS names (VCMusic's bass_load and Project Thunder's InitAudio) */

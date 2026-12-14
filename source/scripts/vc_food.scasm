@@ -1816,7 +1816,6 @@ L_00121e:
     JumpFalse @L_000087
 L_001252:
     Jump @L_000009
-    Return 0 0
 
 L_00125a:
     Function 0 6

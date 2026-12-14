@@ -33,46 +33,35 @@ namespace vcr {
 
 namespace {
 
-#ifndef FGM_PREFS                // the game's preference array and current screen (menusync.h's MS_PREFS, MS_SCREEN)
-#define FGM_PREFS   0x1160C48u
-#define FGM_SCREEN  0x1160C40u
-#endif
+// the game's preference array and current screen (menusync.h's MS_PREFS, MS_SCREEN)
+constexpr uint32_t FGM_PREFS = 0x1160C48, FGM_SCREEN = 0x1160C40;
 constexpr uint32_t kFgPref = 3;                  // PREF_AUTOSAVE_SLOT_UNUSED
 constexpr uint32_t kUpPref = 42;                 // PREF_NETWORK_GAME_PARAM_6
 constexpr int32_t kScrAdvanced = 49, kScrTGraphics = 62;
 constexpr DWORD kNoticeMs = 6000;
 
-bool readable(uintptr_t a, size_t n, bool write = false) {
-  const DWORD ok = write ? (PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)
-                         : (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY);
-  while (n) {
-    MEMORY_BASIC_INFORMATION mbi;
-    if (!VirtualQuery((const void*) a, &mbi, sizeof mbi) || mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) || !(mbi.Protect & ok))
-      return false;
-    const uintptr_t end = (uintptr_t) mbi.BaseAddress + mbi.RegionSize;
-    if (end - a >= n) return true;
-    n -= end - a; a = end;
-  }
-  return true;
+bool writable(uintptr_t a) {     // one 32-bit word
+  MEMORY_BASIC_INFORMATION mbi;
+  return vc_img_readable(a, 4) && VirtualQuery((const void*) a, &mbi, sizeof mbi) &&
+         (mbi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY));
 }
 // Addresses below are GTAIV.exe's link-time ones; VC_VA() is where they are now (Windows relocates the exe), and the code
 // contracts are compared with Windows' relocation fixups taken back out (vc_img_match), as in VCCore (2026-12-06).
-bool bytesEq(uintptr_t a, const char* hex) { return vc_img_match(a, hex) != 0; }
 bool entryOk(uintptr_t link, uint32_t id, const char* name) {
   const uintptr_t entry = VC_VA(link);   // e[1] is a live pointer (relocated by the loader)
-  if (!readable(entry, 8)) return false;
+  if (!vc_img_readable(entry, 8)) return false;
   const uint32_t* e = (const uint32_t*) entry; const size_t n = strlen(name) + 1;
-  return e[0] == id && readable(e[1], n) && !memcmp((const char*) (uintptr_t) e[1], name, n);
+  return e[0] == id && vc_img_readable(e[1], n) && !memcmp((const char*) (uintptr_t) e[1], name, n);
 }
 bool tablesOk() {
   return entryOk(0xF8DA10, kScrAdvanced, "SCR_ADVANCED") && entryOk(0xF8DA78, kScrTGraphics, "SCR_TGRAPHICS") &&
-         bytesEq(0x8B5966, "B9 A5 00 00 00 BF 48 0C 16 01 F3 AB") &&                    // zero all prefs
-         bytesEq(0x8B97DB, "B9 A5 00 00 00 8D 74 24 14 BF 48 0C 16 01 F3 A5") &&          // load all prefs
-         bytesEq(0x8BB33F, "A1 40 0C 16 01 83 C4 04 8D 04 40 8B 04 C5 A0 33 9D 01") &&     // screens[current]
-         readable(VC_VA(FGM_PREFS), 4, true) && readable(VC_VA(FGM_SCREEN), 4);
+         vc_img_match(0x8B5966, "B9 A5 00 00 00 BF 48 0C 16 01 F3 AB") &&                    // zero all prefs
+         vc_img_match(0x8B97DB, "B9 A5 00 00 00 8D 74 24 14 BF 48 0C 16 01 F3 A5") &&          // load all prefs
+         vc_img_match(0x8BB33F, "A1 40 0C 16 01 83 C4 04 8D 04 40 8B 04 C5 A0 33 9D 01") &&     // screens[current]
+         writable(VC_VA(FGM_PREFS)) && vc_img_readable(VC_VA(FGM_SCREEN), 4);
 }
 bool prefOk(uint32_t id, const char* name) {
-  return entryOk(0xF8DD48 + id * 8, id, name) && readable(VC_VA(FGM_PREFS + 4 * id), 4, true);
+  return entryOk(0xF8DD48 + id * 8, id, name) && writable(VC_VA(FGM_PREFS + 4 * id));
 }
 
 bool readFile(const wchar_t* path, std::vector<char>& out) {
@@ -96,15 +85,7 @@ int readFg(const wchar_t* path) {
 bool saveFg(const wchar_t* path, int on) {
   std::vector<char> b; readFile(path, b);
   const std::string out = fgCfgRewrite(b.data(), b.size(), on);
-  wchar_t tmp[MAX_PATH + 8]; swprintf(tmp, MAX_PATH + 8, L"%ls.tmp", path);
-  HANDLE h = CreateFileW(tmp, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-  if (h == INVALID_HANDLE_VALUE) return false;
-  DWORD w = 0;
-  bool ok = WriteFile(h, out.data(), (DWORD) out.size(), &w, nullptr) && w == (DWORD) out.size() && FlushFileBuffers(h);
-  CloseHandle(h);
-  ok = ok && MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
-  if (!ok) DeleteFileW(tmp);
-  return ok;
+  return replaceFile(path, out.data(), out.size());
 }
 
 // 1 on, 0 off. A missing file is on, matching companionStart's default of 1.
@@ -117,15 +98,7 @@ bool saveUp(const wchar_t* path, int on) {
   if (!path || !path[0]) return false;
   std::vector<char> b; readFile(path, b);
   const std::string out = upCfgRewrite(b.data(), b.size(), on);
-  wchar_t tmp[MAX_PATH + 8]; swprintf(tmp, MAX_PATH + 8, L"%ls.tmp", path);
-  HANDLE h = CreateFileW(tmp, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-  if (h == INVALID_HANDLE_VALUE) return false;
-  DWORD w = 0;
-  bool ok = WriteFile(h, out.data(), (DWORD) out.size(), &w, nullptr) && w == (DWORD) out.size() && FlushFileBuffers(h);
-  CloseHandle(h);
-  ok = ok && MoveFileExW(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
-  if (!ok) DeleteFileW(tmp);
-  return ok;
+  return replaceFile(path, out.data(), out.size());
 }
 
 wchar_t g_cfg[MAX_PATH];

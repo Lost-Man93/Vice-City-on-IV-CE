@@ -199,26 +199,9 @@ static HRESULT WINAPI fakeCreate2(UINT flags, REFIID riid, void** pp) { return m
 void installDxgiRedirect() {
   HMODULE m = LoadLibraryW(L"dxgi.dll");   // kept loaded for the life of the process so the redirect stays
   if (!m) { log("DXGI: dxgi.dll not found; nothing to redirect"); return; }
-  auto* dos = (IMAGE_DOS_HEADER*) m; auto* nt = (IMAGE_NT_HEADERS32*) ((BYTE*) m + dos->e_lfanew);
-  auto& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
-  if (!dir.VirtualAddress) { log("DXGI: dxgi.dll has no exports"); return; }
-  auto* ex = (IMAGE_EXPORT_DIRECTORY*) ((BYTE*) m + dir.VirtualAddress);
-  DWORD* funcs = (DWORD*) ((BYTE*) m + ex->AddressOfFunctions);
-  DWORD* names = (DWORD*) ((BYTE*) m + ex->AddressOfNames);
-  WORD* ords = (WORD*) ((BYTE*) m + ex->AddressOfNameOrdinals);
-  const char* want[3] = {"CreateDXGIFactory", "CreateDXGIFactory1", "CreateDXGIFactory2"};
-  void* repl[3] = {(void*) &fakeCreate, (void*) &fakeCreate1, (void*) &fakeCreate2};
-  int done = 0;
-  for (DWORD i = 0; i < ex->NumberOfNames; i++) {
-    const char* n = (const char*) m + names[i];
-    for (int k = 0; k < 3; k++) if (!strcmp(n, want[k])) {
-      DWORD* slot = &funcs[ords[i]];
-      g_orig[k] = (BYTE*) m + *slot;
-      DWORD rva = (DWORD) ((uintptr_t) repl[k] - (uintptr_t) m);   // wraps modulo 2^32 like the loader's own arithmetic
-      DWORD old;
-      if (VirtualProtect(slot, 4, PAGE_READWRITE, &old)) { *slot = rva; VirtualProtect(slot, 4, old, &old); done++; }
-    }
-  }
+  static const char* const names[3] = {"CreateDXGIFactory", "CreateDXGIFactory1", "CreateDXGIFactory2"};
+  void* const ours[3] = {(void*) &fakeCreate, (void*) &fakeCreate1, (void*) &fakeCreate2};
+  const int done = redirectExports(m, names, ours, g_orig, 3);
   bool ok = GetProcAddress(m, "CreateDXGIFactory") == (FARPROC) &fakeCreate;
   log("DXGI: %d factory exports of dxgi.dll now answered by VCRender (%s)", done, ok ? "verified" : "NOT verified");
 }

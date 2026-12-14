@@ -101,7 +101,7 @@ static DWORD WINAPI h_caps(DWORD u, DWORD f, VCaps *c) {
  * XInputGetState -> 0x18B7DC0, XInputSetState -> 0x18B802C, XInputGetCapabilities -> 0x18B8028. */
 static int g_ce_xinput = -1;
 static void swap_ce_xinput(void) {
-    if (g_ce_xinput < 0) g_ce_xinput = bytes_eq(0x6A0DAB, "68 E8 13 FA 00 50 FF D6 68 F8 13 FA 00 FF 35 30 80 8B 01 A3 C0 7D 8B 01 FF D6 68 D0 13 FA 00 FF 35 30 80 8B 01 A3 2C 80 8B 01 FF D6 83 3D C0 7D 8B 01 00 A3 28 80 8B 01");
+    if (g_ce_xinput < 0) g_ce_xinput = vc_img_match(0x6A0DAB, "68 E8 13 FA 00 50 FF D6 68 F8 13 FA 00 FF 35 30 80 8B 01 A3 C0 7D 8B 01 FF D6 68 D0 13 FA 00 FF 35 30 80 8B 01 A3 2C 80 8B 01 FF D6 83 3D C0 7D 8B 01 00 A3 28 80 8B 01");
     if (!g_ce_xinput) return;
     void **gs = (void **)VC_VA(0x18B7DC0), **ss = (void **)VC_VA(0x18B802C), **gc = (void **)VC_VA(0x18B8028); int n = 0;
     if (*gs && *gs != (void *)h_get) { if (!real_get) real_get = (XGetState)*gs; *gs = (void *)h_get; n++; }

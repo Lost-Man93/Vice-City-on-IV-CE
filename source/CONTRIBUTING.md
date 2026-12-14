@@ -7,10 +7,8 @@ personal information and credentials from logs before sharing them.
 Build in a separate directory using [BUILDING.md](BUILDING.md). For script
 changes, preserve explicit opcodes, native IDs, string bytes and the `.data`
 section unless the change requires otherwise. Keep member names and archive
-order stable. The current archive also carries 4,200 preserved network-script
-and resource allocations: use the hash-guarded release baseline and retain them
-when rebuilding the 96 covered gameplay scripts. Do not replace a mixed release
-archive with a script-only projection.
+order stable, and replace only the members you changed: the archive also holds
+network scripts and other resources.
 
 CE has specific supported stack classes, and opcode zero is not an executable
 no-op. Check actual native signatures and VM behavior when adapting episode
@@ -35,10 +33,8 @@ Model-list positions are not a universal save-record offset. See
 [config/README.md](config/README.md) for the baseline and checker scope.
 
 Keep the current `GAME.DAT16` station list and `stationslimit.txt` together.
-Changing the station list broke existing saves in two development attempts,
-including the reverted checkpoint-241 retry. A parser or fresh-game test does
-not verify existing-save compatibility. Checkpoint 245 was tested with an
-existing save for hotel-pickup appearance and all Pole Position dancers.
+Changing the station list broke existing saves twice. A parser or fresh-game
+test does not verify existing-save compatibility.
 
 For native startup changes, preserve the VCCore initialization/hook order and
 legacy-module guard. Avoid profile-API and CRT file-lock dependencies inside DLL

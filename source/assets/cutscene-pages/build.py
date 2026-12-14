@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproduce Build279 from its exact277 mixed IMG, without installing."""
 from pathlib import Path
-import argparse, hashlib, json, struct, sys
+import argparse, json, struct, sys
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from repage_wad import repage, EXPECTED, ff, sha

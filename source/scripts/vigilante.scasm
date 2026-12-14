@@ -17506,7 +17506,6 @@ L_00b79b:
     CallNative INCREMENT_INT_STAT 2 0
 L_00b7e0:
     Jump @L_0057fb
-    Return 0 0
 
 L_00b7e8:
     Function 0 29

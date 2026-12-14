@@ -27,16 +27,13 @@ includes their headers.
   link-time addresses follow Windows ASLR.
 - Calls `IS_USING_CONTROLLER`, `GET_PAD_STATE`, and `GET_MOUSE_INPUT`
   through CE's own native lookup at `0x86FCE0`, with ids from
-  `native/scripthook/natives_table.h`.
+  `native/vccore/natives_table.h`.
 
-## Load order
+## With FusionFix installed
 
-The released FusionFix ASI v5.1.2 already hooks the same camera sites. If
-it loads first, it NOPs the sites and `vcfusion` logs
-`signature missing ... foot=0 vx=0 vy=0`. Load VCCore before that ASI, or
-remove the old ASI once its image resources are added, for `vcfusion` to
-own the camera. With the old ASI disabled the module installs at
-`00A200DC`, `00A161BA`, `00A15ED9` and the game runs.
+The FusionFix ASI hooks the same camera sites and loads before VCCore. When `GTAIV.EFLC.FusionFix.asi` is loaded, this
+module logs that and leaves the camera to it. It installs its own hooks, at `00A200DC`, `00A161BA` and `00A15ED9`, only
+without that plugin.
 
 ## Build
 

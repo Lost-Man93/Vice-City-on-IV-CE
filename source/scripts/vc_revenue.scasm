@@ -1810,7 +1810,6 @@ L_0011f6:
     JumpFalse @L_000459
 L_00122a:
     Jump @L_0001ae
-    Return 0 0
 
 L_001232:
     Function 0 6
@@ -5246,7 +5245,6 @@ L_003485:
     GetLocalPs
     pGet
     Return 0 1
-
 
 VCZ_watch:
     Function 1 6

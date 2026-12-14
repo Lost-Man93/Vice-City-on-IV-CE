@@ -43,8 +43,6 @@
 L_000064:
     Push 0
     Jump @L_007f9b
-    Nop
-    Nop
 L_000070:
     Call @L_006a26
     Push 59
@@ -9360,7 +9358,6 @@ L_0069de:
     CallNative SETTIMERA 1 0
 L_006a1e:
     Jump @L_000064
-    Return 0 0
 
 L_006a26:
     Function 0 6
@@ -23515,40 +23512,6 @@ LD_007bb2:
     pSet
 LD_007bcd:
     Return 3 0
-
-    Function 0 5
-    CallNative GET_PLAYER_ID 0 1
-    Push 4
-    GetLocalPs
-    pSet
-    Push 4
-    GetLocalPs
-    pGet
-    Push 3
-    GetLocalPs
-    pSet
-    Push 3
-    GetLocalPs
-    pGet
-    Push 4
-    GetLocalPs
-    pSet
-    Push 4
-    GetLocalPs
-    pGet
-    Push 2
-    GetLocalPs
-    pSet
-    Push 2
-    GetLocalPs
-    pGet
-    Push 4
-    GetLocalPs
-    pSet
-    Push 4
-    GetLocalPs
-    pGet
-    Return 0 1
 
 .data   ; statics + globals and any trailing bytes, verbatim
     20094b5d897cd228d6395cc4b89feb9720094b5d897cd228d6395cc4b89feb97

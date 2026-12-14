@@ -1,34 +1,23 @@
-/* VCCore.asi (step 252): VCAudioHeap, VCCutscene, VCMusic, VCScriptHook, native loading and VCAPC.
+/* VCCore.asi: every gameplay module of the mod in one plugin.
  *
- * Each module is a separate translation unit with DllMain renamed.
- * Step248 replaces VCMemory with outfit/language-only VCCutscene.
- * Dispatch follows their observed original relative order, not an ASI-loader sorting guarantee.
- * Thus the gameplay frame chain remains VCScriptHook -> VCMusic -> VCCutscene -> previous.
- * The optional, read-only VCPhysicsCheck developer logger remains independently removable;
- * its place in the chain can move relative to VCScriptHook and it is excluded from releases.
- * VCCutscene.ini/log replaces VCMemory.ini/log. VCMusic and ScriptHook paths remain.
+ * Each module is its own translation unit with DllMain renamed. They share vc_image (where GTAIV.exe is), vc_game
+ * (natives, the per-frame call, the player) and vc_profile (VCCore.ini), and write to one VCCore.log.
  *
- * Never mix embedded and standalone hooks: if any legacy module file/name exists,
- * leave the complete old ASI set in charge and run no embedded modules. A partial
- * old set is an installation conflict, recorded in VCCore.log. The guarded installer
- * removes all four old ASIs together. This also protects extraction over old releases.
- * The loading module touches only its two guarded render-thread CALL sites; it
- * does not join or change the gameplay frame chain.
- * Step252 VCAPC attaches last, after the three retained frame hooks are installed
- * exactly as before, so the chain is VCAPC -> VCScriptHook -> VCMusic -> VCCutscene
- * -> previous. It only protects live APC/Rhino vehicles (see vcapc.c).
- * No LoadLibrary, CRT file streams, thread waits or new startup workers occur here.
- * 2026-12-02 plugin consolidation: VCCpuFix (Mjolnir_IV's two CPU fixes, MIT) attaches after VCAPC; it patches
- * two guarded code sites once and joins no frame chain. VCScriptHook no longer loads ScriptHook.dll (only the
- * removed GTA_IV_DualSense.asi used it; the native-name table it carried is compiled into VCCore).
- * VCRain (Fusion Rain Droplets, GPL-3.0, C++) attaches last; it hooks its own render/weather sites once.
- * VCThunder (Project Thunder CE, GPL-3.0, C++) attaches FIRST: as the separate ProjectThunderCE.asi it loaded
- * before VCCore, so its frame hook was the innermost link of the 0x5C2A41 chain; first keeps that order.
- * 2026-12-06 (VCCore 1.7): every module follows GTAIV.exe to wherever it is loaded (vc_image.c). Windows loads
- * the 1.2.0.59 executable at a random base (ASLR), whichever store sold it; until 1.7 the modules refused any
- * base but 0x00400000, so they only ever ran under Wine/Proton. The first log line after the version says where
- * the game is and whether its relocation table was read.
- */
+ * Attach order, which is also the order of the hooks on the per-frame call 0x5C2A41 (the last one runs first):
+ *   VCThunder      Project Thunder CE (GPL-3.0); innermost, as when it was a separate plugin loaded before VCCore
+ *   VCAudioHeap    physical audio heap size, before the game's audio starts
+ *   VCCutscene     Tommy's outfits in cutscenes, the seventh menu language
+ *   VCMusic        death, wanted and flying music, VC 2002 sounds
+ *   VCScriptHook   the DualSense: virtual pad, triggers, haptics, controller speaker
+ *   VCLoading      two guarded render-thread calls (FusionFix loading handoff); no frame hook
+ *   VCFusion       FusionFix camera centring, only while FusionFix's own ASI is absent; no frame hook
+ *   VCAPC          APC/Rhino invulnerability; its frame hook also runs the contextual litter
+ *   VCCpuFix       Mjolnir_IV's two CPU fixes (MIT), patched once
+ *   VCRain         Fusion Rain Droplets (GPL-3.0), its own render and weather hooks
+ *
+ * Never mix embedded and standalone hooks: releases before VCCore installed four separate ASIs. If any of their files
+ * or modules is present (extraction over an old release), no embedded module runs and VCCore.log says why.
+ * No LoadLibrary, CRT file streams or thread waits occur here. */
 #include <windows.h>
 #include <string.h>
 #include "../common/startup_log.h"
@@ -44,6 +33,7 @@ BOOL WINAPI vcapc_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vccpufix_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcrain_DllMain(HINSTANCE, DWORD, LPVOID);
 BOOL WINAPI vcthunder_DllMain(HINSTANCE, DWORD, LPVOID);
+/* the four old ASIs by file name; VCCutscene replaced VCMemory.asi */
 static const struct { const char *file; BOOL (WINAPI *main)(HINSTANCE, DWORD, LPVOID); } modules[] = {
     { "VCAudioHeap.asi", vcaudioheap_DllMain }, { "VCMemory.asi", vccutscene_DllMain },
     { "VCMusic.asi", vcmusic_DllMain }, { "VCScriptHook.asi", vcsh_loader_DllMain } };

@@ -419,14 +419,14 @@ extern "C" HRESULT WINAPI Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out) { retu
 
 static void initPaths();
 static void ensureConfigured() { static LONG once; if (!InterlockedExchange(&once, 1)) { initPaths(); vcr::readSettings(); } }
-// The stand-in game (tests/fgmenu_test.cpp) starts the frame generation row's link as the renderer does in the game, with
-// the log beside the plugin and no host.
-extern "C" __declspec(dllexport) void __cdecl VCR_TestFgMenu() { ensureConfigured(); vcr::fgMenuStart(); }
 // The upscaling-off fixture calls the same gate InitializeASI uses. 0: dlssiv-client.dll was not loaded.
 extern "C" __declspec(dllexport) int __cdecl VCR_TestUpscaleOff() {
   ensureConfigured(); vcr::companionStart();
   return GetModuleHandleW(L"dlssiv-client.dll") ? 1 : 0;
 }
+
+// with the first Direct3D object; each starts once
+static void startServices() { budgetStart(); streamDiagStart(); physPoolStart(); fgMenuStart(); }
 
 extern "C" IDirect3D9* WINAPI VCR_Direct3DCreate9(UINT sdk) {
   ensureConfigured();
@@ -437,10 +437,7 @@ extern "C" IDirect3D9* WINAPI VCR_Direct3DCreate9(UINT sdk) {
   }
   VD3D* d = new VD3D(); d->isEx = false;
   log("Direct3DCreate9(%u)", sdk);
-  budgetStart();
-  streamDiagStart();
-  physPoolStart();
-  fgMenuStart();
+  startServices();
   return d;
 }
 extern "C" HRESULT WINAPI VCR_Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out) {
@@ -452,10 +449,7 @@ extern "C" HRESULT WINAPI VCR_Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out) {
   }
   VD3D* d = new VD3D(); d->isEx = true; *out = d;
   log("Direct3DCreate9Ex(%u)", sdk);
-  budgetStart();
-  streamDiagStart();
-  physPoolStart();
-  fgMenuStart();
+  startServices();
   return S_OK;
 }
 
@@ -470,7 +464,7 @@ static void initPaths() {
 // Ultimate ASI Loader calls this after loading the plugin.
 extern "C" __declspec(dllexport) void __cdecl InitializeASI() {
   static LONG once; if (InterlockedExchange(&once, 1)) return;
-  initPaths(); readSettings();
+  ensureConfigured();
   log("VCRender (protocol %u) loaded from %ls", VCR_PROTOCOL, g_pluginDir);
   if (!g_cfg.enabled) { log("disabled in VCRender.ini; the game uses its normal renderer"); return; }
   if (GetModuleHandleW(L"DLSS-IV.asi")) log("warning: DLSS-IV.asi is loaded; it cannot work with VCRender and should be disabled");
@@ -479,7 +473,6 @@ extern "C" __declspec(dllexport) void __cdecl InitializeASI() {
   g_slots[0] = dispatchSlot(proxy, "Direct3DCreate9"); g_slots[1] = dispatchSlot(proxy, "Direct3DCreate9Ex");
   if (!g_slots[0] || !g_slots[1]) { log("d3d9.dll is not FusionFix's proxy layout (no forwarding slots); inactive"); return; }
   g_previous[0] = *g_slots[0]; g_previous[1] = *g_slots[1];
-  readSettings();
   beginStart();
   if (!setSlot(g_slots[0], (PVOID) &VCR_Direct3DCreate9) || !setSlot(g_slots[1], (PVOID) &VCR_Direct3DCreate9Ex)) {
     setSlot(g_slots[0], g_previous[0]); setSlot(g_slots[1], g_previous[1]);
@@ -492,7 +485,7 @@ extern "C" __declspec(dllexport) void __cdecl InitializeASI() {
 
 // Lets a test program load this DLL directly as its d3d9.dll replacement.
 extern "C" __declspec(dllexport) void __cdecl VCR_InitStandalone() {
-  initPaths(); readSettings();
+  ensureConfigured();
   log("VCRender standalone init from %ls", g_pluginDir);
   beginStart();
   installDxgiRedirect();

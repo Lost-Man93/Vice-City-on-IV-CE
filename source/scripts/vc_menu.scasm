@@ -391,7 +391,6 @@ L_00041d:
     Call @L_04607d
 L_000422:
     Jump @L_000009
-    Return 0 0
 
 L_00042a:
     Function 0 6
@@ -110964,7 +110963,6 @@ L_04a0cb:
     GetLocalPs
     pGet
     Return 0 1
-
 
 ; Alphabetical presentation only; original semantic menu IDs remain intact.
 vc_alpha_forward:

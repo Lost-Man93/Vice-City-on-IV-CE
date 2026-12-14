@@ -3,7 +3,6 @@
 from pathlib import Path
 import argparse
 import json
-import sys
 
 from wpfl_litter import Writer, View, sha, write_new
 

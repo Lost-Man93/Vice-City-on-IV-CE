@@ -517,7 +517,6 @@ L_0009cf:
     Call @L_000d6d
     Call @L_202_sync_packages
     Jump @L_0009cf
-    Return 0 0
 
 L_0009e8:
     Function 0 6
@@ -977,8 +976,6 @@ L_000e6e:
     pGet
     Push 100
     Jump @L_001581
-    Nop
-    Nop
 L_000efe:
     Push 101
     GetStaticPs

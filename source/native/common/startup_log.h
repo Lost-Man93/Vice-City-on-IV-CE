@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
-static void vc_write_log(const char *path, const char *data, DWORD n, int append) {
+static inline void vc_write_log(const char *path, const char *data, DWORD n, int append) {
     HANDLE f = CreateFileA(path, append ? FILE_APPEND_DATA : GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
         append ? OPEN_ALWAYS : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -15,7 +15,7 @@ static void vc_write_log(const char *path, const char *data, DWORD n, int append
     WriteFile(f, data, n, &written, NULL);
     CloseHandle(f);
 }
-static void vc_log_v(const char *path, const char *prefix, const char *format, va_list args) {
+static inline void vc_log_v(const char *path, const char *prefix, const char *format, va_list args) {
     char line[4096]; SYSTEMTIME time;
     GetLocalTime(&time);
     int begin = snprintf(line, sizeof line, "[%02d:%02d:%02d] %s",

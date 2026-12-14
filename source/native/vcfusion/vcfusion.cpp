@@ -25,9 +25,8 @@
 #include <stdlib.h>
 
 #include "safetyhook.hpp"
-#include "vc_image.h"
+#include "vc_game.h"
 #include "../common/startup_log.h"
-#include "natives_table.h"
 
 namespace {
 
@@ -99,78 +98,31 @@ uint8_t* find_signature(const char* text) {
     return nullptr;
 }
 
-/* ---------------- CE native invocation (same table vcsh.c uses) ----------------
- *
- * Layout matches vendor/.../ScriptHook/GameTypes.h scrNativeCallContext and
- * FusionFix source/natives.ixx: return, argc, args, data count, four vector
- * fixup pointers, four Vector4 temporaries, then the argument stack. The
- * fixup area is inside this object. ret and args share buf, which FusionFix
- * documents as safe.
- */
+/* ---------------- natives ---------------- */
 
-typedef void (__cdecl *NativeFn)(struct NativeCtx*);
-
-struct NativeCtx {
-    void* ret;
-    uint32_t argc;
-    void* args;
-    uint32_t datacount;
-    uint32_t fix[4];
-    uint8_t tmp[0x40];
-    uint32_t buf[32];
-};
-
-uint32_t native_id(const char* name) {
-    NativeName key = { name, 0 };
-    NativeName* found = (NativeName*)bsearch(&key, k_natives,
-        sizeof k_natives / sizeof *k_natives, sizeof *k_natives,
-        [](const void* a, const void* b) {
-            return strcmp(((const NativeName*)a)->n, ((const NativeName*)b)->n);
-        });
-    return found ? found->id : 0;
+/* Looked up once; the engine builds its table before the camera runs. */
+uint32_t ncall(VcNative& fn, const char* name, unsigned argc, const uint32_t* argv) {
+    if (!fn) fn = vc_native(vc_native_id(name));
+    return vc_native_call(fn, argc, argv);
 }
-
-NativeFn resolve_native(uint32_t id) {
-    if (!id) return nullptr;
-    typedef void* (__stdcall* Lookup)(uint32_t);
-    Lookup lookup = (Lookup)VC_VA(0x86FCE0u);
-    return (NativeFn)lookup(id);
-}
-
-uint32_t ncall(NativeFn fn, int argc, const uint32_t* argv) {
-    NativeCtx ctx;
-    memset(&ctx, 0, sizeof ctx);
-    ctx.ret = ctx.args = ctx.buf;
-    ctx.argc = (uint32_t)argc;
-    for (int i = 0; i < argc; i++) ctx.buf[i] = argv[i];
-    fn(&ctx);
-    return ctx.buf[0];
-}
-
-NativeFn g_is_controller;
-NativeFn g_pad_state;
-NativeFn g_mouse_input;
 
 bool is_using_controller() {
-    if (!g_is_controller) g_is_controller = resolve_native(native_id("IS_USING_CONTROLLER"));
-    if (!g_is_controller) return false;
-    return ncall(g_is_controller, 0, nullptr) != 0;
+    static VcNative fn;
+    return ncall(fn, "IS_USING_CONTROLLER", 0, nullptr) != 0;
 }
 
 void pad_state(int pad, int button, int32_t* out) {
-    if (!g_pad_state) g_pad_state = resolve_native(native_id("GET_PAD_STATE"));
+    static VcNative fn;
     *out = 0;
-    if (!g_pad_state) return;
     uint32_t args[3] = { (uint32_t)pad, (uint32_t)button, (uint32_t)(uintptr_t)out };
-    ncall(g_pad_state, 3, args);
+    ncall(fn, "GET_PAD_STATE", 3, args);
 }
 
 void mouse_input(int32_t* x, int32_t* y) {
-    if (!g_mouse_input) g_mouse_input = resolve_native(native_id("GET_MOUSE_INPUT"));
+    static VcNative fn;
     *x = 0; *y = 0;
-    if (!g_mouse_input) return;
     uint32_t args[2] = { (uint32_t)(uintptr_t)x, (uint32_t)(uintptr_t)y };
-    ncall(g_mouse_input, 2, args);
+    ncall(fn, "GET_MOUSE_INPUT", 2, args);
 }
 
 /* ---------------- baked Vice City 2002 camera settings ---------------- */
@@ -244,17 +196,29 @@ safetyhook::MidHook g_foot;
 safetyhook::MidHook g_vehicle_x;
 safetyhook::MidHook g_vehicle_y;
 
-void nop_bytes(uint8_t* site, size_t count) {
-    DWORD old = 0;
-    if (!VirtualProtect(site, count, PAGE_EXECUTE_READWRITE, &old)) return;
-    memset(site, 0x90, count);
-    VirtualProtect(site, count, old, &old);
-    FlushInstructionCache(GetCurrentProcess(), site, count);
+/* FusionFix NOPs the replaced instructions, then hooks the site; the callback repeats their arithmetic. If the hook
+ * cannot be made the instructions are put back, so the camera is never left without them. */
+bool replace(uint8_t* site, size_t count, safetyhook::MidHook& hook, safetyhook::MidHookFn to) {
+    uint8_t original[32], nops[32];
+    if (count > sizeof nops) return false;
+    memcpy(original, site, count);
+    memset(nops, 0x90, count);
+    if (!vc_patch((uintptr_t)site, nops, count)) return false;
+    hook = safetyhook::create_mid(site, to);
+    if (hook) return true;
+    vc_patch((uintptr_t)site, original, count);
+    return false;
 }
 
 void init() {
     if (!vc_img_ok()) {
         logf("camera centering inactive: %s", vc_img_status());
+        return;
+    }
+
+    /* One owner: FusionFix hooks these same sites, and after it the signatures are gone. */
+    if (GetModuleHandleA("GTAIV.EFLC.FusionFix.asi")) {
+        logf("camera centering left to FusionFix (its ASI is loaded)");
         return;
     }
 
@@ -280,16 +244,12 @@ void init() {
     g_vehicle_stack_offset = vehicle_x_site[9];
     g_vehicle_y_table = (float*)(uintptr_t)*(uint32_t*)(vehicle_y_site + 9);
 
-    /* FusionFix NOPs the replaced instructions first, then hooks the site;
-     * the callback reimplements the NOPed arithmetic. Sizes are its own. */
-    nop_bytes(foot_site, 6);
-    g_foot = safetyhook::create_mid(foot_site, foot_hook);
-
-    nop_bytes(vehicle_x_site, 10);
-    g_vehicle_x = safetyhook::create_mid(vehicle_x_site, vehicle_x_hook);
-
-    nop_bytes(vehicle_y_site, 22);
-    g_vehicle_y = safetyhook::create_mid(vehicle_y_site, vehicle_y_hook);
+    const bool foot = replace(foot_site, 6, g_foot, foot_hook);
+    const bool vehicle_x = replace(vehicle_x_site, 10, g_vehicle_x, vehicle_x_hook);
+    const bool vehicle_y = replace(vehicle_y_site, 22, g_vehicle_y, vehicle_y_hook);
+    if (!foot || !vehicle_x || !vehicle_y)
+        logf("camera centering: not every hook could be made (foot=%d vx=%d vy=%d); the game's own code stays there",
+             foot, vehicle_x, vehicle_y);
 
     logf("camera centering installed: foot %d ms (pad %d), vehicle delay %d ms (pad %d), "
          "vehicle turn %d (pad %d); sites %p %p %p; scan %u ms",

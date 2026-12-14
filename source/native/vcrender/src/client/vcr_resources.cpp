@@ -258,8 +258,7 @@ HRESULT lockImg(ImgSub& s, const RECT* rc, const D3DBOX* box, DWORD flags, bool 
   return D3D_OK;
 }
 
-HRESULT unlockImg(ImgSub& s, bool volume) {
-  (void) volume;
+HRESULT unlockImg(ImgSub& s) {
   if (!s.locked) return D3DERR_INVALIDCALL;
   s.locked = false;
   FmtInfo fi = fmtInfo(s.fmt);
@@ -279,11 +278,6 @@ HRESULT unlockImg(ImgSub& s, bool volume) {
   }
   if (s.region.p) regionDrop(s.region);
   return D3D_OK;
-}
-
-// SYSTEMMEM data the host must see before it reads the resource
-void uploadWholeResident(ImgSub& s) {
-  (void) s;   // resident images upload on every unlock, so the host copy is always current
 }
 
 // ================================================================ textures
@@ -346,7 +340,7 @@ HRESULT STDMETHODCALLTYPE VTexture::GetSurfaceLevel(UINT level, IDirect3DSurface
 HRESULT STDMETHODCALLTYPE VTexture::LockRect(UINT level, D3DLOCKED_RECT* lr, const RECT* rc, DWORD flags) {
   Guard g; ImgSub* s = sub(0, level); if (!s) return D3DERR_INVALIDCALL; return lockImg(*s, rc, nullptr, flags, false, lr, nullptr);
 }
-HRESULT STDMETHODCALLTYPE VTexture::UnlockRect(UINT level) { Guard g; ImgSub* s = sub(0, level); if (!s) return D3DERR_INVALIDCALL; return unlockImg(*s, false); }
+HRESULT STDMETHODCALLTYPE VTexture::UnlockRect(UINT level) { Guard g; ImgSub* s = sub(0, level); if (!s) return D3DERR_INVALIDCALL; return unlockImg(*s); }
 HRESULT STDMETHODCALLTYPE VTexture::AddDirtyRect(const RECT* rc) {
   Guard g; if (id && ready()) { auto* r = rec<PTexDirty>(OP_TEX_DIRTY); r->id = id; r->kind = K_TEXTURE; r->face = 0; r->hasBox = rc != nullptr;
     if (rc) { r->l = rc->left; r->t = rc->top; r->r = rc->right; r->b = rc->bottom; } } return D3D_OK;
@@ -370,7 +364,7 @@ HRESULT STDMETHODCALLTYPE VCubeTexture::GetCubeMapSurface(D3DCUBEMAP_FACES face,
 HRESULT STDMETHODCALLTYPE VCubeTexture::LockRect(D3DCUBEMAP_FACES face, UINT level, D3DLOCKED_RECT* lr, const RECT* rc, DWORD flags) {
   Guard g; ImgSub* s = sub(face, level); if (!s) return D3DERR_INVALIDCALL; return lockImg(*s, rc, nullptr, flags, false, lr, nullptr);
 }
-HRESULT STDMETHODCALLTYPE VCubeTexture::UnlockRect(D3DCUBEMAP_FACES face, UINT level) { Guard g; ImgSub* s = sub(face, level); if (!s) return D3DERR_INVALIDCALL; return unlockImg(*s, false); }
+HRESULT STDMETHODCALLTYPE VCubeTexture::UnlockRect(D3DCUBEMAP_FACES face, UINT level) { Guard g; ImgSub* s = sub(face, level); if (!s) return D3DERR_INVALIDCALL; return unlockImg(*s); }
 HRESULT STDMETHODCALLTYPE VCubeTexture::AddDirtyRect(D3DCUBEMAP_FACES face, const RECT* rc) {
   Guard g; if (id && ready()) { auto* r = rec<PTexDirty>(OP_TEX_DIRTY); r->id = id; r->kind = K_CUBE; r->face = face; r->hasBox = rc != nullptr;
     if (rc) { r->l = rc->left; r->t = rc->top; r->r = rc->right; r->b = rc->bottom; } } return D3D_OK;
@@ -396,7 +390,7 @@ HRESULT STDMETHODCALLTYPE VVolumeTexture::GetVolumeLevel(UINT level, IDirect3DVo
 HRESULT STDMETHODCALLTYPE VVolumeTexture::LockBox(UINT level, D3DLOCKED_BOX* lb, const D3DBOX* box, DWORD flags) {
   Guard g; ImgSub* s = sub(0, level); if (!s) return D3DERR_INVALIDCALL; return lockImg(*s, nullptr, box, flags, true, nullptr, lb);
 }
-HRESULT STDMETHODCALLTYPE VVolumeTexture::UnlockBox(UINT level) { Guard g; ImgSub* s = sub(0, level); if (!s) return D3DERR_INVALIDCALL; return unlockImg(*s, true); }
+HRESULT STDMETHODCALLTYPE VVolumeTexture::UnlockBox(UINT level) { Guard g; ImgSub* s = sub(0, level); if (!s) return D3DERR_INVALIDCALL; return unlockImg(*s); }
 HRESULT STDMETHODCALLTYPE VVolumeTexture::AddDirtyBox(const D3DBOX* b) {
   Guard g; if (id && ready()) { auto* r = rec<PTexDirty>(OP_TEX_DIRTY); r->id = id; r->kind = K_VOLTEX; r->face = 0; r->hasBox = b != nullptr;
     if (b) { r->l = b->Left; r->t = b->Top; r->r = b->Right; r->b = b->Bottom; r->front = b->Front; r->back = b->Back; } } return D3D_OK;
@@ -421,7 +415,7 @@ HRESULT STDMETHODCALLTYPE VSurface::LockRect(D3DLOCKED_RECT* lr, const RECT* rc,
   }
   return lockImg(*img, rc, nullptr, flags, false, lr, nullptr);
 }
-HRESULT STDMETHODCALLTYPE VSurface::UnlockRect() { Guard g; return unlockImg(*img, false); }
+HRESULT STDMETHODCALLTYPE VSurface::UnlockRect() { Guard g; return unlockImg(*img); }
 HRESULT STDMETHODCALLTYPE VSurface::GetDC(HDC* phdc) {
   if (!phdc) return D3DERR_INVALIDCALL;
   Guard g;
@@ -466,7 +460,7 @@ HRESULT STDMETHODCALLTYPE VVolume::GetDesc(D3DVOLUME_DESC* d) {
   d->Format = img->fmt; d->Type = D3DRTYPE_VOLUME; d->Usage = img->usage; d->Pool = img->pool; d->Width = img->w; d->Height = img->h; d->Depth = img->d; return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VVolume::LockBox(D3DLOCKED_BOX* lb, const D3DBOX* box, DWORD flags) { Guard g; return lockImg(*img, nullptr, box, flags, true, nullptr, lb); }
-HRESULT STDMETHODCALLTYPE VVolume::UnlockBox() { Guard g; return unlockImg(*img, true); }
+HRESULT STDMETHODCALLTYPE VVolume::UnlockBox() { Guard g; return unlockImg(*img); }
 
 // ================================================================ vertex and index buffers
 HRESULT VBufferBase::lockImpl(UINT off, UINT size, void** pp, DWORD flags) {
@@ -628,7 +622,7 @@ HRESULT STDMETHODCALLTYPE VSwapChain::GetFrontBufferData(IDirect3DSurface9* dstI
   for (uint32_t y = 0; y < ch; y++) memcpy(s.mem.data() + (size_t) y * s.pitch(), px.data() + (size_t) y * w * 4, cw * 4);
   // keep the host copy of the destination identical
   s.lockRect = {0, 0, (LONG) s.w, (LONG) s.h}; s.lockBox = {0, 0, s.w, s.h, 0, 1}; s.lockWhole = true; s.lockFlags = 0;
-  D3DLOCKED_RECT lr; if (SUCCEEDED(lockImg(s, nullptr, nullptr, 0, false, &lr, nullptr))) unlockImg(s, false);
+  D3DLOCKED_RECT lr; if (SUCCEEDED(lockImg(s, nullptr, nullptr, 0, false, &lr, nullptr))) unlockImg(s);
   return D3D_OK;
 }
 HRESULT STDMETHODCALLTYPE VSwapChain::GetBackBuffer(UINT i, D3DBACKBUFFER_TYPE, IDirect3DSurface9** out) {

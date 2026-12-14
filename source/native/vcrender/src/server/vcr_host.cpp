@@ -176,7 +176,6 @@ static void respond(HRESULT hr, uint32_t bytes) {
 static uint32_t respCap() { return C->respBytes - sizeof(VcrResp); }
 
 // ---------------------------------------------------------------- frame copy (host -> game window)
-struct FrameRes;
 struct Job { FrameRes* f; uint32_t k; uint32_t frame; uint64_t pair; };   // pair != 0: the generated frame before `frame`
 // Readbacks in flight before doPresent waits: the old VCR_FRAME_SLOTS - 1 of three slots. A present with a generated frame
 // adds two, so at most three are in flight and the five readback surfaces never reuse one still being read.
@@ -417,7 +416,7 @@ static void doReadImg(const PReadImg& u) {
   unlockImage(u.sub);
   respond(S_OK, bytes);
 }
-template<class B> static HRESULT lockBuf(uint32_t id, uint32_t kind, UINT off, UINT size, void** p, DWORD flags) {
+static HRESULT lockBuf(uint32_t id, uint32_t kind, UINT off, UINT size, void** p, DWORD flags) {
   if (kind == K_VB) { auto* b = getp<IDirect3DVertexBuffer9>(id, K_VB); return b ? b->Lock(off, size, p, flags) : E_FAIL; }
   auto* b = getp<IDirect3DIndexBuffer9>(id, K_IB); return b ? b->Lock(off, size, p, flags) : E_FAIL;
 }
@@ -501,7 +500,7 @@ static void registerImplicit(uint32_t devId, Dev& dv, uint32_t scId, const uint3
     if (SUCCEEDED(dv.d->GetDepthStencilSurface(&ds)) && ds) { put(dsId, ds, K_SURFACE, devId); dv.dsId = dsId; }
   }
 }
-static void releaseImplicit(uint32_t devId, Dev& dv) {
+static void releaseImplicit(Dev& dv) {
   drainJobs();
   auto it = g_swaps.find(dv.implicitSc);
   if (it != g_swaps.end()) { releaseFrameRes(it->second.fr, false); g_swaps.erase(it); }
@@ -519,7 +518,6 @@ static void releaseImplicit(uint32_t devId, Dev& dv) {
   if (dv.implicitSc && dv.implicitSc < g_objs.size() && g_objs[dv.implicitSc].p) { g_objs[dv.implicitSc].p->Release(); g_objs[dv.implicitSc] = Obj(); }
   dv.implicitSc = 0; dv.dsId = 0; dv.bbCount = 0;
   memset(dv.bbIds, 0, sizeof dv.bbIds);
-  (void) devId;
 }
 
 // ---------------------------------------------------------------- phase 3 lookups (vcr_host_vk.cpp)
@@ -536,6 +534,12 @@ static VkLookup g_lk = {
 
 // ---------------------------------------------------------------- dispatcher
 #define P(T) const T& a = *(const T*) (r + 1); (void) a
+// The end of every create op: the object takes its id, or the failure is counted; the client waits only with VCR_F_SYNC.
+template<class T> static void created(const VcrRec* r, const char* what, HRESULT hr, uint32_t id, T* object, uint32_t kind, uint32_t devId) {
+  if (SUCCEEDED(hr)) put(id, object, kind, devId);
+  else { opfail(r->op, what, hr); if (object) object->Release(); }
+  if (r->flags & VCR_F_SYNC) respond(hr, 0);
+}
 static void dispatch(const VcrRec* r) {
   const uint8_t* body = (const uint8_t*) (r + 1);
   switch (r->op) {
@@ -606,7 +610,7 @@ static void dispatch(const VcrRec* r) {
     if (!vkDeviceReset(dv.d, a.devId) || vkDeviceQuarantined(nullptr)) {
       logf("Reset refused: GPU quarantine requires process restart"); respond(D3DERR_DEVICELOST, 0); break;
     }
-    releaseImplicit(a.devId, dv);
+    releaseImplicit(dv);
     SetWindowPos(dv.hwnd, nullptr, 0, 0, a.pp.w ? a.pp.w : 640, a.pp.h ? a.pp.h : 480, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     D3DPRESENT_PARAMETERS pp = toPP(a.pp, dv.hwnd);
     HRESULT hr = (a.isEx && dv.dx) ? dv.dx->ResetEx(&pp, nullptr) : dv.d->Reset(&pp);
@@ -638,53 +642,29 @@ static void dispatch(const VcrRec* r) {
   // ---------------- resource creation
   case OP_CREATE_TEXTURE: { P(PCreateTex); IDirect3DDevice9* d = devOf(a.devId); IDirect3DTexture9* t = nullptr;
     HRESULT hr = d ? d->CreateTexture(a.w, a.h, a.levels, a.usage, (D3DFORMAT) a.fmt, (D3DPOOL) a.pool, &t, nullptr) : E_FAIL;
-    if (FAILED(hr)) { opfail(r->op, "CreateTexture", hr); logf("  texture %ux%u levels %u usage 0x%x fmt %u pool %u", a.w, a.h, a.levels, a.usage, a.fmt, a.pool); }
-    if (SUCCEEDED(hr)) put(a.id, t, K_TEXTURE, a.devId);
-    else if (t) t->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    if (FAILED(hr)) logf("  texture %ux%u levels %u usage 0x%x fmt %u pool %u", a.w, a.h, a.levels, a.usage, a.fmt, a.pool);
+    created(r, "CreateTexture", hr, a.id, t, K_TEXTURE, a.devId); break; }
   case OP_CREATE_VOLUME_TEXTURE: { P(PCreateTex); IDirect3DDevice9* d = devOf(a.devId); IDirect3DVolumeTexture9* t = nullptr;
     HRESULT hr = d ? d->CreateVolumeTexture(a.w, a.h, a.d, a.levels, a.usage, (D3DFORMAT) a.fmt, (D3DPOOL) a.pool, &t, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateVolumeTexture", hr); if (SUCCEEDED(hr)) put(a.id, t, K_VOLTEX, a.devId);
-    else if (t) t->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateVolumeTexture", hr, a.id, t, K_VOLTEX, a.devId); break; }
   case OP_CREATE_CUBE_TEXTURE: { P(PCreateTex); IDirect3DDevice9* d = devOf(a.devId); IDirect3DCubeTexture9* t = nullptr;
     HRESULT hr = d ? d->CreateCubeTexture(a.w, a.levels, a.usage, (D3DFORMAT) a.fmt, (D3DPOOL) a.pool, &t, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateCubeTexture", hr); if (SUCCEEDED(hr)) put(a.id, t, K_CUBE, a.devId);
-    else if (t) t->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateCubeTexture", hr, a.id, t, K_CUBE, a.devId); break; }
   case OP_CREATE_VB: { P(PCreateBuf); IDirect3DDevice9* d = devOf(a.devId); IDirect3DVertexBuffer9* b = nullptr;
     HRESULT hr = d ? d->CreateVertexBuffer(a.length, a.usage, a.fvfOrFmt, (D3DPOOL) a.pool, &b, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateVertexBuffer", hr); if (SUCCEEDED(hr)) put(a.id, b, K_VB, a.devId);
-    else if (b) b->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateVertexBuffer", hr, a.id, b, K_VB, a.devId); break; }
   case OP_CREATE_IB: { P(PCreateBuf); IDirect3DDevice9* d = devOf(a.devId); IDirect3DIndexBuffer9* b = nullptr;
     HRESULT hr = d ? d->CreateIndexBuffer(a.length, a.usage, (D3DFORMAT) a.fvfOrFmt, (D3DPOOL) a.pool, &b, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateIndexBuffer", hr); if (SUCCEEDED(hr)) put(a.id, b, K_IB, a.devId);
-    else if (b) b->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateIndexBuffer", hr, a.id, b, K_IB, a.devId); break; }
   case OP_CREATE_RT: { P(PCreateSurf); IDirect3DDevice9* d = devOf(a.devId); IDirect3DSurface9* s = nullptr;
     HRESULT hr = d ? d->CreateRenderTarget(a.w, a.h, (D3DFORMAT) a.fmt, (D3DMULTISAMPLE_TYPE) a.ms, a.msq, a.flag, &s, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateRenderTarget", hr); if (SUCCEEDED(hr)) put(a.id, s, K_SURFACE, a.devId);
-    else if (s) s->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateRenderTarget", hr, a.id, s, K_SURFACE, a.devId); break; }
   case OP_CREATE_DS: { P(PCreateSurf); IDirect3DDevice9* d = devOf(a.devId); IDirect3DSurface9* s = nullptr;
     HRESULT hr = d ? d->CreateDepthStencilSurface(a.w, a.h, (D3DFORMAT) a.fmt, (D3DMULTISAMPLE_TYPE) a.ms, a.msq, a.flag, &s, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateDepthStencilSurface", hr); if (SUCCEEDED(hr)) put(a.id, s, K_SURFACE, a.devId);
-    else if (s) s->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateDepthStencilSurface", hr, a.id, s, K_SURFACE, a.devId); break; }
   case OP_CREATE_OFFSCREEN: { P(PCreateSurf); IDirect3DDevice9* d = devOf(a.devId); IDirect3DSurface9* s = nullptr;
     HRESULT hr = d ? d->CreateOffscreenPlainSurface(a.w, a.h, (D3DFORMAT) a.fmt, (D3DPOOL) a.pool, &s, nullptr) : E_FAIL;
-    if (FAILED(hr)) opfail(r->op, "CreateOffscreenPlainSurface", hr); if (SUCCEEDED(hr)) put(a.id, s, K_SURFACE, a.devId);
-    else if (s) s->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    created(r, "CreateOffscreenPlainSurface", hr, a.id, s, K_SURFACE, a.devId); break; }
   case OP_REGISTER_SUB: { P(PRegisterSub);
     uint32_t dev = a.parent < g_objs.size() ? g_objs[a.parent].dev : 0;
     if (a.kind == K_SURFACE) { VcrSub s = {a.parent, a.parentKind, a.face, a.level}; IDirect3DSurface9* p = surfOf(s); put(a.id, p, K_SURFACE, dev, true, a.parent); }
@@ -723,20 +703,14 @@ static void dispatch(const VcrRec* r) {
   case OP_SET_CLIP_PLANE: { P(PClipPlane); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetClipPlane(a.index, a.p); break; }
   case OP_SET_RS: { P(PRS); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetRenderState((D3DRENDERSTATETYPE) a.state, a.value); break; }
   case OP_CREATE_SB: { P(PSB); IDirect3DDevice9* d = devOf(a.devId); IDirect3DStateBlock9* sb = nullptr;
-    HRESULT hr = d ? d->CreateStateBlock((D3DSTATEBLOCKTYPE) a.type, &sb) : E_FAIL; if (FAILED(hr)) opfail(r->op, "CreateStateBlock", hr); if (SUCCEEDED(hr)) put(a.id, sb, K_SB, a.devId);
-    else if (sb) sb->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    HRESULT hr = d ? d->CreateStateBlock((D3DSTATEBLOCKTYPE) a.type, &sb) : E_FAIL; created(r, "CreateStateBlock", hr, a.id, sb, K_SB, a.devId); break; }
   case OP_BEGIN_SB: { P(PSB); IDirect3DDevice9* d = devOf(a.devId);
     HRESULT hr = d ? d->BeginStateBlock() : E_FAIL;
     if (FAILED(hr)) opfail(r->op, "BeginStateBlock", hr);
     if (r->flags & VCR_F_SYNC) respond(hr, 0);
     break; }
   case OP_END_SB: { P(PSB); IDirect3DDevice9* d = devOf(a.devId); IDirect3DStateBlock9* sb = nullptr;
-    HRESULT hr = d ? d->EndStateBlock(&sb) : E_FAIL; if (FAILED(hr)) opfail(r->op, "EndStateBlock", hr); if (SUCCEEDED(hr)) put(a.id, sb, K_SB, a.devId);
-    else if (sb) sb->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    HRESULT hr = d ? d->EndStateBlock(&sb) : E_FAIL; created(r, "EndStateBlock", hr, a.id, sb, K_SB, a.devId); break; }
   case OP_SB_CAPTURE: { P(PSB); if (auto* sb = getp<IDirect3DStateBlock9>(a.id, K_SB)) { HRESULT hr = sb->Capture(); if (FAILED(hr)) opfail(r->op, "Capture", hr); } break; }
   case OP_SB_APPLY: { P(PSB); if (auto* sb = getp<IDirect3DStateBlock9>(a.id, K_SB)) { HRESULT hr = sb->Apply(); if (FAILED(hr)) opfail(r->op, "Apply", hr); } break; }
   case OP_SET_TEXTURE: { P(PSetTexture); if (IDirect3DDevice9* d = devOf(a.devId)) { HRESULT hr = d->SetTexture(a.stage, texOf(a.id, a.kind)); if (FAILED(hr)) opfail(r->op, "SetTexture", hr); } break; }
@@ -758,17 +732,11 @@ static void dispatch(const VcrRec* r) {
       HRESULT hr = d->ProcessVertices(a.src, a.dst, a.count, getp<IDirect3DVertexBuffer9>(a.destVB, K_VB), getp<IDirect3DVertexDeclaration9>(a.decl, K_DECL), a.flags);
       if (FAILED(hr)) opfail(r->op, "ProcessVertices", hr); } break; }
   case OP_CREATE_DECL: { P(PCreateDecl); IDirect3DDevice9* d = devOf(a.devId); IDirect3DVertexDeclaration9* v = nullptr;
-    HRESULT hr = d ? d->CreateVertexDeclaration((const D3DVERTEXELEMENT9*) (&a + 1), &v) : E_FAIL; if (FAILED(hr)) opfail(r->op, "CreateVertexDeclaration", hr); if (SUCCEEDED(hr)) put(a.id, v, K_DECL, a.devId);
-    else if (v) v->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    HRESULT hr = d ? d->CreateVertexDeclaration((const D3DVERTEXELEMENT9*) (&a + 1), &v) : E_FAIL; created(r, "CreateVertexDeclaration", hr, a.id, v, K_DECL, a.devId); break; }
   case OP_SET_DECL: { P(PSetObj); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetVertexDeclaration(getp<IDirect3DVertexDeclaration9>(a.id, K_DECL)); break; }
   case OP_SET_FVF: { P(PSetObj); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetFVF(a.id); break; }
   case OP_CREATE_VS: { P(PCreateShader); IDirect3DDevice9* d = devOf(a.devId); IDirect3DVertexShader9* v = nullptr;
-    HRESULT hr = d ? d->CreateVertexShader((const DWORD*) (&a + 1), &v) : E_FAIL; if (FAILED(hr)) opfail(r->op, "CreateVertexShader", hr); if (SUCCEEDED(hr)) put(a.id, v, K_VS, a.devId);
-    else if (v) v->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    HRESULT hr = d ? d->CreateVertexShader((const DWORD*) (&a + 1), &v) : E_FAIL; created(r, "CreateVertexShader", hr, a.id, v, K_VS, a.devId); break; }
   case OP_SET_VS: { P(PSetObj); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetVertexShader(getp<IDirect3DVertexShader9>(a.id, K_VS)); break; }
   case OP_VS_CONST_F: { P(PConst); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetVertexShaderConstantF(a.start, (const float*) (&a + 1), a.count); break; }
   case OP_VS_CONST_I: { P(PConst); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetVertexShaderConstantI(a.start, (const int*) (&a + 1), a.count); break; }
@@ -777,20 +745,14 @@ static void dispatch(const VcrRec* r) {
   case OP_SET_STREAM_FREQ: { P(PStreamFreq); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetStreamSourceFreq(a.stream, a.setting); break; }
   case OP_SET_INDICES: { P(PSetObj); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetIndices(getp<IDirect3DIndexBuffer9>(a.id, K_IB)); break; }
   case OP_CREATE_PS: { P(PCreateShader); IDirect3DDevice9* d = devOf(a.devId); IDirect3DPixelShader9* v = nullptr;
-    HRESULT hr = d ? d->CreatePixelShader((const DWORD*) (&a + 1), &v) : E_FAIL; if (FAILED(hr)) opfail(r->op, "CreatePixelShader", hr); if (SUCCEEDED(hr)) put(a.id, v, K_PS, a.devId);
-    else if (v) v->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    HRESULT hr = d ? d->CreatePixelShader((const DWORD*) (&a + 1), &v) : E_FAIL; created(r, "CreatePixelShader", hr, a.id, v, K_PS, a.devId); break; }
   case OP_SET_PS: { P(PSetObj); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetPixelShader(getp<IDirect3DPixelShader9>(a.id, K_PS)); break; }
   case OP_PS_CONST_F: { P(PConst); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetPixelShaderConstantF(a.start, (const float*) (&a + 1), a.count); break; }
   case OP_PS_CONST_I: { P(PConst); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetPixelShaderConstantI(a.start, (const int*) (&a + 1), a.count); break; }
   case OP_PS_CONST_B: { P(PConst); if (IDirect3DDevice9* d = devOf(a.devId)) d->SetPixelShaderConstantB(a.start, (const BOOL*) (&a + 1), a.count); break; }
   case OP_QUERY_SUPPORT: { P(PCreateQuery); IDirect3DDevice9* d = devOf(a.devId); respond(d ? d->CreateQuery((D3DQUERYTYPE) a.type, nullptr) : E_FAIL, 0); break; }
   case OP_CREATE_QUERY: { P(PCreateQuery); IDirect3DDevice9* d = devOf(a.devId); IDirect3DQuery9* q = nullptr;
-    HRESULT hr = d ? d->CreateQuery((D3DQUERYTYPE) a.type, &q) : E_FAIL; if (FAILED(hr)) opfail(r->op, "CreateQuery", hr); if (SUCCEEDED(hr)) put(a.id, q, K_QUERY, a.devId);
-    else if (q) q->Release();
-    if (r->flags & VCR_F_SYNC) respond(hr, 0);
-    break; }
+    HRESULT hr = d ? d->CreateQuery((D3DQUERYTYPE) a.type, &q) : E_FAIL; created(r, "CreateQuery", hr, a.id, q, K_QUERY, a.devId); break; }
   case OP_QUERY_ISSUE: { P(PQueryIssue); if (auto* q = getp<IDirect3DQuery9>(a.id, K_QUERY)) q->Issue(a.flags); break; }
   case OP_QUERY_GETDATA: { P(PQueryGetData); auto* q = getp<IDirect3DQuery9>(a.id, K_QUERY);
     uint32_t n = a.size > 64 ? 64 : a.size; HRESULT hr = q ? q->GetData(n ? respBegin() : nullptr, n, a.flags) : D3DERR_INVALIDCALL;
@@ -811,13 +773,13 @@ static void dispatch(const VcrRec* r) {
   case OP_UPLOAD_IMG: { P(PUploadImg); doUploadImg(a, (const uint8_t*) (&a + 1)); break; }
   case OP_UPLOAD_BUF: { P(PUploadBuf);
     const uint8_t* src = a.src == 0 ? (const uint8_t*) (&a + 1) : a.src == 1 ? g_arena + a.arenaOff : g_chunk.data();
-    void* p = nullptr; HRESULT hr = a.kind == K_VB ? lockBuf<void>(a.id, K_VB, a.offset, a.size, &p, a.lockFlags) : lockBuf<void>(a.id, K_IB, a.offset, a.size, &p, a.lockFlags);
+    void* p = nullptr; HRESULT hr = lockBuf(a.id, a.kind, a.offset, a.size, &p, a.lockFlags);
     if (FAILED(hr) || !p) { opfail(r->op, "buffer lock", hr); break; }
     memcpy(p, src, a.size); unlockBuf(a.id, a.kind); if (a.src == 2) g_chunk.clear(); break; }
   case OP_READ_IMG: { P(PReadImg); doReadImg(a); break; }
   case OP_READ_BUF: { P(PReadBuf); void* p = nullptr;
     if (a.size > respCap()) { respond(E_OUTOFMEMORY, 0); break; }
-    HRESULT hr = lockBuf<void>(a.id, a.kind, a.offset, a.size, &p, D3DLOCK_READONLY);
+    HRESULT hr = lockBuf(a.id, a.kind, a.offset, a.size, &p, D3DLOCK_READONLY);
     if (FAILED(hr) || !p) { respond(FAILED(hr) ? hr : E_FAIL, 0); break; }
     memcpy(respBegin(), p, a.size); unlockBuf(a.id, a.kind); respond(S_OK, a.size); break; }
   case OP_SET_CONVOLUTION: { P(PGeneric); auto it = g_devs.find(a.devId); if (it != g_devs.end() && it->second.dx) it->second.dx->SetConvolutionMonoKernel(a.a, a.b, nullptr, nullptr); break; }
@@ -935,13 +897,12 @@ static void checkParent() {
 static uint64_t qpcUs() { static LARGE_INTEGER f = [] { LARGE_INTEGER x; QueryPerformanceFrequency(&x); return x; }(); LARGE_INTEGER c; QueryPerformanceCounter(&c); return (uint64_t) (c.QuadPart * 1000000ull / f.QuadPart); }
 
 static void run() {
-  uint64_t lastStat = qpcUs(), busyUs = 0, idleUs = 0; uint32_t recs = 0;
+  uint64_t lastStat = qpcUs(), busyUs = 0; uint32_t recs = 0;
   for (;;) {
     uint32_t head = (uint32_t) InterlockedCompareExchange((volatile LONG*) &C->ringHead, 0, 0);
     if (head == g_tail) {
       publishProgress();
       if (C->clientWaiting & 2) SetEvent(evProgress);
-      uint64_t t0 = qpcUs();
       // brief spin, then sleep on the wake event
       for (int i = 0; i < 200 && head == g_tail; i++) { YieldProcessor(); if ((i & 31) == 31) SwitchToThread(); head = (uint32_t) C->ringHead; }
       if (head == g_tail) {
@@ -954,7 +915,6 @@ static void run() {
         }
         InterlockedExchange((volatile LONG*) &C->hostSleeping, 0);
       }
-      idleUs += qpcUs() - t0;
       continue;
     }
     MemoryBarrier();   // acquire: records up to head are visible
@@ -974,7 +934,7 @@ static void run() {
     uint64_t now = qpcUs();
     if (now - lastStat > 10000000ull) {
       logf("[stats] %u records in %.1f s, busy %.1f%%", recs, (now - lastStat) / 1e6, 100.0 * busyUs / (double) (now - lastStat));
-      lastStat = now; busyUs = idleUs = 0; recs = 0;
+      lastStat = now; busyUs = 0; recs = 0;
       pump(); checkParent();
     }
   }

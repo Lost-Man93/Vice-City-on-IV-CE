@@ -19,7 +19,7 @@ static char vl_game[MAX_PATH];
 static HANDLE vl_file=INVALID_HANDLE_VALUE;
 static VlSha vl_digest;
 static uint8_t vl_buffer[128*1024];
-void vclitter_note(const char *);
+void vclitter_note(const char *format,...);
 static uint64_t vl_size(DWORD high,DWORD low){return (uint64_t)high<<32|low;}
 static int vl_path(unsigned f,char path[MAX_PATH]) {
     int n=snprintf(path,MAX_PATH,"%s\\%s",vl_game,vl_input_files[f].path);
@@ -38,11 +38,11 @@ static int vl_file_stamp(unsigned f) {
 static int vl_integrity_fail(void) {
     if(vl_file!=INVALID_HANDLE_VALUE){CloseHandle(vl_file);vl_file=INVALID_HANDLE_VALUE;}
     vl_integrity_state=-1;
-    vclitter_note("INACTIVE: litter/map source verification differs or cannot be read.\n");return -1;
+    vclitter_note("INACTIVE: litter/map source verification differs or cannot be read.");return -1;
 }
 /* Return pending=0, ready=1, failed=-1. Strictly <=128KiB read per call.
  * All handles close after their span; after success at most one cheap metadata
- * path check occurs per frame. No worker, wait, multi-GB archive hash or startup
+ * path check occurs per sample (vclitter.c, four per second). No worker, wait, multi-GB archive hash or startup
  * DLL load. Timestamp baselines come from successful content verification, so
  * ZIP extraction timestamp precision does not affect first activation. */
 int vclitter_dependencies(void) {
@@ -85,7 +85,7 @@ int vclitter_dependencies(void) {
     }
     if(vl_span==VL_INPUT_SPAN_COUNT) {
         for(unsigned f=0;f<VL_INPUT_FILE_COUNT;f++)if(!vl_stamps[f].seen)return vl_integrity_fail();
-        vl_integrity_state=1;vclitter_note("READY: particle pair and collision/vegetation source spans verified.\n");
+        vl_integrity_state=1;vclitter_note("READY: particle pair and collision/vegetation source spans verified.");
         return 1;
     }
     return 0;

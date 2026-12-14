@@ -622,38 +622,19 @@ extern "C" __declspec(dllexport) HRESULT WINAPI VCB_UpscaleShutdown(void* device
 // step 257 did for dxgi.dll; FusionFix's d3d9.dll already forwards here through its slots.
 extern "C" IDirect3D9* WINAPI VCR_Direct3DCreate9(UINT sdk);
 extern "C" HRESULT WINAPI VCR_Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex** out);
-static int guardExports(HMODULE m) {
-  auto* dos = (IMAGE_DOS_HEADER*) m; auto* nt = (IMAGE_NT_HEADERS32*) ((BYTE*) m + dos->e_lfanew);
-  if (dos->e_magic != IMAGE_DOS_SIGNATURE || nt->Signature != IMAGE_NT_SIGNATURE) return 0;
-  auto& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
-  if (!dir.VirtualAddress) return 0;
-  auto* ex = (IMAGE_EXPORT_DIRECTORY*) ((BYTE*) m + dir.VirtualAddress);
-  DWORD* funcs = (DWORD*) ((BYTE*) m + ex->AddressOfFunctions);
-  DWORD* names = (DWORD*) ((BYTE*) m + ex->AddressOfNames);
-  WORD* ords = (WORD*) ((BYTE*) m + ex->AddressOfNameOrdinals);
-  int done = 0;
-  for (DWORD i = 0; i < ex->NumberOfNames; i++) {
-    const char* n = (const char*) m + names[i];
-    void* repl = !strcmp(n, "Direct3DCreate9") ? (void*) &VCR_Direct3DCreate9 : !strcmp(n, "Direct3DCreate9Ex") ? (void*) &VCR_Direct3DCreate9Ex : nullptr;
-    if (!repl) continue;
-    DWORD* slot = &funcs[ords[i]];
-    DWORD rva = (DWORD) ((uintptr_t) repl - (uintptr_t) m);   // wraps modulo 2^32 like the loader's own arithmetic
-    DWORD old;
-    if (VirtualProtect(slot, 4, PAGE_READWRITE, &old)) { *slot = rva; VirtualProtect(slot, 4, old, &old); done++; }
-  }
-  return done;
-}
 static void guardDirect3DCreate9() {
   HMODULE self = nullptr, proxy = GetModuleHandleW(L"d3d9.dll");
-  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR) &guardExports, &self);
+  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR) &guardDirect3DCreate9, &self);
   HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
   if (snap == INVALID_HANDLE_VALUE) { log("[upscaler] module list unavailable (%lu); other Direct3DCreate9 exports left as they are", GetLastError()); return; }
   MODULEENTRY32W me = { sizeof me };
+  static const char* const names[2] = {"Direct3DCreate9", "Direct3DCreate9Ex"};
+  void* const ours[2] = {(void*) &VCR_Direct3DCreate9, (void*) &VCR_Direct3DCreate9Ex};
   std::string said;
   for (BOOL ok = Module32FirstW(snap, &me); ok; ok = Module32NextW(snap, &me)) {
     if (me.hModule == self || me.hModule == proxy) continue;
     if (!GetProcAddress(me.hModule, "Direct3DCreate9") && !GetProcAddress(me.hModule, "Direct3DCreate9Ex")) continue;
-    int n = guardExports(me.hModule);
+    int n = redirectExports(me.hModule, names, ours, nullptr, 2);
     bool verified = (void*) GetProcAddress(me.hModule, "Direct3DCreate9") == (void*) &VCR_Direct3DCreate9 || !GetProcAddress(me.hModule, "Direct3DCreate9");
     char nm[96]; WideCharToMultiByte(CP_UTF8, 0, me.szModule, -1, nm, sizeof nm, nullptr, nullptr);
     char line[160]; snprintf(line, sizeof line, "%s%s (%d%s)", said.empty() ? "" : ", ", nm, n, verified ? "" : ", NOT verified");

@@ -2639,7 +2639,6 @@ L_001e1a:
     pSet
 L_001e32:
     Jump @L_00077f
-    Return 0 0
 
 L_001e3a:
     Function 0 6
@@ -8133,10 +8132,6 @@ L_0058cd:
     Jump @L_00595d
 L_00593a:
     Jump @L_005e41
-    Nop
-    Nop
-    Nop
-    Nop
 L_005943:
     Push 9
     GetLocalPs
@@ -8150,10 +8145,6 @@ L_005943:
     Jump @L_00597b
 L_00595d:
     Jump @L_005edb
-    Nop
-    Nop
-    Nop
-    Nop
 L_005966:
     Push 9
     GetLocalPs

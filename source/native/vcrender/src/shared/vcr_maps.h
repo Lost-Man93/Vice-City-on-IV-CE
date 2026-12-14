@@ -15,9 +15,15 @@ static inline bool vcrReadFile(const char* path, char*& buf, size_t& len) {
   HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
   if (f == INVALID_HANDLE_VALUE) return false;
   size_t cap = 1 << 16; len = 0; buf = (char*) malloc(cap + 1);
-  for (;;) { DWORD n = 0; if (len + 65536 > cap) { cap *= 2; buf = (char*) realloc(buf, cap + 1); }
-    if (!ReadFile(f, buf + len, 65536, &n, nullptr) || n == 0) break; len += n; }
-  CloseHandle(f); buf[len] = 0; return true;
+  while (buf) {
+    DWORD n = 0;
+    if (len + 65536 > cap) { char* more = (char*) realloc(buf, 2 * cap + 1); if (!more) { free(buf); buf = nullptr; break; } buf = more; cap *= 2; }
+    if (!ReadFile(f, buf + len, 65536, &n, nullptr) || n == 0) break;
+    len += n;
+  }
+  CloseHandle(f);
+  if (!buf) return false;   // this runs in the 32-bit game, also when its address space is nearly full
+  buf[len] = 0; return true;
 }
 static inline unsigned long vcrUnixPid() {
   static unsigned long cached = 0;
@@ -26,7 +32,7 @@ static inline unsigned long vcrUnixPid() {
   const char* name = strrchr(exe, '\\'); name = name ? name + 1 : exe;
   WIN32_FIND_DATAA fd; HANDLE h = FindFirstFileA("Z:\\proc\\*", &fd);
   if (h == INVALID_HANDLE_VALUE) return 0;
-  unsigned long best = 0; int matches = 0;
+  unsigned long best = 0;
   do {
     if (fd.cFileName[0] < '0' || fd.cFileName[0] > '9') continue;
     char path[64]; snprintf(path, sizeof path, "Z:\\proc\\%s\\cmdline", fd.cFileName);
@@ -36,7 +42,6 @@ static inline unsigned long vcrUnixPid() {
     if (n && strstr(b, name) && !strstr(b, "wineserver") && !strstr(b, "umu") && !strstr(b, "proton") && !strstr(b, "pressure-vessel")) {
       unsigned long pid = strtoul(fd.cFileName, nullptr, 10);
       if (pid > best) best = pid;   // the newest matching process
-      matches++;
     }
     free(b);
   } while (FindNextFileA(h, &fd));
@@ -50,13 +55,8 @@ static inline bool vcrReadMaps(VcrMaps& m) {
   unsigned long pid = vcrUnixPid();
   if (!pid) return false;
   char mp[64]; snprintf(mp, sizeof mp, "Z:\\proc\\%lu\\maps", pid);
-  HANDLE f = CreateFileA(mp, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
-  if (f == INVALID_HANDLE_VALUE) return false;
-  size_t cap = 1 << 20, len = 0; char* buf = (char*) malloc(cap);
-  for (;;) { DWORD n = 0; if (len + 65536 > cap) { cap *= 2; buf = (char*) realloc(buf, cap); }
-    if (!ReadFile(f, buf + len, 65536, &n, nullptr) || n == 0) break; len += n; }
-  CloseHandle(f);
-  buf[len < cap ? len : cap - 1] = 0;
+  char* buf = nullptr; size_t len = 0;
+  if (!vcrReadFile(mp, buf, len)) return false;
   const uint64_t top = 0x100000000ull; uint64_t prevEnd = 0x10000;
   for (char* line = buf; line && *line;) {
     char* next = strchr(line, '\n'); if (next) *next++ = 0;

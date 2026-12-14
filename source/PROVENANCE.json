@@ -1,10 +1,9 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "project": "Advanced Vice City Next Gen",
-  "snapshot_date": "2026-11-16",
-  "game_version": "GTA IV Complete Edition1.2.0.59",
-  "release_checkpoint": 287,
-  "purpose": "Current287 grouped menu, contextual-litter native/asset code and public defaults; retained renderer/other source.",
+  "snapshot_date": "2026-12-14",
+  "game_version": "GTA IV Complete Edition 1.2.0.59",
+  "note": "origin and original_sha256 say where a file first came from; a different export_sha256 means the project changed it.",
   "files": [
     {
       "path": ".gitattributes",
@@ -24,19 +23,19 @@
       "path": "BUILDING.md",
       "origin": "export-generated: BUILDING.md",
       "original_sha256": null,
-      "export_sha256": "4f58f5e7279e396abbcc9988c4b7f37d4d4c2c0db5a4bc5fe48a8dd2e671cc66",
-      "bytes": 10935
+      "export_sha256": "4c95d658b075d6f505a6092fc7de15ac400ff08cbe02ac9f8781c59b88ec38e8",
+      "bytes": 2749
     },
     {
       "path": "CONTRIBUTING.md",
       "origin": "export-generated: CONTRIBUTING.md",
       "original_sha256": null,
-      "export_sha256": "d0711a415498a33e24d5d52d646e66e226789b60b62ed6178ff3e4556045da4b",
-      "bytes": 3359
+      "export_sha256": "6e1ffb873dcbcae31251e7736c2ed3d3bfabb60823711d1b842a49f00df9e800",
+      "bytes": 3024
     },
     {
       "path": "CREDITS.md",
-      "origin": "release/earlier archive/CREDITS.md",
+      "origin": "release/VCANGCE-279/CREDITS.md",
       "original_sha256": "c1937d2c036edc349c802378f9f8d42f4b985ce69cce1bd8e31e9c4c97855472",
       "export_sha256": "70cc816fcf22bedb2fda8a5b4a78f1d83f1c055db15cf525937b337299fcc6d4",
       "bytes": 12197
@@ -45,22 +44,29 @@
       "path": "README.md",
       "origin": "export-generated: README.md",
       "original_sha256": null,
-      "export_sha256": "686d542ff5a5f11c55e0e4792c6fa6a75262ecbedd698fbb569302114143df7f",
-      "bytes": 8980
+      "export_sha256": "211bfcba7071514d62c8cdd66aa6090170062f96ee2bd565ddd491191113d2d3",
+      "bytes": 1902
     },
     {
       "path": "SOURCE-STATUS.md",
       "origin": "export-generated: SOURCE-STATUS.md",
       "original_sha256": null,
-      "export_sha256": "8069b796ee2fa0b0148ea8fc491a8e9e092f342232be37e8a34e6512bcac17e8",
-      "bytes": 18673
+      "export_sha256": "bf5fa0590f07e0116b2757e6bdc37a4e74b012f2ea19644ce99abe40898e555c",
+      "bytes": 2183
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
       "origin": "export-generated: THIRD-PARTY-NOTICES.md",
       "original_sha256": null,
-      "export_sha256": "90d7d791c1f846ff8ee3ff403195ca9de9f2081d1b2db455a3db393314bc929b",
-      "bytes": 4242
+      "export_sha256": "b2b9d59fb759383d2d7bba89dfb809239c3505bfc54e8329934e5a4b79c3a18b",
+      "bytes": 4215
+    },
+    {
+      "path": "VALIDATION.json",
+      "origin": "project: VALIDATION.json",
+      "original_sha256": null,
+      "export_sha256": "ed15383b9961d5bdc102ae52815badc582ad1d6dd39666f8d1ef0c6120887366",
+      "bytes": 8673
     },
     {
       "path": "assets/contextual-litter/README.md",
@@ -73,8 +79,8 @@
       "path": "assets/contextual-litter/build.py",
       "origin": "research/codex-vc-litter-implementation-2026-11-16/assets/src/build_candidate.py",
       "original_sha256": "259309a94c5f1f2aaa9da30182177848a64e5694b2f79121cab69fed490616ae",
-      "export_sha256": "634fceb808b64fd7ce92978dce32978e1c9224a3a3895127a83f99d0b26ff2e4",
-      "bytes": 6453
+      "export_sha256": "b639db2cb46f29e94ae655abf23d3dee202878fe545052947e6bf914eedd1f1b",
+      "bytes": 6442
     },
     {
       "path": "assets/contextual-litter/source-textures.json",
@@ -101,8 +107,8 @@
       "path": "assets/contextual-litter/wpfl_litter.py",
       "origin": "research/codex-vc-litter-implementation-2026-11-16/assets/src/wpfl_litter.py",
       "original_sha256": "6082ba3c79e0f1ec1ce5cf496257da352a4a29f21603928b7063a1f6072ba193",
-      "export_sha256": "23e687d3e5b7c9a3f135ec0bb3fcdc12881282a28abeafe6dfc6f8f0fc040e9d",
-      "bytes": 48680
+      "export_sha256": "0753bae009686f1ec785f95079a298670e4cb06285391b2d2ccded42cdb9d8e5",
+      "bytes": 48668
     },
     {
       "path": "assets/cutscene-pages/README.md",
@@ -122,190 +128,526 @@
       "path": "assets/cutscene-pages/build.py",
       "origin": "research/codex-source279-publish-2026-11-15/build_cutscene_pages.py",
       "original_sha256": "4da4b65c571da81a99952cd5c926385e8b7b3a681f6d8b189f418c78de101b6a",
-      "export_sha256": "4da4b65c571da81a99952cd5c926385e8b7b3a681f6d8b189f418c78de101b6a",
-      "bytes": 2766
+      "export_sha256": "6bb373404e1298e0384b7200a39ed0f8d1c33d8c50d73aef56a0e0926a4d55fc",
+      "bytes": 2757
     },
     {
       "path": "assets/cutscene-pages/repage_wad.py",
       "origin": "steps/279-cutscene-animation-pages/src/repage_wad.py",
       "original_sha256": "8fc0484a6f6bdff1bfeaa6b82e7a78ac54eff647a634635ed8247095ddfa41a4",
-      "export_sha256": "9529d76b28ac521a3e659de83e6abe815f5d41c49c3f2203078363c9200fddc5",
-      "bytes": 9985
+      "export_sha256": "a4364d5275842f1507a8510a4c86d1a3085f0560a4f82b510b40fcb58c1ed6b4",
+      "bytes": 9941
     },
     {
       "path": "config/README.md",
       "origin": "export-generated: config/README.md",
       "original_sha256": null,
-      "export_sha256": "fd4aec7b3e0e9c42cb3d75bc36973a2dfbe60fd7aa28fcf1c23bcbf55dd59aa4",
-      "bytes": 4987
+      "export_sha256": "6044a8dba3eef4721e538ceaab0c46a2c3e0b85fe2cf12d9762f9bc9110292c4",
+      "bytes": 1258
     },
     {
       "path": "config/game/DLSS-IV.cfg",
-      "origin": "release/2026-12-06/release/DLSS-IV.cfg",
+      "origin": "release/VCANGCE-287/release/DLSS-IV.cfg",
       "original_sha256": "27d83df684dc6b6c821dc898a2df2f2761adee499791c896cfdb37a02e10246a",
-      "export_sha256": "27d83df684dc6b6c821dc898a2df2f2761adee499791c896cfdb37a02e10246a",
-      "bytes": 8570
+      "export_sha256": "d359b12d90dc20d5c6fda5962678d213497dd40a0f061d30c6eaec130548e4ab",
+      "bytes": 9110
     },
     {
       "path": "config/game/d3d9.cfg",
-      "origin": "release/2026-12-06/release/d3d9.cfg",
+      "origin": "release/VCANGCE-287/release/d3d9.cfg",
       "original_sha256": "e8b090ca6093b98ddc1eb48e2bc767d370809cdb505b073b51464c16047c23f9",
-      "export_sha256": "e8b090ca6093b98ddc1eb48e2bc767d370809cdb505b073b51464c16047c23f9",
-      "bytes": 14
-    },
-    {
-      "path": "config/game/plugins/AudioMap.ini",
-      "origin": "release/2026-12-06/release/plugins/AudioMap.ini",
-      "original_sha256": "8aee0e309f048b9a1460ce205dff6e571a7e67adf68a155aebafdfc414c8290e",
-      "export_sha256": "8aee0e309f048b9a1460ce205dff6e571a7e67adf68a155aebafdfc414c8290e",
-      "bytes": 5979
+      "export_sha256": "e18bf97b652720107d22c48ed1ca3bc460ac8ba3eab7ddaa39fb9937f4adc71f",
+      "bytes": 15
     },
     {
       "path": "config/game/plugins/GTAIV.EFLC.FusionFix.ini",
-      "origin": "release/2026-12-06/release/plugins/GTAIV.EFLC.FusionFix.ini",
+      "origin": "release/VCANGCE-287/release/plugins/GTAIV.EFLC.FusionFix.ini",
       "original_sha256": "d9368f2c67383bb966fd84b340575403e2e20fd83a0d328ff45f2c4cf670ac72",
       "export_sha256": "d9368f2c67383bb966fd84b340575403e2e20fd83a0d328ff45f2c4cf670ac72",
       "bytes": 8949
     },
     {
-      "path": "config/game/plugins/GTAIV.XboxRainDroplets.ini",
-      "origin": "release/2026-12-06/release/plugins/GTAIV.XboxRainDroplets.ini",
-      "original_sha256": "4208b6f4405835d963ca96d9bccb47601a1faf4fdd8088b679110b1ba4f6e142",
-      "export_sha256": "4208b6f4405835d963ca96d9bccb47601a1faf4fdd8088b679110b1ba4f6e142",
-      "bytes": 184
-    },
-    {
-      "path": "config/game/plugins/ProjectThunderCE.ini",
-      "origin": "release/2026-12-06/release/plugins/ProjectThunderCE.ini",
-      "original_sha256": "7bb784f77e7f79d15a1695ac1eb94f3bfc8110cc4497c753714996cc7b066bb5",
-      "export_sha256": "7bb784f77e7f79d15a1695ac1eb94f3bfc8110cc4497c753714996cc7b066bb5",
-      "bytes": 8849
-    },
-    {
-      "path": "config/game/plugins/VCCutscene.ini",
-      "origin": "release/2026-12-06/release/plugins/VCCutscene.ini",
-      "original_sha256": "905dc60b6257b0830b1b15c8edf19d6096df56de365b74468fbd8428ea73238c",
-      "export_sha256": "905dc60b6257b0830b1b15c8edf19d6096df56de365b74468fbd8428ea73238c",
-      "bytes": 178
-    },
-    {
-      "path": "config/game/plugins/VCMusic.ini",
-      "origin": "release/2026-12-06/release/plugins/VCMusic.ini",
-      "original_sha256": "8d1b68b4b945b9d9f05dd5e5db11ac073dbb36861e0d5ad9e615c510713840e8",
-      "export_sha256": "8d1b68b4b945b9d9f05dd5e5db11ac073dbb36861e0d5ad9e615c510713840e8",
-      "bytes": 854
+      "path": "config/game/plugins/VCCore.ini",
+      "origin": "project: config/game/plugins/VCCore.ini",
+      "original_sha256": null,
+      "export_sha256": "b7cc978fcfcab885fb6eee4d3e537f8c9d1e574fc9e2afacc1966f67dbb9f84c",
+      "bytes": 4182
     },
     {
       "path": "config/game/plugins/VCRender/dxvk.conf",
-      "origin": "release/2026-12-06/release/plugins/VCRender/dxvk.conf",
+      "origin": "release/VCANGCE-287/release/plugins/VCRender/dxvk.conf",
       "original_sha256": "6c1de84974ffba7df6a9cf7476bf08907f2b91865a2f6a6bd3ee2edb64ebbeff",
       "export_sha256": "6c1de84974ffba7df6a9cf7476bf08907f2b91865a2f6a6bd3ee2edb64ebbeff",
       "bytes": 239
     },
     {
       "path": "config/game/plugins/VCRender.ini",
-      "origin": "release/2026-12-06/release/plugins/VCRender.ini",
+      "origin": "release/VCANGCE-287/release/plugins/VCRender.ini",
       "original_sha256": "d67683ad4872958ad39c1d6dbe77adc8930cb370c20f97d6dd049ec967982c9c",
-      "export_sha256": "35af3cff66364dd312c6467400b56713ad8dcfefe7b97e7a4202b95be71597ee",
-      "bytes": 3576
-    },
-    {
-      "path": "config/game/plugins/VCScriptHook.ini",
-      "origin": "release/2026-12-06/release/plugins/VCScriptHook.ini",
-      "original_sha256": "78df286076f128633656825e13d6161a5d6565616ebe0edfbbaae31c099f0aec",
-      "export_sha256": "78df286076f128633656825e13d6161a5d6565616ebe0edfbbaae31c099f0aec",
-      "bytes": 2068
+      "export_sha256": "1ec08868c38c2b7ca40eb97134929dd7186ffd4336d91e23ba609369c7fdb9e3",
+      "bytes": 3464
     },
     {
       "path": "config/game/plugins/global.ini",
-      "origin": "release/2026-12-06/release/plugins/global.ini",
+      "origin": "release/VCANGCE-287/release/plugins/global.ini",
       "original_sha256": "23131273ab91fb85bb3f1b67c86a90efda5e0d93cd161a8febc5ddeec7279a3a",
-      "export_sha256": "23131273ab91fb85bb3f1b67c86a90efda5e0d93cd161a8febc5ddeec7279a3a",
-      "bytes": 325
+      "export_sha256": "cf2c8d5b6ab036903f17764263139ad82fcc7d803f8c11d7f9f91038a3988a2c",
+      "bytes": 310
     },
     {
       "path": "config/game/update/common/data/default.dat",
-      "origin": "release/2026-12-06/release/update/common/data/default.dat",
+      "origin": "release/VCANGCE-287/release/update/common/data/default.dat",
       "original_sha256": "252000cafdab833502f5852bcc24d958284b27201ec1c11f393c02a81ed9ade5",
       "export_sha256": "252000cafdab833502f5852bcc24d958284b27201ec1c11f393c02a81ed9ade5",
       "bytes": 1013
     },
     {
       "path": "config/game/update/common/data/default.ide",
-      "origin": "release/2026-12-06/release/update/common/data/default.ide",
+      "origin": "release/VCANGCE-287/release/update/common/data/default.ide",
       "original_sha256": "5182c201313c96faf95d191b41c2210407a4c945a14ce487473e9cbc2c72cbc6",
       "export_sha256": "5182c201313c96faf95d191b41c2210407a4c945a14ce487473e9cbc2c72cbc6",
       "bytes": 13250
     },
     {
       "path": "config/game/update/common/data/gta.dat",
-      "origin": "release/2026-12-06/release/update/common/data/gta.dat",
+      "origin": "release/VCANGCE-287/release/update/common/data/gta.dat",
       "original_sha256": "56f29aac99d7049e4a79b046091c3dcdb9d76c4ee43c7a1dd263a747c9d4aeb2",
-      "export_sha256": "56f29aac99d7049e4a79b046091c3dcdb9d76c4ee43c7a1dd263a747c9d4aeb2",
-      "bytes": 2264
+      "export_sha256": "0526ff1454ce2612e8f4bd9f1eef337744e23875510d29e17c7880ca562383f1",
+      "bytes": 1649
     },
     {
       "path": "config/game/update/common/data/handling.dat",
-      "origin": "release/2026-12-06/release/update/common/data/handling.dat",
+      "origin": "release/VCANGCE-287/release/update/common/data/handling.dat",
       "original_sha256": "0e67f5fc72ec35315eaaccf8ac739b701849bdbe04c6c5ba516fb8fd8e485829",
-      "export_sha256": "0e67f5fc72ec35315eaaccf8ac739b701849bdbe04c6c5ba516fb8fd8e485829",
-      "bytes": 49419
+      "export_sha256": "25335e3a74331ef934705290b568969d0342f9ac7e2fad830b27be2a047a6651",
+      "bytes": 51655
     },
     {
       "path": "config/game/update/common/data/peds.ide",
-      "origin": "release/2026-12-06/release/update/common/data/peds.ide",
+      "origin": "release/VCANGCE-287/release/update/common/data/peds.ide",
       "original_sha256": "1977723fae7d88c67a00f5882f1556f0da6f39ec792d5c1bcdcf79af51b4260a",
-      "export_sha256": "1977723fae7d88c67a00f5882f1556f0da6f39ec792d5c1bcdcf79af51b4260a",
-      "bytes": 99608
+      "export_sha256": "1f2036074354ffe97f115cf8d14acfa12d5623b1280814a273368668def56d19",
+      "bytes": 79520
     },
     {
       "path": "config/game/update/common/data/vehicles.ide",
-      "origin": "release/2026-12-06/release/update/common/data/vehicles.ide",
+      "origin": "release/VCANGCE-287/release/update/common/data/vehicles.ide",
       "original_sha256": "12ceebf3a087006b7f3f1d2f4d1abfd16afaf5f506182a43a89a1112c271ec1f",
-      "export_sha256": "12ceebf3a087006b7f3f1d2f4d1abfd16afaf5f506182a43a89a1112c271ec1f",
-      "bytes": 22908
+      "export_sha256": "0ca1fdc37390df46485e1e8239b5c594688fd685c937aac7cee5462774a514b9",
+      "bytes": 23075
     },
     {
       "path": "config/game/update/pc/audio/Config/stationslimit.txt",
-      "origin": "release/2026-12-06/release/update/pc/audio/Config/stationslimit.txt",
+      "origin": "release/VCANGCE-287/release/update/pc/audio/Config/stationslimit.txt",
       "original_sha256": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
       "export_sha256": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
       "bytes": 2
     },
     {
       "path": "config/game/update/pc/data/maps/vc_world/vc_models.ide",
-      "origin": "release/2026-12-06/release/update/pc/data/maps/vc_world/vc_models.ide",
+      "origin": "release/VCANGCE-287/release/update/pc/data/maps/vc_world/vc_models.ide",
       "original_sha256": "23471ff2607d04dd231b82e4f7255d0c90babbba107f556881cb3d5f5db170a6",
-      "export_sha256": "16439d5dc5a7c3615ae4013b11102bb7b008252704314794c30d0d7128fddaf4",
-      "bytes": 713824
+      "export_sha256": "3efced36ff84bfbd9a4691702a1d7d940c96db3f2e7126cc61a0572f89880124",
+      "bytes": 713816
     },
     {
       "path": "config/game/update/pc/data/maps/vc_world/vc_props.ide",
-      "origin": "release/2026-12-06/release/update/pc/data/maps/vc_world/vc_props.ide",
+      "origin": "release/VCANGCE-287/release/update/pc/data/maps/vc_world/vc_props.ide",
       "original_sha256": "dacc1fd0cc536f84e50f803352d4b20b17240e7d2f551cc5fa6353339792e048",
-      "export_sha256": "dacc1fd0cc536f84e50f803352d4b20b17240e7d2f551cc5fa6353339792e048",
-      "bytes": 173772
+      "export_sha256": "8958b9f8cb07e42ba8febb450796c088a3489fe7fc81b2aae3adfa9814dda1f9",
+      "bytes": 118901
     },
     {
       "path": "config/manifest.json",
       "origin": "export-generated: config/manifest.json",
       "original_sha256": null,
-      "export_sha256": "be002b568d021cb4c60db0dd46cdd820996501c72402c3d82db66d7371fec421",
-      "bytes": 5214
+      "export_sha256": "a16cf44e2950c6246ba98bab1d223264e19da035d82b472bb23194bf519a5403",
+      "bytes": 2483
     },
     {
-      "path": "config/model-order-224.json",
-      "origin": "export-generated: config/model-order-224.json",
+      "path": "config/model-order.json",
+      "origin": "project: config/model-order.json",
       "original_sha256": null,
-      "export_sha256": "b32dbf8a446694323fbdbe74790ed344e91e25dc6c054940a8dc8f4bf6c40cbf",
-      "bytes": 277429
+      "export_sha256": "f92399975bd6bb8b8835025739cf619a81e6a9d4f0c0eb7e9954d2b3e0696099",
+      "bytes": 131693
     },
     {
       "path": "config/runtime-defaults.json",
       "origin": "export-generated: config/runtime-defaults.json",
       "original_sha256": null,
-      "export_sha256": "52c032555d5c5fd96cd9d549271c696032e0c480517cd9fccb5b5eb5f1520839",
-      "bytes": 2924
+      "export_sha256": "4ac010aade596079eda6c67b456d9b3eab4a67e7f9e10fa3b6bf4e636971a544",
+      "bytes": 1189
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/PROVENANCE.json",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/PROVENANCE.json",
+      "original_sha256": null,
+      "export_sha256": "6916708555f6f806e309d8afc3a18a500c146b5533f6ecda16ddb0ef66ecde1d",
+      "bytes": 6424
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/FusionFixUtils/include/ModuleList.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/FusionFixUtils/include/ModuleList.hpp",
+      "original_sha256": null,
+      "export_sha256": "559ba0d443eac4dda31b0cfd26e3ea81707b4d5d25c6ef5c4019045992358e34",
+      "bytes": 6545
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/FusionFixUtils/include/callbacks.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/FusionFixUtils/include/callbacks.h",
+      "original_sha256": null,
+      "export_sha256": "123b1525f0f619b44be0ebd3a0b1751553a22017f2b90d98155773d84a686bd0",
+      "bytes": 16508
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/FusionFixUtils/include/gameref.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/FusionFixUtils/include/gameref.hpp",
+      "original_sha256": null,
+      "export_sha256": "36c9b162c074fbcc28394e212abd05331698a0975c6fac3d76f0e39669adf6e2",
+      "bytes": 8420
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/hooking/Hooking.Patterns.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/hooking/Hooking.Patterns.cpp",
+      "original_sha256": null,
+      "export_sha256": "22f599211a471ee16d6f4b3afe19c62b60dfbe568e294d0efcff42fd2cf78d49",
+      "bytes": 6442
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/hooking/Hooking.Patterns.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/hooking/Hooking.Patterns.h",
+      "original_sha256": null,
+      "export_sha256": "1d434a73f9281b65703730a8ee1aeea246c6e931d962cb5e5854eaf14856244a",
+      "bytes": 6221
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/hooking/LICENSE.md",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/hooking/LICENSE.md",
+      "original_sha256": null,
+      "export_sha256": "091ac0ecc643b3f4ee31cd722ee2eb36231240366526b48e6aa356578c29f718",
+      "bytes": 1074
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/LICENSE",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/LICENSE",
+      "original_sha256": null,
+      "export_sha256": "4c71e58a290b09e756291ed676b5931d42d8e30b49de6ec33244797297e67ae5",
+      "bytes": 891
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/assembly.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/assembly.hpp",
+      "original_sha256": null,
+      "export_sha256": "222529b3490da5415d6c6b5dc245d51f3bc573643a03b447110f18edccd55742",
+      "bytes": 2700
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/calling.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/calling.hpp",
+      "original_sha256": null,
+      "export_sha256": "29d00d1eff69dd25f5202f5dab26baf6d21625ca7db1a052bc452689b1377534",
+      "bytes": 3926
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/gvm/gvm.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/gvm/gvm.hpp",
+      "original_sha256": null,
+      "export_sha256": "13f7924218d6980b98a448c049d63e3e540a2011dacb69d7d9b3caa4e31df3a6",
+      "bytes": 7230
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/hooking.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/hooking.hpp",
+      "original_sha256": null,
+      "export_sha256": "924a3b9cb5f22bd8c2d1877995bff7d65bb6fe1c9b18519dc148eaf9738ba79a",
+      "bytes": 26744
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/injector.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/injector.hpp",
+      "original_sha256": null,
+      "export_sha256": "3436147dcb727ebcad3b0d684621a112630160f0be7c00465457d54dc3e5f5a5",
+      "bytes": 25279
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/utility.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/include/injector/utility.hpp",
+      "original_sha256": null,
+      "export_sha256": "28fcbd58e588ba36c632d41b67be4fa608d070a310190036e7cd2c166c956a4f",
+      "bytes": 1573
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/LICENSE",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/LICENSE",
+      "original_sha256": null,
+      "export_sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+      "bytes": 1337
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/allocator.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/allocator.hpp",
+      "original_sha256": null,
+      "export_sha256": "ecbd8faf193714a8377932329c57403af99b5a8e08ac58f41ba0ff776f3f3647",
+      "bytes": 4507
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/common.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/common.hpp",
+      "original_sha256": null,
+      "export_sha256": "17a8f48f0029af54a8af47800da17193f9d7ee6fdc88cb65a9be2e6923236687",
+      "bytes": 2652
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/context.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/context.hpp",
+      "original_sha256": null,
+      "export_sha256": "267cfd72e6f01bbc71fa868302b116b7eacbe73cd2cf8a9c8b3dadc035ae6cf3",
+      "bytes": 2253
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/easy.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/easy.hpp",
+      "original_sha256": null,
+      "export_sha256": "b11541fac9745c6e3012e1dcb01521592c9e73974f3b80a6bcc3b292984475de",
+      "bytes": 2639
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/inline_hook.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/inline_hook.hpp",
+      "original_sha256": null,
+      "export_sha256": "a3a770ade51a25cd2fe941f6330587bab4effb8fdd5a40769d8c3ed79183167f",
+      "bytes": 16715
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/mid_hook.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/mid_hook.hpp",
+      "original_sha256": null,
+      "export_sha256": "fca8bc43239a3849f3d138c5c6f7613363c08dd3c2b3c3d301abf0fc23ef826c",
+      "bytes": 6485
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/os.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/os.hpp",
+      "original_sha256": null,
+      "export_sha256": "43ba446d9d66e4edb86b5fb5cfe2aa0de611544e18bbcf0ed218af5387673c0d",
+      "bytes": 2399
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/utility.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/utility.hpp",
+      "original_sha256": null,
+      "export_sha256": "e987b909f195bed9a87d2a6a48eb239f55a8d9b5f45b6ad1456cce49000c82ed",
+      "bytes": 2036
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/vmt_hook.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook/vmt_hook.hpp",
+      "original_sha256": null,
+      "export_sha256": "a6133f5481cf1d9fc71fcd883586d229d5950a113ff1d8d29bd9703552bed8a4",
+      "bytes": 6631
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook.hpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/include/safetyhook.hpp",
+      "original_sha256": null,
+      "export_sha256": "f32a1fdc0d0ab611c361bab51a20c5b6ae5e07b791ce995a85d72de33d81220b",
+      "bytes": 591
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/allocator.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/allocator.cpp",
+      "original_sha256": null,
+      "export_sha256": "dec1a65f3e0ab7cbd0ce9a39f5b5d7caeb646017d30888b8af472f74ee31bb5a",
+      "bytes": 8425
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/easy.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/easy.cpp",
+      "original_sha256": null,
+      "export_sha256": "1f61e1d4c2d7623ae9373ab845c2072b20fea6b31d1af7a0a5277e797b0075ba",
+      "bytes": 685
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/inline_hook.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/inline_hook.cpp",
+      "original_sha256": null,
+      "export_sha256": "00cbe78edfa1c427ae2e2f0eb79d392e47ab71a497ca29a45589202fa08cff38",
+      "bytes": 14364
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/mid_hook.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/mid_hook.cpp",
+      "original_sha256": null,
+      "export_sha256": "98962529f562ac46d221e70947bc29ef64d4569a748d730b12e556f14143ab9d",
+      "bytes": 9476
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/os.windows.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/os.windows.cpp",
+      "original_sha256": null,
+      "export_sha256": "21d13961ade449678263a119f6a005cda214815814cbeffe30af2c00e37e0609",
+      "bytes": 10364
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/utility.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/utility.cpp",
+      "original_sha256": null,
+      "export_sha256": "eaa16a268418d24d10753d58029ce6606bb5ebb5b0678648f509defca582dfc9",
+      "bytes": 1116
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/vmt_hook.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/safetyhook/src/vmt_hook.cpp",
+      "original_sha256": null,
+      "export_sha256": "885397531be9f93fd4615b6c009bb0990412c75f82df6155f1c5f442221b2d1c",
+      "bytes": 3696
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/zydis/LICENSE",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/zydis/LICENSE",
+      "original_sha256": null,
+      "export_sha256": "e5e99718209e94baaf3e9cbf6f64aa3329c9e73c63b1ab47e10f29d81974e6f3",
+      "bytes": 1122
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/zydis/Zydis.c",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/zydis/Zydis.c",
+      "original_sha256": null,
+      "export_sha256": "ad1d0ecb3935432d1f42504955d5b8740c0e7e091a3fb52bc751addc0d39e36c",
+      "bytes": 11762812
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/external/injector/zydis/Zydis.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/external/injector/zydis/Zydis.h",
+      "original_sha256": null,
+      "export_sha256": "a0b01729ce666949ed267c5d08012e2007a022cf43eb876542df66271e6869ed",
+      "bytes": 400974
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/license",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/license",
+      "original_sha256": null,
+      "export_sha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052",
+      "bytes": 35150
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/readme.md",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/readme.md",
+      "original_sha256": null,
+      "export_sha256": "f79d281017ccf37263a1b5543f1fc52443ab8eca100181ca96b66bf877a656e2",
+      "bytes": 18684
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/GTAIV.XboxRainDroplets.cpp",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/GTAIV.XboxRainDroplets.cpp",
+      "original_sha256": null,
+      "export_sha256": "37b826da8a62ec074dfbecadf46da22029130dddccd38a5c3ee468bc0c6cdf71",
+      "bytes": 28650
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/resources/lensdrops.png",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/resources/lensdrops.png",
+      "original_sha256": null,
+      "export_sha256": "76ec3bd9d23910cec9354fea6ddc355bb055ba14ae16ae96aa84e0cc79fa9b41",
+      "bytes": 16570
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/shaders/generated/d3d9/dropPS9.cso",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/shaders/generated/d3d9/dropPS9.cso",
+      "original_sha256": null,
+      "export_sha256": "1edc70d5c8ced789590e5c6ebe874eab4a0fc0aadfe3cbd7b3cea9a5b1ecd138",
+      "bytes": 9132
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/shaders/generated/d3d9/lightPS9.cso",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/shaders/generated/d3d9/lightPS9.cso",
+      "original_sha256": null,
+      "export_sha256": "5cbe556100e62f0f5ebb9be3e68cb45ba10bd805b829ab993bd8f906a97b8759",
+      "bytes": 2668
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrd.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrd.h",
+      "original_sha256": null,
+      "export_sha256": "631b83e50279db2315894a9f23080af5fef4a0e1296312d5431ff07e340bf36e",
+      "bytes": 137630
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdcommon.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdcommon.h",
+      "original_sha256": null,
+      "export_sha256": "473cef77539bcb817d19e32c43294d09b9393181d004d7442293351994bb3577",
+      "bytes": 9032
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdlanding.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdlanding.h",
+      "original_sha256": null,
+      "export_sha256": "fa942b34c4174d9a2ea6181d2297a0763f138e95a38028096d9612edd2010b2f",
+      "bytes": 24221
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdrender.d3d9.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdrender.d3d9.h",
+      "original_sha256": null,
+      "export_sha256": "268ddd83340e6b2dd86239a3d2d9777d06ddf4196404c41d6a52d0669d2081fc",
+      "bytes": 40247
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdrender.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdrender.h",
+      "original_sha256": null,
+      "export_sha256": "455cf49a19c1c76db41285b9080dafbc0fd97f222e48bbc442fd6c70e34f7976",
+      "bytes": 16597
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdshaderbytecode.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdshaderbytecode.h",
+      "original_sha256": null,
+      "export_sha256": "3b6d181ed142ee8087837d94259c68bdeff28fa9cedde926b0c77931c831eee9",
+      "bytes": 1040
+    },
+    {
+      "path": "dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdsnow.h",
+      "origin": "project: dependencies/fusionraindroplets-1ae3ca8/source/xrd/xrdsnow.h",
+      "original_sha256": null,
+      "export_sha256": "75c3c7933e06f5cf80bc0f652bb3f5def9c34fba60b7067d80a48f050060059b",
+      "bytes": 28391
+    },
+    {
+      "path": "dependencies/minimp3-48e3a08/LICENSE",
+      "origin": "project: dependencies/minimp3-48e3a08/LICENSE",
+      "original_sha256": null,
+      "export_sha256": "6a1ee543e5282cd9061881edf462e6fdab181f328da71fc2c9a6950a80e94d01",
+      "bytes": 6556
+    },
+    {
+      "path": "dependencies/minimp3-48e3a08/PROVENANCE.json",
+      "origin": "project: dependencies/minimp3-48e3a08/PROVENANCE.json",
+      "original_sha256": null,
+      "export_sha256": "208730eb5501c00a956ba532ddf3901f0abb6b5ec8f3879da0a868d3a14ae7b7",
+      "bytes": 501
+    },
+    {
+      "path": "dependencies/minimp3-48e3a08/README.md",
+      "origin": "project: dependencies/minimp3-48e3a08/README.md",
+      "original_sha256": null,
+      "export_sha256": "4aba5b6b6ca4c93ca48258c30ea6e54d7a97a278067add1a58a87a4359ca76c4",
+      "bytes": 15457
+    },
+    {
+      "path": "dependencies/minimp3-48e3a08/minimp3.h",
+      "origin": "project: dependencies/minimp3-48e3a08/minimp3.h",
+      "original_sha256": null,
+      "export_sha256": "eb4b44812cfe77a358aa1820462cc877473a8d97206009ebecd18b60a123875a",
+      "bytes": 80975
+    },
+    {
+      "path": "dependencies/minimp3-48e3a08/minimp3_ex.h",
+      "origin": "project: dependencies/minimp3-48e3a08/minimp3_ex.h",
+      "original_sha256": null,
+      "export_sha256": "ec1240ad4f29961ed83a9da160fcb190ce2253b618aaae36dfbd7bab4d5eedcf",
+      "bytes": 54088
     },
     {
       "path": "dependencies/opus-1.6/AVCNGCE-SUBSET.md",
@@ -2303,11 +2645,67 @@
       "bytes": 3207
     },
     {
+      "path": "dependencies/projectthunderce-1.7/CHANGELOG.md",
+      "origin": "project: dependencies/projectthunderce-1.7/CHANGELOG.md",
+      "original_sha256": null,
+      "export_sha256": "59548518a4f867a5a5b5a42b0f764aa39c7b00e1811d0f7774d6977cf8c1fca5",
+      "bytes": 1974
+    },
+    {
+      "path": "dependencies/projectthunderce-1.7/LEEME.txt",
+      "origin": "project: dependencies/projectthunderce-1.7/LEEME.txt",
+      "original_sha256": null,
+      "export_sha256": "8c453b403638c3ad6d0ff3ae038af9614d8f61cdfd83cf462ed5f541174a9148",
+      "bytes": 3122
+    },
+    {
+      "path": "dependencies/projectthunderce-1.7/LICENSE",
+      "origin": "project: dependencies/projectthunderce-1.7/LICENSE",
+      "original_sha256": null,
+      "export_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    {
+      "path": "dependencies/projectthunderce-1.7/README.md",
+      "origin": "project: dependencies/projectthunderce-1.7/README.md",
+      "original_sha256": null,
+      "export_sha256": "8dfc12093b12ba56430c68945295c180681db065cc100707dcde6d4d3bd960a8",
+      "bytes": 6196
+    },
+    {
+      "path": "dependencies/projectthunderce-1.7/source/ProjectThunderCE.cpp",
+      "origin": "project: dependencies/projectthunderce-1.7/source/ProjectThunderCE.cpp",
+      "original_sha256": null,
+      "export_sha256": "284a9476ce4b3c770d47b3eac09b064acc1e7509b39ddc45c4d66a7e04f16893",
+      "bytes": 119915
+    },
+    {
       "path": "native/README.md",
       "origin": "export-generated: native/README.md",
       "original_sha256": null,
-      "export_sha256": "3b684c001bb1aeb2ec76810bb929f39f7eb8975500ac1511fa1cde2999474e00",
-      "bytes": 7970
+      "export_sha256": "a56ecd7e6371be8b1a61514f54f31da3e0ccfc25a1901f0d402bf9b3beda1f63",
+      "bytes": 3784
+    },
+    {
+      "path": "native/common/rpf2.h",
+      "origin": "project: native/common/rpf2.h",
+      "original_sha256": null,
+      "export_sha256": "4e295c0efd07d705b42d84a5a98bc3b9982ef5b77a099870c06f68ef5af2e5d4",
+      "bytes": 6161
+    },
+    {
+      "path": "native/common/startup_log.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "e3038bff4f0c36ca38ec31e81b682277c1ba9ac2e01540e87f47323b60aea896",
+      "bytes": 1385
+    },
+    {
+      "path": "native/common/xaudio2_min.h",
+      "origin": "project: native/common/xaudio2_min.h",
+      "original_sha256": null,
+      "export_sha256": "e16fd2ebf336ce4b3d3f1a96bf11477c2aa403cc64456a109d6eee951c757ed3",
+      "bytes": 2810
     },
     {
       "path": "native/dualsense-patches/patch_165.py",
@@ -4606,39 +5004,32 @@
       "bytes": 12013
     },
     {
-      "path": "native/scripthook/natives_table.h",
-      "origin": "steps/219-scripthook-loader-lock/src/natives_table.h",
-      "original_sha256": "ba80f68adbbc19722f720608e4c52f9d3b2ce81ed6528d1d9951bbeb1df600cc",
-      "export_sha256": "ba80f68adbbc19722f720608e4c52f9d3b2ce81ed6528d1d9951bbeb1df600cc",
-      "bytes": 133694
-    },
-    {
-      "path": "native/scripthook/vcsh.c",
-      "origin": "steps/219-scripthook-loader-lock/src/vcsh.c",
-      "original_sha256": "4e1a15ef99f8a0d1917f5536c2dd12e703a67183a913ce5b813fc83d8273c385",
-      "export_sha256": "4e1a15ef99f8a0d1917f5536c2dd12e703a67183a913ce5b813fc83d8273c385",
-      "bytes": 7541
-    },
-    {
-      "path": "native/scripthook/vcsh.def",
-      "origin": "steps/219-scripthook-loader-lock/src/vcsh.def",
-      "original_sha256": "20240915705d000c48a2715d11724b74d8e134ccbc4e0dc1d2adb5b8dbac8f80",
-      "export_sha256": "20240915705d000c48a2715d11724b74d8e134ccbc4e0dc1d2adb5b8dbac8f80",
-      "bytes": 223
-    },
-    {
       "path": "native/vcapc/ce_contract.h",
       "origin": "steps/282-grouped-menu-selections/native/src/ce_contract.h",
       "original_sha256": "f639c17d6641db28ffe4b8af146ba2103f942b760cb17f899c28b2b465d11d65",
-      "export_sha256": "f639c17d6641db28ffe4b8af146ba2103f942b760cb17f899c28b2b465d11d65",
-      "bytes": 5238
+      "export_sha256": "505aebb1d7789879a8b14e899b61614fac56d8d0022eb0399bc715db4b98fc13",
+      "bytes": 5067
     },
     {
       "path": "native/vcapc/vcapc.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vcapc.c",
       "original_sha256": "d03e7498d27a6da6366492deebd131a995aad27313cd70cbd8d93f53913601e4",
-      "export_sha256": "a4cab4f4183828bd9e18b2cea4572440c412aacf8d05be723974006c7492c21c",
-      "bytes": 12975
+      "export_sha256": "1eb41225cf030c54613aee738e2c89bf80a976e023c5f717f21ad1c9dc7988d2",
+      "bytes": 9307
+    },
+    {
+      "path": "native/vcaudio/README.md",
+      "origin": "project: native/vcaudio/README.md",
+      "original_sha256": null,
+      "export_sha256": "2a51ee25832f36e6c280c706cdadd4892c4637376cae32c6d37d6dbec70e3c7c",
+      "bytes": 3232
+    },
+    {
+      "path": "native/vcaudio/vcaudio.c",
+      "origin": "project: native/vcaudio/vcaudio.c",
+      "original_sha256": null,
+      "export_sha256": "b1ad17c4c86fbe1d6c277c9ce937357091b734359338a9b584306990af2393b6",
+      "bytes": 42482
     },
     {
       "path": "native/vcaudioheap/audio_heap.h",
@@ -4658,8 +5049,57 @@
       "path": "native/vcaudioheap/vcaudioheap.c",
       "origin": "steps/220-native-startup-locks/src/vcaudioheap.c",
       "original_sha256": "075257dadd4442e286cdf55be4760cee5ecf83b55b96b46706e5e3e83fce7c84",
-      "export_sha256": "ab4939a0025139dd48683e223bb8f970c3ec05afab8dc061b9753ea27172a1d1",
-      "bytes": 1515
+      "export_sha256": "7e11c95eb8ebd0491d5a0d3645cc9bf1e8a17cfdc03fc482083e0a63a547e4ba",
+      "bytes": 1385
+    },
+    {
+      "path": "native/vcbudget/README.md",
+      "origin": "project: native/vcbudget/README.md",
+      "original_sha256": null,
+      "export_sha256": "0168d155968367e2cd616fcd0675f2c5a0eef9aa45034f694d562e43bb498d9f",
+      "bytes": 1706
+    },
+    {
+      "path": "native/vcbudget/VCBudget.ini",
+      "origin": "project: native/vcbudget/VCBudget.ini",
+      "original_sha256": null,
+      "export_sha256": "645375fa0fb9dbbdca9dc9196adc28272ab922253ea081fa8654f78b3fe55ef3",
+      "bytes": 509
+    },
+    {
+      "path": "native/vcbudget/budget_policy.h",
+      "origin": "project: native/vcbudget/budget_policy.h",
+      "original_sha256": null,
+      "export_sha256": "305f73074520e719230471451bf123e4515977de26b051cd18fabfaea4e0402a",
+      "bytes": 1431
+    },
+    {
+      "path": "native/vcbudget/tests/plugin_test.c",
+      "origin": "project: native/vcbudget/tests/plugin_test.c",
+      "original_sha256": null,
+      "export_sha256": "aabd6213f8c711699e1871fa4287be15c6e3d6b51a2762ec873af9b5b42cc9bd",
+      "bytes": 3637
+    },
+    {
+      "path": "native/vcbudget/tests/policy_test.c",
+      "origin": "project: native/vcbudget/tests/policy_test.c",
+      "original_sha256": null,
+      "export_sha256": "a94fec417444f86a2bdfc42b6e335bc02964e19699b1b53aa8ba0bd17156862b",
+      "bytes": 1352
+    },
+    {
+      "path": "native/vcbudget/tests/run.py",
+      "origin": "project: native/vcbudget/tests/run.py",
+      "original_sha256": null,
+      "export_sha256": "57fdbb3ee6771d35844ad1c86b753b58fee3180030b6b4493f0c9e76286759ed",
+      "bytes": 1240
+    },
+    {
+      "path": "native/vcbudget/vcbudget.c",
+      "origin": "project: native/vcbudget/vcbudget.c",
+      "original_sha256": null,
+      "export_sha256": "611e6ddd6901a02594642dd19437e2a1af5afcaa00651129d10c7afc81e1dc80",
+      "bytes": 14623
     },
     {
       "path": "native/vccore/fixture.c",
@@ -4669,39 +5109,88 @@
       "bytes": 4166
     },
     {
+      "path": "native/vccore/natives_table.h",
+      "origin": "steps/219-scripthook-loader-lock/src/natives_table.h",
+      "original_sha256": "ba80f68adbbc19722f720608e4c52f9d3b2ce81ed6528d1d9951bbeb1df600cc",
+      "export_sha256": "ba80f68adbbc19722f720608e4c52f9d3b2ce81ed6528d1d9951bbeb1df600cc",
+      "bytes": 133694
+    },
+    {
+      "path": "native/vccore/vc_game.c",
+      "origin": "project: native/vccore/vc_game.c",
+      "original_sha256": null,
+      "export_sha256": "e2cc093626abd44188d08e055d116886b7514cfa945221194a9f2aeda38cb7b2",
+      "bytes": 3212
+    },
+    {
+      "path": "native/vccore/vc_game.h",
+      "origin": "project: native/vccore/vc_game.h",
+      "original_sha256": null,
+      "export_sha256": "231b707b9370a4cef9a685050f5329b11304b2b22823c1b29b5b0e71fb29199a",
+      "bytes": 2721
+    },
+    {
+      "path": "native/vccore/vc_image.c",
+      "origin": "project: native/vccore/vc_image.c",
+      "original_sha256": null,
+      "export_sha256": "d6dc0fb75a128fe2a5c1b7b91984c7a6ef8ccc63c62bb1507f692d4c251be457",
+      "bytes": 12454
+    },
+    {
+      "path": "native/vccore/vc_image.h",
+      "origin": "project: native/vccore/vc_image.h",
+      "original_sha256": null,
+      "export_sha256": "c827b8cda6e55ee206db3e04095d540c307dc9c67658dbc62989fc5968a92146",
+      "bytes": 2948
+    },
+    {
+      "path": "native/vccore/vc_profile.c",
+      "origin": "project: native/vccore/vc_profile.c",
+      "original_sha256": null,
+      "export_sha256": "8de9a61f23b233dfd8d1a928a79825dcc1ce8f1eee0429dfeaa5538ca7e00dee",
+      "bytes": 3949
+    },
+    {
+      "path": "native/vccore/vc_profile.h",
+      "origin": "project: native/vccore/vc_profile.h",
+      "original_sha256": null,
+      "export_sha256": "55db122ae03f20b06ce0a3c6358034c8a93cf99c4e4dd371c789f00b792faecd",
+      "bytes": 361
+    },
+    {
       "path": "native/vccore/vccore.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vccore.c",
       "original_sha256": "dd5e3ce4d63d9aa593b6dd1b6491176b4e85fdd0a50d667b03b6bae0b6f24485",
-      "export_sha256": "e9d664e1d598577ae072563ed67c19ba9698dd1bcc412390707de3ab05cf5807",
-      "bytes": 6973
+      "export_sha256": "03a0806677a2fcc45ed516ae10adea8a837c9c45d475cc61f5abbcb10f416ed6",
+      "bytes": 6061
     },
     {
       "path": "native/vccore/vclitter.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vclitter.c",
       "original_sha256": "20ccbf52a0206cb09689fdfad31c2bed184f6e28384920c25416f986d0d86c82",
-      "export_sha256": "383024d892ad888a4ae5333487a3d3325116ca3eab3246f3f61980c9c48e980c",
-      "bytes": 9279
+      "export_sha256": "b39ac3c4ad48280d88466f6b8ff3b80acf2157f952c5b7624cba9f06150dcea4",
+      "bytes": 8026
     },
     {
       "path": "native/vccore/vclitter_contract.h",
       "origin": "steps/282-grouped-menu-selections/native/src/vclitter_contract.h",
       "original_sha256": "20d5960ccb1499743adf3d707d72d52e4ee576204d9fc97220e87cf989a266cd",
-      "export_sha256": "20d5960ccb1499743adf3d707d72d52e4ee576204d9fc97220e87cf989a266cd",
-      "bytes": 11019
+      "export_sha256": "32516b5ab1080bebb34cbe8963e62387f3c49f3b427deb440ff3932b1d4f88e1",
+      "bytes": 10857
     },
     {
       "path": "native/vccore/vclitter_inputs.h",
       "origin": "steps/282-grouped-menu-selections/native/src/vclitter_inputs.h",
       "original_sha256": "0eb1676f5e512d0524195dca5f960591aadde1de1f3a01e36a3519e1668be83d",
-      "export_sha256": "7e1184099278df06ee6b62011e35362769aa7e078ad07130078bf51a81a88a20",
+      "export_sha256": "8797de2a81840b7fcd308dc1f52c7b5dd7e5c67a3ed1a5721c364d6a3d67d5b6",
       "bytes": 36108
     },
     {
       "path": "native/vccore/vclitter_integrity.c",
       "origin": "steps/282-grouped-menu-selections/native/src/vclitter_integrity.c",
       "original_sha256": "7ece45e6a1a660b19f2dd23261f735cd46ed025c35ec3cda0663b9a480f5693c",
-      "export_sha256": "7ece45e6a1a660b19f2dd23261f735cd46ed025c35ec3cda0663b9a480f5693c",
-      "bytes": 4539
+      "export_sha256": "a24db334e0edd709675601a63854c1852ab132d7985e7d4d65a7531ffdfaf593",
+      "bytes": 4576
     },
     {
       "path": "native/vccore/vclitter_logic.c",
@@ -4739,11 +5228,46 @@
       "bytes": 385
     },
     {
+      "path": "native/vccpufix/vccpufix.c",
+      "origin": "project: native/vccpufix/vccpufix.c",
+      "original_sha256": null,
+      "export_sha256": "90b3aa1b2619325373863bc1f7eb47ba52f03538426b78626f8c297075078817",
+      "bytes": 6490
+    },
+    {
+      "path": "native/vccutscene/known_scenes.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
+      "bytes": 2110
+    },
+    {
+      "path": "native/vccutscene/outfit_select.h",
+      "origin": "project shared module header (consolidated 2026-12-12)",
+      "original_sha256": null,
+      "export_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
+      "bytes": 1910
+    },
+    {
       "path": "native/vccutscene/vccutscene.c",
       "origin": "steps/248-native-streaming-lifecycle/src/vccutscene.c",
       "original_sha256": "d0d27272dcf872b393e93befe30ee48e5de514413acbebf521d5e7da8c611bb3",
-      "export_sha256": "2c90703c5cf9c00b75674598ebb178534612146d4734ed543270ea5e0e6342cc",
-      "bytes": 15066
+      "export_sha256": "1da097edc35ef2fef93f4177a8293126c1d2cd502deb67ccf701342feda6abae",
+      "bytes": 11140
+    },
+    {
+      "path": "native/vcfusion/README.md",
+      "origin": "project:2026-12-12 FusionFix camera-centering port",
+      "original_sha256": null,
+      "export_sha256": "2ec9279e43920ccf7fd8e7fd4475c836467a5bb87150a35ad78e95f85a4a7265",
+      "bytes": 1914
+    },
+    {
+      "path": "native/vcfusion/vcfusion.cpp",
+      "origin": "project:2026-12-12 FusionFix camera-centering port",
+      "original_sha256": null,
+      "export_sha256": "d4be74687d87d929fc5d2714f97b9df76a3a96eadea0eb8657642e45a3f21d15",
+      "bytes": 10649
     },
     {
       "path": "native/vcloading/engine_contract.h",
@@ -4777,22 +5301,64 @@
       "path": "native/vcloading/vcloading.c",
       "origin": "steps/251-native-loading-handoff/src/vcloading.c",
       "original_sha256": "11a7049117779b9503c64fa0f6a9709e9cf63ca23e575fe7b376a0a640aa943f",
-      "export_sha256": "67e4b5b27f4eb19559387f888dfeedba98be817fbb8dd666cbc2a05133c753a7",
-      "bytes": 6618
-    },
-    {
-      "path": "native/vcmemory/vcmemory.c",
-      "origin": "steps/220-native-startup-locks/src/vcmemory.c",
-      "original_sha256": "91d87fae988567e12c51f76c36c5e9d42e40b4810cd80a0f74dccc13daa8fe07",
-      "export_sha256": "5547bb6fbf056776140a3d94a76b4e2f94d6b7f33a90e3c153f25be68853cf0a",
-      "bytes": 20068
+      "export_sha256": "1327e8bd7b7cb773326d9c0e9b43a44f1e47f92b480b0fad069c10b99734fc2a",
+      "bytes": 6492
     },
     {
       "path": "native/vcmusic/vcmusic.c",
       "origin": "steps/220-native-startup-locks/src/vcmusic.c",
       "original_sha256": "208e04666b3afe697b1018094a40320ef0041ab16bbe7044d498eb703d73530e",
-      "export_sha256": "031a6259c47a73e5375a07e0555ef746acfc4bb350340f17bc149d106a62129a",
-      "bytes": 28772
+      "export_sha256": "fdef7ec01aff765d7522cddd021892792443210081d2d17c9935ebe9667ff8d9",
+      "bytes": 24195
+    },
+    {
+      "path": "native/vcrain/README.md",
+      "origin": "project: native/vcrain/README.md",
+      "original_sha256": null,
+      "export_sha256": "a1dcaef1e0e93ef379ef45540781a29eafaccfc5e968d178fcd214171677ac00",
+      "bytes": 4486
+    },
+    {
+      "path": "native/vcrain/shim/Windows.h",
+      "origin": "project: native/vcrain/shim/Windows.h",
+      "original_sha256": null,
+      "export_sha256": "39bbc3e55f7a13571f009eaa70d463c48cdb5026c49179b10422944cac4d932b",
+      "bytes": 128
+    },
+    {
+      "path": "native/vcrain/shim/asi_settings/asi_settings.hpp",
+      "origin": "project: native/vcrain/shim/asi_settings/asi_settings.hpp",
+      "original_sha256": null,
+      "export_sha256": "cc8143a6a0830ab0ffe47cef9333c75cc7a08937b89694b4153aaa24d82ddd9f",
+      "bytes": 1289
+    },
+    {
+      "path": "native/vcrain/shim/stacktrace",
+      "origin": "project: native/vcrain/shim/stacktrace",
+      "original_sha256": null,
+      "export_sha256": "eb8b5bae5fb4d4787e4ce7e1f5ca3ffe26199a30c7cc32c5a740e18baffb5bde",
+      "bytes": 480
+    },
+    {
+      "path": "native/vcrain/shim/vc_prelude.h",
+      "origin": "project: native/vcrain/shim/vc_prelude.h",
+      "original_sha256": null,
+      "export_sha256": "e386bc13a6cd611d70a031973a53762ad47726a9cd7595ba81f87add333ca316",
+      "bytes": 396
+    },
+    {
+      "path": "native/vcrain/vcrain.cpp",
+      "origin": "project: native/vcrain/vcrain.cpp",
+      "original_sha256": null,
+      "export_sha256": "97d298393abac578e8d5019cb5cb3ddf5a4b7c3c55b1d7e345ab134e91880041",
+      "bytes": 5980
+    },
+    {
+      "path": "native/vcrain/vcrain.rc",
+      "origin": "project: native/vcrain/vcrain.rc",
+      "original_sha256": null,
+      "export_sha256": "6607877d68373edab2258993e6db49aa67cea8137aaed7f498d78e5e10ef433f",
+      "bytes": 590
     },
     {
       "path": "native/vcrender/.gitignore",
@@ -4812,64 +5378,57 @@
       "path": "native/vcrender/README.md",
       "origin": "export-generated: native/vcrender/README.md",
       "original_sha256": null,
-      "export_sha256": "cdddabd930952d35ef06a7c882eaca08690bace42273a6ab464a56901de7e567",
-      "bytes": 5744
+      "export_sha256": "dd905b41fafe22148ff27ca0071ed18e84b8cdba7796cc885fc7ee665412abbb",
+      "bytes": 3044
     },
     {
       "path": "native/vcrender/REPRODUCIBILITY.json",
       "origin": "export-generated: native/vcrender/REPRODUCIBILITY.json",
       "original_sha256": null,
-      "export_sha256": "eee190148ccb9e1ffe808ccffc6673bc5c76d76942216c25d337ca69de213a79",
-      "bytes": 4858
+      "export_sha256": "1e798913d64098fb404f170fbcbcb6b4541bed6972d600f968a2306dc7eb2135",
+      "bytes": 646
     },
     {
       "path": "native/vcrender/build.py",
       "origin": "export-generated: native/vcrender/build.py",
       "original_sha256": null,
-      "export_sha256": "c0ad4701911eb71ac5b9e1f889dcd899f035660158861844a704193379ec2e0f",
-      "bytes": 4499
+      "export_sha256": "fed3360b7bcbb69b08c63e4377ce4e84b789c0e36626be4bea4ad55edba47d62",
+      "bytes": 4632
     },
     {
-      "path": "native/vcrender/defaults/VCRender.ini",
-      "origin": "steps/264-vcrender-physical-pool/src/VCRender.ini",
-      "original_sha256": "d67683ad4872958ad39c1d6dbe77adc8930cb370c20f97d6dd049ec967982c9c",
-      "export_sha256": "35af3cff66364dd312c6467400b56713ad8dcfefe7b97e7a4202b95be71597ee",
-      "bytes": 3576
+      "path": "native/vcrender/src/client/fg_cfg.h",
+      "origin": "project: native/vcrender/src/client/fg_cfg.h",
+      "original_sha256": null,
+      "export_sha256": "a3c9f3f5b45ad832adbdb1294b243c6ebff7d60618dd525a3ad1f6797c7ed81a",
+      "bytes": 2540
     },
     {
-      "path": "native/vcrender/defaults/dxvk.conf",
-      "origin": "research/codex-completeness-audit-2026-11-13/renderer-fix/package/dxvk.conf",
-      "original_sha256": "6c1de84974ffba7df6a9cf7476bf08907f2b91865a2f6a6bd3ee2edb64ebbeff",
-      "export_sha256": "6c1de84974ffba7df6a9cf7476bf08907f2b91865a2f6a6bd3ee2edb64ebbeff",
-      "bytes": 239
-    },
-    {
-      "path": "native/vcrender/defaults/global.ini",
-      "origin": "steps/256-vcrender-64bit-renderer/built/game/plugins/global.ini",
-      "original_sha256": "23131273ab91fb85bb3f1b67c86a90efda5e0d93cd161a8febc5ddeec7279a3a",
-      "export_sha256": "23131273ab91fb85bb3f1b67c86a90efda5e0d93cd161a8febc5ddeec7279a3a",
-      "bytes": 325
+      "path": "native/vcrender/src/client/up_cfg.h",
+      "origin": "project: native/vcrender/src/client/up_cfg.h",
+      "original_sha256": null,
+      "export_sha256": "83aadf6346285969b78a25599fdd7cd8a451468a39a2dc18cd0479ef45f649a7",
+      "bytes": 4670
     },
     {
       "path": "native/vcrender/src/client/vcr_budget.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_budget.cpp",
       "original_sha256": "490bc827ae4bab369f62f24ca217401427cf74cdd0681719472d166b55f28555",
-      "export_sha256": "f255f5dac66a8efa047c17ccf9976952e8d4a509364cf5067c2e6518a607151d",
-      "bytes": 11093
+      "export_sha256": "8d552d2146a97161164dac2a68a7d108e8bb962c89e8fed0287d4bd0ec3ad31d",
+      "bytes": 10678
     },
     {
       "path": "native/vcrender/src/client/vcr_channel.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_channel.cpp",
       "original_sha256": "d550268ab71c8bb5644c9536a9c2b81e24ae014f38d276682375eab3f21ba1c9",
-      "export_sha256": "9ce91bb9faf516e7fff5ea1aa1bdd628bd9446be6bf7d19b29a5bf604531bf44",
-      "bytes": 24666
+      "export_sha256": "b251e1eb403b89f5fc5dab7f00737ab6f10071308372c9cc46bbe2102608cb61",
+      "bytes": 24399
     },
     {
       "path": "native/vcrender/src/client/vcr_client.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_client.h",
       "original_sha256": "f8b940586638c4b4fce94902c13a48fd3feaa11582b93bf8e5e8d25cdbb6ca4e",
-      "export_sha256": "de28bf894fd6a246669d6e7a0cef7842e29e7b1222c035d2db0bc16347d5e9d1",
-      "bytes": 41355
+      "export_sha256": "5c0c81b040b0bb893b93cd0fcfc9bc5481e802257945956b6b287c4df0a568ca",
+      "bytes": 41572
     },
     {
       "path": "native/vcrender/src/client/vcr_d3d9.cpp",
@@ -4882,29 +5441,36 @@
       "path": "native/vcrender/src/client/vcr_device.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_device.cpp",
       "original_sha256": "3761d3fea7eb60ce6d7b6abd4d12b72f60d4f9ab5604a1333db2308e1a93eef3",
-      "export_sha256": "56377dab183e7c27b2ebb8fe80838d5214930a460d4a7dbfd025bc07f38aff3a",
-      "bytes": 87903
+      "export_sha256": "1e0a90d3a6939864d9cee8f426c54ddfa10e8f2a06506ac7de9454c589fd5335",
+      "bytes": 87318
     },
     {
       "path": "native/vcrender/src/client/vcr_dxgi.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_dxgi.cpp",
       "original_sha256": "fdb2f3c2d6abe797eb317bbab74dc18bc27f7b851117ebc9930e4ff16f0f3894",
-      "export_sha256": "fdb2f3c2d6abe797eb317bbab74dc18bc27f7b851117ebc9930e4ff16f0f3894",
-      "bytes": 15106
+      "export_sha256": "f9fae30a7b1c5204dccbbb8afad757133ae7eb732745b6a7244fc04b2171d189",
+      "bytes": 14161
+    },
+    {
+      "path": "native/vcrender/src/client/vcr_fgmenu.cpp",
+      "origin": "project: native/vcrender/src/client/vcr_fgmenu.cpp",
+      "original_sha256": null,
+      "export_sha256": "bb753b3784eae73659287876ba235fe1185e340f9bf2ba5532b89c1dd7f32b5c",
+      "bytes": 10919
     },
     {
       "path": "native/vcrender/src/client/vcr_interop.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_interop.cpp",
       "original_sha256": "52e5551d62a3fdfa9a449aed7f5feac7d11ec325fad4d1fd0997af1bf752abfe",
-      "export_sha256": "fe50ff943f11aa86853f1a4f14bf0efd3fb8688206c793ca3a97cbd9df12abac",
-      "bytes": 40093
+      "export_sha256": "4a509882d981ee356d4e81115074994c82c74b8362de8ed7463b73358b52915b",
+      "bytes": 39095
     },
     {
       "path": "native/vcrender/src/client/vcr_physpool.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_physpool.cpp",
       "original_sha256": "f440ea65fd360d07150248ca24222455ec2ee02ab638b66298ff26889faa95a4",
-      "export_sha256": "01baac8b77233e41f5a187437fbe65dd32a41a5365918cac56c281035ddf9dd9",
-      "bytes": 13419
+      "export_sha256": "f1e5b3988e70e46faa3998c4f732d2c5306ff132bc16e1f8314e5b0670315cd0",
+      "bytes": 13173
     },
     {
       "path": "native/vcrender/src/client/vcr_present.cpp",
@@ -4917,22 +5483,22 @@
       "path": "native/vcrender/src/client/vcr_resources.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_resources.cpp",
       "original_sha256": "d15af78333a0178ab87dd45f5534a0979b08c7629ae7734c1ee2477b04f9b903",
-      "export_sha256": "d15af78333a0178ab87dd45f5534a0979b08c7629ae7734c1ee2477b04f9b903",
-      "bytes": 38310
+      "export_sha256": "fdfcd19162b0e024cd112bac68e65613fb8a48a17a150beab16e236d66586ea6",
+      "bytes": 38042
     },
     {
       "path": "native/vcrender/src/client/vcr_streamdiag.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_streamdiag.cpp",
       "original_sha256": "0c1b8440fcccf7d7002c2b3f4689871fe6d34027e65d1986daf7819e067cd6b7",
-      "export_sha256": "3acb3e2dd3b22c288c0ba13b5d5443f0a6a14e955677ab735632da9604d75b23",
-      "bytes": 8210
+      "export_sha256": "dfb8dbe22f88de24536be8e4500a8a90df034b72a89181352978ea7d41ea7a40",
+      "bytes": 7970
     },
     {
       "path": "native/vcrender/src/client/vcr_util.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/client/vcr_util.cpp",
       "original_sha256": "27131062739cf913496ff7dc3934b3e71cb0752b733155e63223845633750a12",
-      "export_sha256": "27131062739cf913496ff7dc3934b3e71cb0752b733155e63223845633750a12",
-      "bytes": 8483
+      "export_sha256": "bb33f5fc76d8faa1ff6c640dc91e24e978097df13daabf9b4db055652150fdd0",
+      "bytes": 10311
     },
     {
       "path": "native/vcrender/src/client/vcr_window.cpp",
@@ -4945,8 +5511,8 @@
       "path": "native/vcrender/src/server/vcr_host.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/server/vcr_host.cpp",
       "original_sha256": "fe1b541236a5c5dd6a24c08f865a7b1d0c1b1ea788722caf46dd2babe9786576",
-      "export_sha256": "f2779ad2a11cd73f139ce74fb6929a347541b45e43de3412837bf73d4a189660",
-      "bytes": 71125
+      "export_sha256": "cb8accc1e4cf98913802e806163c1bfc21297c301c75c23107cc833b4b35ee0a",
+      "bytes": 69580
     },
     {
       "path": "native/vcrender/src/server/vcr_host_vk.cpp",
@@ -4966,8 +5532,8 @@
       "path": "native/vcrender/src/shared/vcr_maps.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/shared/vcr_maps.h",
       "original_sha256": "3d2fdf84d87507769d8a39e13ecddf697a363fa9f64f1a2f033743c83945d88f",
-      "export_sha256": "3d2fdf84d87507769d8a39e13ecddf697a363fa9f64f1a2f033743c83945d88f",
-      "bytes": 4082
+      "export_sha256": "aa9136e24b5cae8488125e8ccc6284c47e280393733b37fc633350374eda6747",
+      "bytes": 3866
     },
     {
       "path": "native/vcrender/src/shared/vcr_proto.h",
@@ -5278,6 +5844,13 @@
       "bytes": 6145
     },
     {
+      "path": "native/vcrender/src/upscale/feed_fg.h",
+      "origin": "project: native/vcrender/src/upscale/feed_fg.h",
+      "original_sha256": null,
+      "export_sha256": "017c226c50c46cbbade7456dd6759fca2e86dd0a44a3c4c5c04cd1aafdb2d1b7",
+      "bytes": 9356
+    },
+    {
       "path": "native/vcrender/src/upscale/feed_ipc.h",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/upscale/feed_ipc.h",
       "original_sha256": "db1f9d62d1ad392016a9b083ebfa474e2a702f2f5f73665b794799b44540a260",
@@ -5295,8 +5868,8 @@
       "path": "native/vcrender/src/upscale/vc_upscale_server.cpp",
       "origin": "research/codex-review-fixes-2026-11-13/renderer/src/upscale/vc_upscale_server.cpp",
       "original_sha256": "2c4350eede5e22ca37fa2214d8b2567f4a8fa5c55060ed65b2201f37425d723c",
-      "export_sha256": "3f388eaf6257170b40ea3f7507966544b31e11694ae19397f885705277dc742e",
-      "bytes": 81776
+      "export_sha256": "dc8f0ac04a34a6565d17a2dafe29358500a3f5a688a3a9682bc2e1fc79c4f2db",
+      "bytes": 80939
     },
     {
       "path": "native/vcrender/src/upscale/vc_upscale_server.h",
@@ -5353,6 +5926,20 @@
       "original_sha256": "49e7a26fd91baef760a9adf9cffd000cbd8d059c7558b05283ef3e3b9d366b6d",
       "export_sha256": "49e7a26fd91baef760a9adf9cffd000cbd8d059c7558b05283ef3e3b9d366b6d",
       "bytes": 1461
+    },
+    {
+      "path": "native/vcrender/tests/fg_cfg_test.cpp",
+      "origin": "project: native/vcrender/tests/fg_cfg_test.cpp",
+      "original_sha256": null,
+      "export_sha256": "e0d07beaf10ac8754b66af05d490b33bc8f38a9f177e3866b8ae6d94c7a56c5c",
+      "bytes": 2787
+    },
+    {
+      "path": "native/vcrender/tests/fg_host_test.cpp",
+      "origin": "project: native/vcrender/tests/fg_host_test.cpp",
+      "original_sha256": null,
+      "export_sha256": "9db7d5228ab5b613b645e67a717b07b16c483ba8ff98544a46a244c2e7df1d1e",
+      "bytes": 17574
     },
     {
       "path": "native/vcrender/tests/latency_test.cpp",
@@ -5439,6 +6026,20 @@
       "bytes": 8761
     },
     {
+      "path": "native/vcrender/tests/up_cfg_test.cpp",
+      "origin": "project: native/vcrender/tests/up_cfg_test.cpp",
+      "original_sha256": null,
+      "export_sha256": "4c936127de308fa9892a2d626728780752fefb86dd84add6fe0cf119a4acf974",
+      "bytes": 5314
+    },
+    {
+      "path": "native/vcrender/tests/upscale_off_test.cpp",
+      "origin": "project: native/vcrender/tests/upscale_off_test.cpp",
+      "original_sha256": null,
+      "export_sha256": "5f32ee3a7d8a462403628cb96d95d220f5659fc5faa49718c53c73de8f9cc18f",
+      "bytes": 5877
+    },
+    {
       "path": "native/vcrender/tests/vcr_perf.cpp",
       "origin": "research/codex-completeness-audit-2026-11-13/renderer-fix/tests/vcr_perf.cpp",
       "original_sha256": "feece6a41b0b3aab04c5e1840e17256898517046c79b74072246c5675a626ffe",
@@ -5460,32 +6061,102 @@
       "bytes": 34523
     },
     {
+      "path": "native/vcsh_loader/ds5data.h",
+      "origin": "project: native/vcsh_loader/ds5data.h",
+      "original_sha256": null,
+      "export_sha256": "9ae285ec4dc7372c1c1390d10199e0a74fd0035a27273b9689f20162983ecb55",
+      "bytes": 6609
+    },
+    {
+      "path": "native/vcsh_loader/ds5dev.h",
+      "origin": "project: native/vcsh_loader/ds5dev.h",
+      "original_sha256": null,
+      "export_sha256": "7d457988d408a7b9d8033e270f46833bae43cdf7a688784bf44efe6b5159a245",
+      "bytes": 16192
+    },
+    {
       "path": "native/vcsh_loader/ds5extra.h",
       "origin": "steps/220-native-startup-locks/src/ds5extra.h",
       "original_sha256": "00d2bf8e66f7cd7a9da58f293234a36cbb3a2c738635952a23907c13cb284b8f",
-      "export_sha256": "a46ef835c93c429f7a0d2ae8c41f23dc5d43fac32b2283a09c4edfd79488d72f",
-      "bytes": 18600
+      "export_sha256": "4ed7cb5626e4247f1494c9e5192f715f00be4a0e297ebd1504a4c96d3fdf472f",
+      "bytes": 17320
+    },
+    {
+      "path": "native/vcsh_loader/ds5game.h",
+      "origin": "project: native/vcsh_loader/ds5game.h",
+      "original_sha256": null,
+      "export_sha256": "58033492e97c65b83f2f8c69ca10350cc36f5480a4ce56583977336819cdb32a",
+      "bytes": 39599
+    },
+    {
+      "path": "native/vcsh_loader/ds5mix.h",
+      "origin": "project: native/vcsh_loader/ds5mix.h",
+      "original_sha256": null,
+      "export_sha256": "b276d8b30bc5701f6c16816d3bca83ace26bada735881da04b7adf364cbeef17",
+      "bytes": 9042
+    },
+    {
+      "path": "native/vcsh_loader/ds5rpf.h",
+      "origin": "project: native/vcsh_loader/ds5rpf.h",
+      "original_sha256": null,
+      "export_sha256": "42777db2f53685440ba16fd6b10cb5bb2b674c00d9a6ea17d06624d4f1343f40",
+      "bytes": 3492
     },
     {
       "path": "native/vcsh_loader/menusync.h",
       "origin": "steps/220-native-startup-locks/src/menusync.h",
       "original_sha256": "e145fe31d2cfb68e37267c7ff49f4b37b548b255ea84841f6374bc2fc6f2c48d",
-      "export_sha256": "279db752ff7228d63dab0df7719854dfb8784d14fd116986e993747bf6eee13e",
-      "bytes": 6414
+      "export_sha256": "05e871d65d4cf01cb329b0ee4706eb013c3448cf5e85d1113a4fb2da67366be2",
+      "bytes": 6362
     },
     {
       "path": "native/vcsh_loader/vcsh_loader.c",
       "origin": "steps/220-native-startup-locks/src/vcsh_loader.c",
       "original_sha256": "2c25e6e0aa97c587084fd8c8aa98747c0281c312353441f2982ca6fd6ab3c49b",
-      "export_sha256": "72b04960ea1c75afe494dca1d6568007cf6a549ef5fc5f1a2b4eb7e6dee4907c",
-      "bytes": 6257
+      "export_sha256": "de5e5c21452f0aa239c0f12e7a9f7f02fd9cb27f806afa5acbf15c72cd62eafc",
+      "bytes": 3902
     },
     {
       "path": "native/vcsh_loader/vpad.h",
       "origin": "steps/220-native-startup-locks/src/vpad.h",
       "original_sha256": "5a1cc1021b0d13cf3d3ac9e7161f8a6d3b4d16550392422d2b976d706a7fd980",
-      "export_sha256": "a30c1812ef595505c59db5fad2cc40861c5b8d6df628ecd38401cfbbb5c27732",
-      "bytes": 8112
+      "export_sha256": "6e4e4ba54378ef0a0516bdedbf490311d34a2725842501bc6560e227f00fea95",
+      "bytes": 8116
+    },
+    {
+      "path": "native/vcthunder/README.md",
+      "origin": "project: native/vcthunder/README.md",
+      "original_sha256": null,
+      "export_sha256": "306bc451db734a195b81a7bfaeaef49d0284ff01f910255502bb3ffc423cfe4b",
+      "bytes": 4703
+    },
+    {
+      "path": "native/vcthunder/seh.inc",
+      "origin": "project: native/vcthunder/seh.inc",
+      "original_sha256": null,
+      "export_sha256": "3e5913229a420dac7ca523a47b87e59cb7f8727c59c2dc7813072a6f4e84a1d0",
+      "bytes": 3619
+    },
+    {
+      "path": "native/vcthunder/thunder_patches.py",
+      "origin": "project: native/vcthunder/thunder_patches.py",
+      "original_sha256": null,
+      "export_sha256": "c019e3cc6ec8b43036858183a555c7bee00dda399f741443e519c7368a4fb367",
+      "bytes": 6013
+    },
+    {
+      "path": "native/vcthunder/thunder_settings.h",
+      "origin": "project: native/vcthunder/thunder_settings.h",
+      "original_sha256": null,
+      "export_sha256": "02e5112b55d405e2fc017f552eb6ccc98bd5998a7f497fb316d7b656b3092dc7",
+      "bytes": 5336
+    },
+    {
+      "path": "native/vcthunder/vcthunder_glue.h",
+      "origin": "project: native/vcthunder/vcthunder_glue.h",
+      "original_sha256": null,
+      "export_sha256": "8a6cbdefbdd518c9579732a49cc31053cdcb59c567ed3c48246ab20e8bc77d2f",
+      "bytes": 5722
     },
     {
       "path": "requirements.txt",
@@ -5498,267 +6169,267 @@
       "path": "scripts/AVERY.scasm",
       "origin": "project/sources/scripts-live/AVERY.scasm",
       "original_sha256": "e80d7df5e51b9bb63c833a72d143840b66fdf52923da0ece0018867eccea343c",
-      "export_sha256": "e80d7df5e51b9bb63c833a72d143840b66fdf52923da0ece0018867eccea343c",
-      "bytes": 848640
+      "export_sha256": "a5141e285bbf849169ca3a52badea7eaa5d3e878e30cf5bac1339e9c0014992d",
+      "bytes": 826139
     },
     {
       "path": "scripts/Adrenaline.scasm",
       "origin": "project/sources/scripts-live/Adrenaline.scasm",
       "original_sha256": "b0b78e1f8c42fcd6ba995b0fc2c7347430579e1a7ffd78952830e638e66fe5d2",
-      "export_sha256": "b0b78e1f8c42fcd6ba995b0fc2c7347430579e1a7ffd78952830e638e66fe5d2",
-      "bytes": 39468
+      "export_sha256": "170c79128af4d2ba75c1de7c502fa019c0c3f3343665a36efa6fa52cde91cc6d",
+      "bytes": 39453
     },
     {
       "path": "scripts/BIKE.scasm",
       "origin": "project/sources/scripts-live/BIKE.scasm",
       "original_sha256": "503460021b1c6ab643e604309e45a8c378bb9f9d83661e91f9ac33a274f52dad",
-      "export_sha256": "503460021b1c6ab643e604309e45a8c378bb9f9d83661e91f9ac33a274f52dad",
-      "bytes": 869592
+      "export_sha256": "e703589023f82cf472f19721103023b5bcfda71d8260b97645db70cf8dcf0f79",
+      "bytes": 841032
     },
     {
       "path": "scripts/COKERUN.scasm",
       "origin": "project/sources/scripts-live/COKERUN.scasm",
       "original_sha256": "da5f2a7e376d5780ddbd39d3574d7a843099dfd2ac5d8b6ee6c920f93940c2e3",
-      "export_sha256": "da5f2a7e376d5780ddbd39d3574d7a843099dfd2ac5d8b6ee6c920f93940c2e3",
-      "bytes": 182009
+      "export_sha256": "5a8604555200241da59d99b47ae6b85e8a433231363e6781bb16a34cdc5b8650",
+      "bytes": 131491
     },
     {
       "path": "scripts/CORTEZ.scasm",
       "origin": "project/sources/scripts-live/CORTEZ.scasm",
       "original_sha256": "ab3240d5742ec0b858366458dbe6e3dec22f718dfd6534fd5b8504937da33a66",
-      "export_sha256": "ab3240d5742ec0b858366458dbe6e3dec22f718dfd6534fd5b8504937da33a66",
-      "bytes": 1324487
+      "export_sha256": "84bdb590f7794df24300f3a48b1b5985ac978b0dead29cf9d33c028990e19341",
+      "bytes": 1295751
     },
     {
       "path": "scripts/COUNT.scasm",
       "origin": "project/sources/scripts-live/COUNT.scasm",
       "original_sha256": "4842e04051899ff91814e916e52aff8be3a3664ae36c32f5fcdc78790aefc477",
-      "export_sha256": "4842e04051899ff91814e916e52aff8be3a3664ae36c32f5fcdc78790aefc477",
-      "bytes": 1110743
+      "export_sha256": "950a0af7f84951c29a22930ecd65770b8068c584f92402a0ca01b186f7a83fb9",
+      "bytes": 1094058
     },
     {
       "path": "scripts/CUBAN.scasm",
       "origin": "project/sources/scripts-live/CUBAN.scasm",
       "original_sha256": "3271ffb661965a0245502b0b373acd29f08d67294d55409c16eb1e18c001faaa",
-      "export_sha256": "3271ffb661965a0245502b0b373acd29f08d67294d55409c16eb1e18c001faaa",
-      "bytes": 1112704
+      "export_sha256": "efd8f99ac7f859021738efa9be315b74ec932ab8ed1c01bc58d5eb2bc4c6e80b",
+      "bytes": 1084056
     },
     {
       "path": "scripts/DIAZ.scasm",
       "origin": "project/sources/scripts-live/DIAZ.scasm",
       "original_sha256": "454fb12dd76625bbee9cffd8902d4b735aa44309f2ff8a13eda0ccf20b2fbaf7",
-      "export_sha256": "454fb12dd76625bbee9cffd8902d4b735aa44309f2ff8a13eda0ccf20b2fbaf7",
-      "bytes": 1339365
+      "export_sha256": "b274faddd2af59f3e29657f80a4680d8f8b96799aedf882fe503a576dbab7c91",
+      "bytes": 1310541
     },
     {
       "path": "scripts/HAITI.scasm",
       "origin": "project/sources/scripts-live/HAITI.scasm",
       "original_sha256": "42d4db44cd66c07d89cb49ba68a875ba984027c9a4bd8886db24132b29dcafac",
-      "export_sha256": "42d4db44cd66c07d89cb49ba68a875ba984027c9a4bd8886db24132b29dcafac",
-      "bytes": 802027
+      "export_sha256": "10d25f8d428484b98dded5b62371845385397687daa52f85783b8836e9c3404d",
+      "bytes": 773467
     },
     {
       "path": "scripts/ICECREAM.scasm",
       "origin": "project/sources/scripts-live/ICECREAM.scasm",
       "original_sha256": "75cc8c1483c40101b579253ffcee7cfe9dce5f6567f5e70d90b860a0966941a1",
-      "export_sha256": "75cc8c1483c40101b579253ffcee7cfe9dce5f6567f5e70d90b860a0966941a1",
-      "bytes": 170221
+      "export_sha256": "fc2d7d58befcab1bfe04aced7cae22032acf33a472168210b3385a6743a030ee",
+      "bytes": 119791
     },
     {
       "path": "scripts/KAUFMAN.scasm",
       "origin": "project/sources/scripts-live/KAUFMAN.scasm",
       "original_sha256": "c89c74149fdf81b882c14202a55aa899afc0c00f5b55091a609f063cc3836fee",
-      "export_sha256": "c89c74149fdf81b882c14202a55aa899afc0c00f5b55091a609f063cc3836fee",
-      "bytes": 326687
+      "export_sha256": "e7cfe2d4ff625e232482b4f4a1224985002993be7b96ebbfda123aecb40a7e37",
+      "bytes": 261770
     },
     {
       "path": "scripts/LAWYER.scasm",
       "origin": "project/sources/scripts-live/LAWYER.scasm",
       "original_sha256": "3c6a0b6043b893c73b7cc70372c23a5accbe1f0f2d1c04af82e796d0c70aca0e",
-      "export_sha256": "3c6a0b6043b893c73b7cc70372c23a5accbe1f0f2d1c04af82e796d0c70aca0e",
-      "bytes": 971190
+      "export_sha256": "1d21de19c5aac7e2c1e95f23efafeb772760140456e93166312df66358d58cb8",
+      "bytes": 956386
     },
     {
       "path": "scripts/MALIBU.scasm",
       "origin": "project/sources/scripts-live/MALIBU.scasm",
       "original_sha256": "2fbcf4bbfd69afa0e4f4cf0826e031b0c26cf28a2bd2d19f1570c3726b0d3175",
-      "export_sha256": "2fbcf4bbfd69afa0e4f4cf0826e031b0c26cf28a2bd2d19f1570c3726b0d3175",
-      "bytes": 1350824
+      "export_sha256": "363b39b69788a2b10cddcdcb2a8fcd1fd2f7923bb86734bd177e215ddab4363f",
+      "bytes": 1321465
     },
     {
       "path": "scripts/PHIL.scasm",
       "origin": "project/sources/scripts-live/PHIL.scasm",
       "original_sha256": "fa5f9e799a56e24fc5fb56cf15036bc69f258886a52ae5e55e6739e4ce61fee8",
-      "export_sha256": "fa5f9e799a56e24fc5fb56cf15036bc69f258886a52ae5e55e6739e4ce61fee8",
-      "bytes": 725555
+      "export_sha256": "9ed0e0c28b73f0589b3b073e094102ff725fd33284bd21b38748f54d7bd92199",
+      "bytes": 697068
     },
     {
       "path": "scripts/PRON.scasm",
       "origin": "project/sources/scripts-live/PRON.scasm",
       "original_sha256": "77e536fa83dc416f71ef734eaed9b1575d3de8d879d62f096519df29abb39573",
-      "export_sha256": "77e536fa83dc416f71ef734eaed9b1575d3de8d879d62f096519df29abb39573",
-      "bytes": 1006898
+      "export_sha256": "c55ad87da36092428a233d525843d8f2d7ef50be8a9a4e99b396f7ee7e723f43",
+      "bytes": 978235
     },
     {
       "path": "scripts/PROTECT.scasm",
       "origin": "project/sources/scripts-live/PROTECT.scasm",
       "original_sha256": "cba64f90a60db6297e9979aa908d3d1e7e29fab29bc60fb3a8197b980efe36a6",
-      "export_sha256": "cba64f90a60db6297e9979aa908d3d1e7e29fab29bc60fb3a8197b980efe36a6",
-      "bytes": 948690
+      "export_sha256": "954169ac600014be5940a79017ecea812ba6e4697cf2f06b2f4219c421adc271",
+      "bytes": 883773
     },
     {
       "path": "scripts/README.md",
       "origin": "export-generated: scripts/README.md",
       "original_sha256": null,
-      "export_sha256": "3e287706654f7b8b224f8bdc74035f29ca29776c07f0cb077fea97e1233a5fea",
-      "bytes": 8112
+      "export_sha256": "97cb69653f7940e36ceccfe9014baaf16875a66951cc823a88091f0542adf141",
+      "bytes": 2584
     },
     {
       "path": "scripts/ROCK.scasm",
       "origin": "project/sources/scripts-live/ROCK.scasm",
       "original_sha256": "b2c55544be1ea7cab1a2fad98bd41de38a1152ad223ad151afb20b17f179807f",
-      "export_sha256": "b2c55544be1ea7cab1a2fad98bd41de38a1152ad223ad151afb20b17f179807f",
-      "bytes": 740665
+      "export_sha256": "9f62b39b9dcdbfad299691824519c255dabacbfc9e542532d6d30465e23e861e",
+      "bytes": 712105
     },
     {
       "path": "scripts/STRIP.scasm",
       "origin": "project/sources/scripts-live/STRIP.scasm",
       "original_sha256": "321b1e881acd5725f00f8202a1e1a089927035d66625c0deda922ec7e9802af7",
-      "export_sha256": "321b1e881acd5725f00f8202a1e1a089927035d66625c0deda922ec7e9802af7",
-      "bytes": 478430
+      "export_sha256": "47c021942a7a1029cfe2971d8cb9d944e72bd36eb2ec5e288641123f90d7b587",
+      "bytes": 394588
     },
     {
       "path": "scripts/WORLD.scasm",
       "origin": "project/sources/scripts-live/WORLD.scasm",
       "original_sha256": "adba8013611f123fcf139d3632d877ce52ce9e87dbfaa81b6f81b2a2c2d034a3",
-      "export_sha256": "adba8013611f123fcf139d3632d877ce52ce9e87dbfaa81b6f81b2a2c2d034a3",
-      "bytes": 318786
+      "export_sha256": "e82317c82817aa058d8c02275a08d0123645df55b89c60c0243bc788e7c72c86",
+      "bytes": 304533
     },
     {
       "path": "scripts/ambstreams.scasm",
       "origin": "project/sources/scripts-live/ambstreams.scasm",
       "original_sha256": "c4c421c5f65ac811b110e0512d3e8e108541d38f84f1fd9639c2aab4e200005d",
-      "export_sha256": "067fc6c81c2a74fc289bb7e62e6446c512bbdef3b71fe8c1321fa7f7c6bce21e",
-      "bytes": 324745
+      "export_sha256": "0a0d4396aa4ef6e78bc873074c5478972b50508a20edfa756c40a17611499056",
+      "bytes": 324298
     },
     {
       "path": "scripts/ambulance.scasm",
       "origin": "project/sources/scripts-live/ambulance.scasm",
       "original_sha256": "9799c12f38c00b91b1453bcfadfbc4cd1a4f11a3a9567eed7732a9a8846ee9d1",
-      "export_sha256": "9799c12f38c00b91b1453bcfadfbc4cd1a4f11a3a9567eed7732a9a8846ee9d1",
-      "bytes": 236862
+      "export_sha256": "632fa526faab2bb31846d4d7aa905b07dfd9a0bd6422c5591f1e2acdeed1165f",
+      "bytes": 216831
     },
     {
       "path": "scripts/bloodring.scasm",
       "origin": "project/sources/scripts-live/bloodring.scasm",
       "original_sha256": "b4139eaf2124464834ef5b0e2171c65f74821934e67ec9dcb818159c77b1b734",
-      "export_sha256": "b4139eaf2124464834ef5b0e2171c65f74821934e67ec9dcb818159c77b1b734",
-      "bytes": 373980
+      "export_sha256": "4143b7318f30bf7ef2f261fe6d969b1671495d9c22f682e4b93fcfa2c6ed95aa",
+      "bytes": 358000
     },
     {
       "path": "scripts/bmx.scasm",
       "origin": "project/sources/scripts-live/bmx.scasm",
       "original_sha256": "3e474ce32f2c03e4975080575f5b2953d199e3aefba65a66ab5193b5b027d90e",
-      "export_sha256": "3e474ce32f2c03e4975080575f5b2953d199e3aefba65a66ab5193b5b027d90e",
-      "bytes": 223238
+      "export_sha256": "2e586cf0853b67f9e3fbcc0004a3930375b7a86988c73ac0a5d8bcea4805356c",
+      "bytes": 207331
     },
     {
       "path": "scripts/bribestar_wanted.scasm",
       "origin": "project/sources/scripts-live/bribestar_wanted.scasm",
       "original_sha256": "9c1d401c887f5fb89f6da0e86485285e4716818fb093d97fd1198a807dc1d088",
-      "export_sha256": "9c1d401c887f5fb89f6da0e86485285e4716818fb093d97fd1198a807dc1d088",
-      "bytes": 60977
+      "export_sha256": "dbe2ba9e394b3dbbb720836d748cc574b33eaa8c812e403dd8223a074de27e16",
+      "bytes": 58268
     },
     {
       "path": "scripts/business_sale.scasm",
       "origin": "project/sources/scripts-live/business_sale.scasm",
       "original_sha256": "42fc6ede714b7a5f9cf3282fbc85eecbb8b97bd8ec25ee522ded00ec6dc0b2b2",
-      "export_sha256": "42fc6ede714b7a5f9cf3282fbc85eecbb8b97bd8ec25ee522ded00ec6dc0b2b2",
-      "bytes": 763777
+      "export_sha256": "b279ef7cf3373e65168e44834b8f80e60fc9220ef070b83a63c6699011f5a8c8",
+      "bytes": 711513
     },
     {
       "path": "scripts/cheats.scasm",
       "origin": "project/sources/scripts-live/cheats.scasm",
       "original_sha256": "1e3f84ca44e25612aa24fb01e05b6d9426790c1dda4c34212ebd2aecde9c691d",
-      "export_sha256": "1e3f84ca44e25612aa24fb01e05b6d9426790c1dda4c34212ebd2aecde9c691d",
-      "bytes": 296537
+      "export_sha256": "0c991fb1028724156bdf225928164c3936c18ba8a6282145b25314c2639dd64e",
+      "bytes": 296522
     },
     {
       "path": "scripts/conecrazy.scasm",
       "origin": "project/sources/scripts-live/conecrazy.scasm",
       "original_sha256": "cab704597c87e852b9df1f96ffe9e692f9260421f59c9d6212e31f1ce7a2ba01",
-      "export_sha256": "cab704597c87e852b9df1f96ffe9e692f9260421f59c9d6212e31f1ce7a2ba01",
-      "bytes": 150215
+      "export_sha256": "02b55535df7cc63131c8763e5fb4025588527ca8e66d0887793a89ee602a07e8",
+      "bytes": 134235
     },
     {
       "path": "scripts/developer_mode.scasm",
       "origin": "project/sources/scripts-live/developer_mode.scasm",
       "original_sha256": "c044511ea9861bc9a65ac14c294de3d054cdf487c0c84c32e6d77d9d7d2f94a3",
-      "export_sha256": "c044511ea9861bc9a65ac14c294de3d054cdf487c0c84c32e6d77d9d7d2f94a3",
-      "bytes": 4902
+      "export_sha256": "50bd4c79744d22e1b718aa12941fa0541b64bce5f880a06a4816fa00c2922bb8",
+      "bytes": 4887
     },
     {
       "path": "scripts/firetruck.scasm",
       "origin": "project/sources/scripts-live/firetruck.scasm",
       "original_sha256": "988d52047130639f5582c531b2c1ffeff53b7e7732d2f53e8a4b1f78ebf489cc",
-      "export_sha256": "988d52047130639f5582c531b2c1ffeff53b7e7732d2f53e8a4b1f78ebf489cc",
-      "bytes": 123773
+      "export_sha256": "567e4952fb60f99e3e3c638abb4260cb5bc6aa19e485dcebd927abde978ec9c8",
+      "bytes": 123717
     },
     {
       "path": "scripts/flash_radar.scasm",
       "origin": "project/sources/scripts-live/flash_radar.scasm",
       "original_sha256": "b1c59898a82381837899bcce2a85e34cc3e2a9306d0b6f25f0919ef0b54d0d79",
-      "export_sha256": "b1c59898a82381837899bcce2a85e34cc3e2a9306d0b6f25f0919ef0b54d0d79",
-      "bytes": 1482
+      "export_sha256": "0ee4bf79ef5904c50da4f9775992ae999cd9e43490ae5e7708c54afc6f392569",
+      "bytes": 1467
     },
     {
       "path": "scripts/heli.scasm",
       "origin": "project/sources/scripts-live/heli.scasm",
       "original_sha256": "658927b38679f63609d3e510af9da9c67702e9f429cfc2093f0ccff63710ef82",
-      "export_sha256": "658927b38679f63609d3e510af9da9c67702e9f429cfc2093f0ccff63710ef82",
-      "bytes": 108621
+      "export_sha256": "269a3f7abcde5e8a6ae26c4f89f981233b7625923a79ca35885f951af68d4f26",
+      "bytes": 92729
     },
     {
       "path": "scripts/intro.scasm",
       "origin": "project/sources/scripts-live/intro.scasm",
       "original_sha256": "be91e2f0e01b728f58e221f619f8e5cd87dc5e8f6f549ff1d4f48475325c7b4d",
-      "export_sha256": "be91e2f0e01b728f58e221f619f8e5cd87dc5e8f6f549ff1d4f48475325c7b4d",
-      "bytes": 579887
+      "export_sha256": "cc0a416d88c822ea6f409dcc99c0be80aeadd22b313e6e3680e0efff7e154dc8",
+      "bytes": 527653
     },
     {
       "path": "scripts/kickstart.scasm",
       "origin": "project/sources/scripts-live/kickstart.scasm",
       "original_sha256": "8143de9e9570a2a8e15457518861b2801386a56d467b71c1bb4bbf672acd75f1",
-      "export_sha256": "8143de9e9570a2a8e15457518861b2801386a56d467b71c1bb4bbf672acd75f1",
-      "bytes": 289956
+      "export_sha256": "4133700cbdb6303d74d547075c7d4e92c3bca2bbcef9a8e02a613ec254d91295",
+      "bytes": 271722
     },
     {
       "path": "scripts/loader_script.scasm",
       "origin": "project/sources/scripts-live/loader_script.scasm",
       "original_sha256": "0c9a2f6cf94649b259393137bda1850ed09601c55c1292ba2f304a80ad9c43f8",
-      "export_sha256": "0c9a2f6cf94649b259393137bda1850ed09601c55c1292ba2f304a80ad9c43f8",
-      "bytes": 4232
+      "export_sha256": "22bdfa60081045b373ee02fedff89bf9af42a866c2939179d5da973cdf06db7a",
+      "bytes": 4217
     },
     {
       "path": "scripts/main.scasm",
       "origin": "project/sources/scripts-live/main.scasm",
       "original_sha256": "4ec4d107e026e7e21f686dfbc9cbcca4ae976472c87369294d49fda5b1058d20",
-      "export_sha256": "4ec4d107e026e7e21f686dfbc9cbcca4ae976472c87369294d49fda5b1058d20",
-      "bytes": 117657
+      "export_sha256": "254f1d26c6da1e7b6c08f06ec93ac1ca437d25fa8ef34a4b79df7fb199c0606c",
+      "bytes": 117578
     },
     {
       "path": "scripts/manifest.json",
       "origin": "export-generated: scripts/manifest.json",
       "original_sha256": null,
-      "export_sha256": "1536d8bf662e409619851e8a577172d38d2afd25edcc48b67ac77fbc5ed5ddcb",
-      "bytes": 1480084
+      "export_sha256": "9c13be03ac68f973ceb53d10d993e3b0242a11f9ffaaa55bd5fb2eadcbaf2ce5",
+      "bytes": 1480190
     },
     {
       "path": "scripts/map_bounds.scasm",
       "origin": "project/sources/scripts-live/map_bounds.scasm",
       "original_sha256": "76a5b7517cce8ce7b72d97c77299ac9e2dfd15c52e2fc6cbe021645e8d7043dd",
-      "export_sha256": "76a5b7517cce8ce7b72d97c77299ac9e2dfd15c52e2fc6cbe021645e8d7043dd",
-      "bytes": 33995
+      "export_sha256": "6f2a1711540fae38db148a6cdfd35ddcaa3805e3e5b2b88124c4987aac1faaa9",
+      "bytes": 33980
     },
     {
       "path": "scripts/members.txt",
@@ -5778,22 +6449,22 @@
       "path": "scripts/mob_phone.scasm",
       "origin": "project/sources/scripts-live/mob_phone.scasm",
       "original_sha256": "aaa9bc8382668cf923823f597396f3f91c8cfbe661332566755b0cd247cdc193",
-      "export_sha256": "aaa9bc8382668cf923823f597396f3f91c8cfbe661332566755b0cd247cdc193",
-      "bytes": 158187
+      "export_sha256": "5652bcf6f6970b95cc062f94f2881c27541a9cc6c88a7de6d1011b0fb9030b39",
+      "bytes": 157740
     },
     {
       "path": "scripts/ovalring.scasm",
       "origin": "project/sources/scripts-live/ovalring.scasm",
       "original_sha256": "37f6d59947bd23ef19ee6e2b2c3c092ad9eb4115c10bd19ab71ddbb18e323072",
-      "export_sha256": "37f6d59947bd23ef19ee6e2b2c3c092ad9eb4115c10bd19ab71ddbb18e323072",
-      "bytes": 355750
+      "export_sha256": "781d39b9eeb2b9e53567d1dd6733588770f5a52958d65366abc4c1163cd71576",
+      "bytes": 355735
     },
     {
       "path": "scripts/packages.scasm",
       "origin": "project/sources/scripts-live/packages.scasm",
       "original_sha256": "c1b73ffa0169c252f88160a3a5913b0ae6e98c4f68c8d5928ab23dc393afdf6a",
-      "export_sha256": "c1b73ffa0169c252f88160a3a5913b0ae6e98c4f68c8d5928ab23dc393afdf6a",
-      "bytes": 28346
+      "export_sha256": "6f713ee04ebbcede47233e293518a7e0b8ef9d7608c9b8216288846e1d1ba2ec",
+      "bytes": 28315
     },
     {
       "path": "scripts/parachute_ai.scasm",
@@ -5806,36 +6477,36 @@
       "path": "scripts/parachute_player.scasm",
       "origin": "project/sources/scripts-live/parachute_player.scasm",
       "original_sha256": "5399485077174b2d0ccc36a18658f778794ca1a5adb89ee0b1efb883c35df095",
-      "export_sha256": "5399485077174b2d0ccc36a18658f778794ca1a5adb89ee0b1efb883c35df095",
-      "bytes": 141270
+      "export_sha256": "1fdfc9388031daaf4341052aa0f77184b73ebfb3b0b793bf54bb1701d84fd4a8",
+      "bytes": 141251
     },
     {
       "path": "scripts/parachutelauncher.scasm",
       "origin": "project/sources/scripts-live/parachutelauncher.scasm",
       "original_sha256": "8fcb1da120d358fb345f2dec0dac10c3d095dcf88298ee12326977ea27008023",
-      "export_sha256": "8fcb1da120d358fb345f2dec0dac10c3d095dcf88298ee12326977ea27008023",
-      "bytes": 38842
+      "export_sha256": "85b7de049b4cb8aa862057d0291b560e7c90fec22d85606245f367a7e408bae1",
+      "bytes": 38747
     },
     {
       "path": "scripts/pcj.scasm",
       "origin": "project/sources/scripts-live/pcj.scasm",
       "original_sha256": "71dad66c4e0a4c53b9f1c7ce55b37b566bacfd22e26905df04ca646c2163943e",
-      "export_sha256": "71dad66c4e0a4c53b9f1c7ce55b37b566bacfd22e26905df04ca646c2163943e",
-      "bytes": 150752
+      "export_sha256": "e2a576d1a29e363f88e3bd35edbaba29b8d1b2ec7e99fa876a5f50f18defd55a",
+      "bytes": 134860
     },
     {
       "path": "scripts/pickups.scasm",
       "origin": "project/sources/scripts-live/pickups.scasm",
       "original_sha256": "e1c6cef872a8c8ef1f3a2227274ddbf4db4e2339e1edaf48ebb82099ce55709b",
-      "export_sha256": "e1c6cef872a8c8ef1f3a2227274ddbf4db4e2339e1edaf48ebb82099ce55709b",
-      "bytes": 71216
+      "export_sha256": "f1153ff67ffdc01a1b8150ad928be25cd72f6844a3f611bcea0c552bdf7a8050",
+      "bytes": 71186
     },
     {
       "path": "scripts/pizza.scasm",
       "origin": "project/sources/scripts-live/pizza.scasm",
       "original_sha256": "7c517dabc01670ac7b6af1a3d0c1d2f7dccc2c2fa39c50f1f152ee7716bdfa25",
-      "export_sha256": "7c517dabc01670ac7b6af1a3d0c1d2f7dccc2c2fa39c50f1f152ee7716bdfa25",
-      "bytes": 211397
+      "export_sha256": "9a50c90528897c5e78507e8b101a95db5375a6cbafe3131176dee788050cf801",
+      "bytes": 193120
     },
     {
       "path": "scripts/print_big.scasm",
@@ -5848,99 +6519,99 @@
       "path": "scripts/puzzle.scasm",
       "origin": "project/sources/scripts-live/puzzle.scasm",
       "original_sha256": "6f43d2f3caa1f506a64e6de962aedd357c91899e6ca52faa8d344e461b35296a",
-      "export_sha256": "6f43d2f3caa1f506a64e6de962aedd357c91899e6ca52faa8d344e461b35296a",
-      "bytes": 1074
+      "export_sha256": "5fcc5eba9172594e7982f43189968c3f40859aacec642eb5ae90b627d6142918",
+      "bytes": 658
     },
     {
       "path": "scripts/range_bootstrap.scasm",
       "origin": "project/sources/scripts-live/range_bootstrap.scasm",
       "original_sha256": "d5eed5b40d3abc4dac1f276bc0f7b9e5fb528ee2c4db51c98d8ac6266c192f48",
-      "export_sha256": "d5eed5b40d3abc4dac1f276bc0f7b9e5fb528ee2c4db51c98d8ac6266c192f48",
-      "bytes": 4305
+      "export_sha256": "fb5a76ec0ce20f2337d5a077b3ebbb3cbdaccef80704844e206272811c373b24",
+      "bytes": 4290
     },
     {
       "path": "scripts/rcheli.scasm",
       "origin": "project/sources/scripts-live/rcheli.scasm",
       "original_sha256": "c4817afe40d32d66638d84459b14aeb40afb0bc05f55edaad068f16bff13fbd6",
-      "export_sha256": "c4817afe40d32d66638d84459b14aeb40afb0bc05f55edaad068f16bff13fbd6",
-      "bytes": 95220
+      "export_sha256": "b9ae3c972f22b1478f47de003310e3ad88882674b46c3e58b0f938c340751d32",
+      "bytes": 81074
     },
     {
       "path": "scripts/rcplne.scasm",
       "origin": "project/sources/scripts-live/rcplne.scasm",
       "original_sha256": "14fba7295afcedda02de07f18c9027a9bc6c3ef425615a99d4a44d05709f6f97",
-      "export_sha256": "14fba7295afcedda02de07f18c9027a9bc6c3ef425615a99d4a44d05709f6f97",
-      "bytes": 226785
+      "export_sha256": "af00abedb716213cd550027126eca886f00239505e7504788a7d71005093f5ea",
+      "bytes": 212639
     },
     {
       "path": "scripts/rcrace.scasm",
       "origin": "project/sources/scripts-live/rcrace.scasm",
       "original_sha256": "8f4c8b1b77a51798d6135c91f46312c29c6df63af54e3efa8e9f3222b34886ca",
-      "export_sha256": "8f4c8b1b77a51798d6135c91f46312c29c6df63af54e3efa8e9f3222b34886ca",
-      "bytes": 246361
+      "export_sha256": "ee1f581129c6e521533679bdc1d9dd0a9272cc2f17456275bc9bdfd48c912e95",
+      "bytes": 232215
     },
     {
       "path": "scripts/sa_race1.scasm",
       "origin": "project/sources/scripts-live/sa_race1.scasm",
       "original_sha256": "99a3b67a8ef84f3f1bb05a919bb3ada5ec0a5697b40d210882430c34adee084a",
-      "export_sha256": "99a3b67a8ef84f3f1bb05a919bb3ada5ec0a5697b40d210882430c34adee084a",
-      "bytes": 321307
+      "export_sha256": "bfadcf962d9b4363a040641bd5a98a756cf91876cb0b1894934fd7b03e9a8da1",
+      "bytes": 292962
     },
     {
       "path": "scripts/sa_race2.scasm",
       "origin": "project/sources/scripts-live/sa_race2.scasm",
       "original_sha256": "ea0c77b1198437c177b0255ceedf609a5e82451e28a3dea795951ca15b1339b4",
-      "export_sha256": "ea0c77b1198437c177b0255ceedf609a5e82451e28a3dea795951ca15b1339b4",
-      "bytes": 323039
+      "export_sha256": "09db09d0109a7d31a86fbddb39d711560fa944cc04131b514d807df4c89f2fac",
+      "bytes": 294694
     },
     {
       "path": "scripts/sa_race3.scasm",
       "origin": "project/sources/scripts-live/sa_race3.scasm",
       "original_sha256": "2fcaa0b9671cc1932a254566ef09e379ee4cdc9332129d971eaf85f28e1d17f3",
-      "export_sha256": "2fcaa0b9671cc1932a254566ef09e379ee4cdc9332129d971eaf85f28e1d17f3",
-      "bytes": 370141
+      "export_sha256": "b3d1fc98bd113f9b09ac15d3a160138b62680263b375dc60cadc1346bbef59e0",
+      "bytes": 341796
     },
     {
       "path": "scripts/sa_race4.scasm",
       "origin": "project/sources/scripts-live/sa_race4.scasm",
       "original_sha256": "91dd8230524d566dc7f7c3dd49809c5842f08120b7c73d208d0b62ef157e7fcf",
-      "export_sha256": "91dd8230524d566dc7f7c3dd49809c5842f08120b7c73d208d0b62ef157e7fcf",
-      "bytes": 333405
+      "export_sha256": "e82a34e6776524a4affe8240626b66823192b7adbb9a044f5520e08888e94998",
+      "bytes": 305060
     },
     {
       "path": "scripts/sa_race5.scasm",
       "origin": "project/sources/scripts-live/sa_race5.scasm",
       "original_sha256": "2b155b3cfef15f2e17b650269afc3de6446ef93d5ab121e8156ab439d8b607c5",
-      "export_sha256": "2b155b3cfef15f2e17b650269afc3de6446ef93d5ab121e8156ab439d8b607c5",
-      "bytes": 374514
+      "export_sha256": "79d866bb2a168233f82b50c3d341d991ac17136e41649078059b7faacefd5263",
+      "bytes": 346169
     },
     {
       "path": "scripts/sa_race6.scasm",
       "origin": "project/sources/scripts-live/sa_race6.scasm",
       "original_sha256": "da30d7369b762f9f0ef0527a43af0c25d2d4c7b129b9bff9acbb055932595a0b",
-      "export_sha256": "da30d7369b762f9f0ef0527a43af0c25d2d4c7b129b9bff9acbb055932595a0b",
-      "bytes": 514701
+      "export_sha256": "00a286738c58b602d0a57812b93c6a6201731084c9f97f7cab977844e4aed844",
+      "bytes": 486356
     },
     {
       "path": "scripts/save.scasm",
       "origin": "project/sources/scripts-live/save.scasm",
       "original_sha256": "285f5f1b3360a54786215a196908f4f2ee49b290a19bc26341f8d46f5590a0e8",
-      "export_sha256": "285f5f1b3360a54786215a196908f4f2ee49b290a19bc26341f8d46f5590a0e8",
-      "bytes": 42367
+      "export_sha256": "0fab7dae537ffbc2ae248825461d822a546921e28d38ae296abbe4231d550ff8",
+      "bytes": 41936
     },
     {
       "path": "scripts/side_quests.scasm",
       "origin": "project/sources/scripts-live/side_quests.scasm",
       "original_sha256": "e638f85daa79ac38ebc93a3462c73ba38df74a5866a490fbfc268b8c2f642161",
-      "export_sha256": "e638f85daa79ac38ebc93a3462c73ba38df74a5866a490fbfc268b8c2f642161",
-      "bytes": 78540
+      "export_sha256": "51626a34053ed4d7ccdc522294834f090f605e2b122bef72ff13ac7499240b2c",
+      "bytes": 78525
     },
     {
       "path": "scripts/stadium.scasm",
       "origin": "project/sources/scripts-live/stadium.scasm",
       "original_sha256": "b655f43e354c0b44f7e5046ccf4392e091b442093c8b6b771e1dd48ed16ebb4b",
-      "export_sha256": "b655f43e354c0b44f7e5046ccf4392e091b442093c8b6b771e1dd48ed16ebb4b",
-      "bytes": 23493
+      "export_sha256": "bae7cfe5b798dda3862c52bd169376ae64d2f05ce6fe4adf820e19baf87a1ade",
+      "bytes": 23478
     },
     {
       "path": "scripts/startup.scasm",
@@ -5953,36 +6624,36 @@
       "path": "scripts/street_phone.scasm",
       "origin": "project/sources/scripts-live/street_phone.scasm",
       "original_sha256": "cc50c7215508aa72664275944317bd6edcbcc25818e9f86212733339d1174d59",
-      "export_sha256": "cc50c7215508aa72664275944317bd6edcbcc25818e9f86212733339d1174d59",
-      "bytes": 507901
+      "export_sha256": "6717f9c473acf5081a070795545bc03ab596a3079849820495ef4070c579c29a",
+      "bytes": 442808
     },
     {
       "path": "scripts/sunshine_garages.scasm",
       "origin": "project/sources/scripts-live/sunshine_garages.scasm",
       "original_sha256": "255c570a6a5ce1c6301c70bc079006c3071b750dfd1ab918290542839babf274",
-      "export_sha256": "255c570a6a5ce1c6301c70bc079006c3071b750dfd1ab918290542839babf274",
-      "bytes": 143155
+      "export_sha256": "d8744afb50f128592ab47f84732a8adf8562ae69c7b86c1b2d30e626f915215c",
+      "bytes": 127233
     },
     {
       "path": "scripts/sunshine_race.scasm",
       "origin": "project/sources/scripts-live/sunshine_race.scasm",
       "original_sha256": "0a05c0c6127fbfa5859603a31507dbaaa43fc8750c6906643a19c2a170d33c2c",
-      "export_sha256": "0a05c0c6127fbfa5859603a31507dbaaa43fc8750c6906643a19c2a170d33c2c",
-      "bytes": 85575
+      "export_sha256": "8ba34942109dd484d3d563a09bdcfe988c9005eb3c167c1926fb8cc1c630b7f6",
+      "bytes": 71322
     },
     {
       "path": "scripts/taxi.scasm",
       "origin": "project/sources/scripts-live/taxi.scasm",
       "original_sha256": "56ce48bab88beea0cb2362c9e61e1e4d2c9470345149020b328f2f0f875883ac",
-      "export_sha256": "56ce48bab88beea0cb2362c9e61e1e4d2c9470345149020b328f2f0f875883ac",
-      "bytes": 158025
+      "export_sha256": "75fd14c8a64089c425cf3535228035d3f86b85b4b0ea70e8460ec20e156cfe54",
+      "bytes": 153934
     },
     {
       "path": "scripts/traffic.scasm",
       "origin": "project/sources/scripts-live/traffic.scasm",
       "original_sha256": "dfbe29adba86c0133715bf4beb419cc4bf483e7218854e98e09ae8252ff2ea43",
-      "export_sha256": "dfbe29adba86c0133715bf4beb419cc4bf483e7218854e98e09ae8252ff2ea43",
-      "bytes": 12588
+      "export_sha256": "f0b4f8e1f52a86f6ec96b77fd55591659700dd935500e27f63752d1cc4b7ef8b",
+      "bytes": 12558
     },
     {
       "path": "scripts/vc8_parachute.scasm",
@@ -5995,204 +6666,204 @@
       "path": "scripts/vc_army.scasm",
       "origin": "project/sources/scripts-live/vc_army.scasm",
       "original_sha256": "e162cd17704a47cdf2e7201d369b3619c101102102e139f869b183db6333b27b",
-      "export_sha256": "396b7deb2c82ba72eec91b2c0010f66b7dad363d2491be1c1c8d1fd330d9943d",
-      "bytes": 134392
+      "export_sha256": "5d7137202c967fcbb85b1680a04dc890a437b8c55adb41b2b8be1939e1f370ba",
+      "bytes": 134377
     },
     {
       "path": "scripts/vc_classichud.scasm",
       "origin": "project/sources/scripts-live/vc_classichud.scasm",
       "original_sha256": "0b325653a82ebfde3b4caebd971b3a41d98e02aed3f8e71bfb8dac904b6aff1f",
-      "export_sha256": "0b325653a82ebfde3b4caebd971b3a41d98e02aed3f8e71bfb8dac904b6aff1f",
-      "bytes": 122456
+      "export_sha256": "dc61e0ff25b63413168e657389d75644f5a04b79239dc510d543a31afd38ce76",
+      "bytes": 122441
     },
     {
       "path": "scripts/vc_cutmem.scasm",
       "origin": "project/sources/scripts-live/vc_cutmem.scasm",
       "original_sha256": "9fbb54b710d2544c4550ec1bc6495fe98a9c6513a45be3b5ef693fc15f19abd1",
-      "export_sha256": "9fbb54b710d2544c4550ec1bc6495fe98a9c6513a45be3b5ef693fc15f19abd1",
-      "bytes": 937
+      "export_sha256": "b956d1de98207d505a532ae39ca701045f9cceff83a96642ad73d6bba91513b2",
+      "bytes": 521
     },
     {
       "path": "scripts/vc_euphoria.scasm",
       "origin": "project/sources/scripts-live/vc_euphoria.scasm",
       "original_sha256": "8392b0984fe44624749fbb6eb8294272add3baf4195ccbe611664f4a2051b706",
-      "export_sha256": "8392b0984fe44624749fbb6eb8294272add3baf4195ccbe611664f4a2051b706",
-      "bytes": 84778
+      "export_sha256": "a19894de6e8779da68eee31d893ecc850b18a0844c7b834807e432c8f6846973",
+      "bytes": 50822
     },
     {
       "path": "scripts/vc_fighting.scasm",
       "origin": "project/sources/scripts-live/vc_fighting.scasm",
       "original_sha256": "591abc75e3e90e45eb92a90b9b1616ca22a5a9e9672b09b67f49a408272a681b",
-      "export_sha256": "591abc75e3e90e45eb92a90b9b1616ca22a5a9e9672b09b67f49a408272a681b",
-      "bytes": 51569
+      "export_sha256": "6556bfca84fb4430ab06fca909f6bb171789474c4a26cdcae7c22d55e49ab9a4",
+      "bytes": 51554
     },
     {
       "path": "scripts/vc_food.scasm",
       "origin": "project/sources/scripts-live/vc_food.scasm",
       "original_sha256": "921f19afbe2f390b5b4a64ad1b7a8d4c8b5134944ae34b236e5adea9e0764cf2",
-      "export_sha256": "921f19afbe2f390b5b4a64ad1b7a8d4c8b5134944ae34b236e5adea9e0764cf2",
-      "bytes": 61640
+      "export_sha256": "abfe6faf48ec125ed47380e3357f234b92ee0c99d077f89336b53aa139338514",
+      "bytes": 61625
     },
     {
       "path": "scripts/vc_insane.scasm",
       "origin": "project/sources/scripts-live/vc_insane.scasm",
       "original_sha256": "6bd77446c5bfa35ab72e51aeeca59dfa60172b83f75a4e0360d6290306740b49",
-      "export_sha256": "6bd77446c5bfa35ab72e51aeeca59dfa60172b83f75a4e0360d6290306740b49",
-      "bytes": 34650
+      "export_sha256": "75464aa16e9dca4ff9618b9662c50742b49ed1c135f3e212c8ec7d5d1971f04b",
+      "bytes": 34635
     },
     {
       "path": "scripts/vc_jump.scasm",
       "origin": "project/sources/scripts-live/vc_jump.scasm",
       "original_sha256": "32e0f36cf5203a7f871c6246f9ec8ccd368f007f25966704ff6ccec1e69e0bf7",
-      "export_sha256": "32e0f36cf5203a7f871c6246f9ec8ccd368f007f25966704ff6ccec1e69e0bf7",
-      "bytes": 40875
+      "export_sha256": "689bb613128e9663f32193b29e333a15ab7dcff92ddacc17cb2816e6f569c186",
+      "bytes": 40860
     },
     {
       "path": "scripts/vc_lowheal.scasm",
       "origin": "project/sources/scripts-live/vc_lowheal.scasm",
       "original_sha256": "bcacab43da5e91548f8e117f6db7802c12053ffb49bba54cee314e86118a5851",
-      "export_sha256": "bcacab43da5e91548f8e117f6db7802c12053ffb49bba54cee314e86118a5851",
-      "bytes": 13270
+      "export_sha256": "5db30d8477ad0edff786a1ae15be11b31ec5be9fc372a650a807f008607d8df1",
+      "bytes": 13255
     },
     {
       "path": "scripts/vc_menu.scasm",
       "origin": "project/sources/scripts-live/vc_menu.scasm",
       "original_sha256": "f3ad316b564b07fb4b25e2eedefc7579bbea0eafe0ad9455b3d023614b51d264",
-      "export_sha256": "f3ad316b564b07fb4b25e2eedefc7579bbea0eafe0ad9455b3d023614b51d264",
-      "bytes": 1444251
+      "export_sha256": "f553b75d211bd9f57a6b0b24314ea4c6b81812dd97cc5e42310606165892acc6",
+      "bytes": 1444235
     },
     {
       "path": "scripts/vc_mvoice.scasm",
       "origin": "project/sources/scripts-live/vc_mvoice.scasm",
       "original_sha256": "253262aaf17b25df5ffc819cd98ecb99d25e1b22fd936c147844acd71e10d0f9",
-      "export_sha256": "253262aaf17b25df5ffc819cd98ecb99d25e1b22fd936c147844acd71e10d0f9",
-      "bytes": 195558
+      "export_sha256": "de8ef5ea6d00283858898ec68398e358ad71272661f313a6088c2b7a19a02d0b",
+      "bytes": 195543
     },
     {
       "path": "scripts/vc_office.scasm",
       "origin": "project/sources/scripts-live/vc_office.scasm",
       "original_sha256": "e00b1522d329cc584de06c1522cb6d84fc349335a599de5a51ab56e102d901ad",
-      "export_sha256": "e00b1522d329cc584de06c1522cb6d84fc349335a599de5a51ab56e102d901ad",
-      "bytes": 10261
+      "export_sha256": "df02266a55da683ba81203425b7aab24531a5023e0e3f7a27ebd7dc3176e1c6a",
+      "bytes": 10246
     },
     {
       "path": "scripts/vc_props.scasm",
       "origin": "project/sources/scripts-live/vc_props.scasm",
       "original_sha256": "5b051b138cbf97fb1d76c8cb2a2a7aaed6d1779a39829039b65550e4be3c80c1",
-      "export_sha256": "5b051b138cbf97fb1d76c8cb2a2a7aaed6d1779a39829039b65550e4be3c80c1",
-      "bytes": 79925
+      "export_sha256": "320027adb4b91ce188e8864447e2133f438295138527550f3a1a5e10f0571999",
+      "bytes": 79910
     },
     {
       "path": "scripts/vc_rampage.scasm",
       "origin": "project/sources/scripts-live/vc_rampage.scasm",
       "original_sha256": "86b8373ada4f98df8884c1f1c5562b2a6e22defe9926ea577888dadcf03b9732",
-      "export_sha256": "86b8373ada4f98df8884c1f1c5562b2a6e22defe9926ea577888dadcf03b9732",
-      "bytes": 208353
+      "export_sha256": "3a4ca791273dcce5b6bd2fc84128dbfce37d5079db78f8077b90f7e7f5aef921",
+      "bytes": 208338
     },
     {
       "path": "scripts/vc_range.scasm",
       "origin": "project/sources/scripts-live/vc_range.scasm",
       "original_sha256": "60405d1adb0c8ebeab69713ceec1974b2fdad96ab8f53f78f08e810a227a53f8",
-      "export_sha256": "60405d1adb0c8ebeab69713ceec1974b2fdad96ab8f53f78f08e810a227a53f8",
-      "bytes": 71980
+      "export_sha256": "461595f9ecada83ecaa8b26dda829c6ca2e53f580749a4d0d15e8b2cb7738220",
+      "bytes": 71965
     },
     {
       "path": "scripts/vc_regen.scasm",
       "origin": "project/sources/scripts-live/vc_regen.scasm",
       "original_sha256": "aaecdd91ab6432b232555d66a628456f0f9fb3977977d07cdf1af07c19acf3bf",
-      "export_sha256": "aaecdd91ab6432b232555d66a628456f0f9fb3977977d07cdf1af07c19acf3bf",
-      "bytes": 16978
+      "export_sha256": "c68ae82011da3581f394e3b438e5946b3a8c7a04224e0506f2794699fd556bfa",
+      "bytes": 7403
     },
     {
       "path": "scripts/vc_revenue.scasm",
       "origin": "project/sources/scripts-live/vc_revenue.scasm",
       "original_sha256": "d76e8a703cdc232ceed77755a5acc79a4d86a47b0b88e16a12dbdc20fd9b3a75",
-      "export_sha256": "d76e8a703cdc232ceed77755a5acc79a4d86a47b0b88e16a12dbdc20fd9b3a75",
-      "bytes": 106546
+      "export_sha256": "9d2f35d7be9bee38383424daf53005a99231e6caf77902abe4cf948d2773f4e4",
+      "bytes": 106530
     },
     {
       "path": "scripts/vc_robbery.scasm",
       "origin": "project/sources/scripts-live/vc_robbery.scasm",
       "original_sha256": "5424a91123c7cc6bc8d0093210f93ab3dfc8ae858cea35c411ee1d546c4fd233",
-      "export_sha256": "5424a91123c7cc6bc8d0093210f93ab3dfc8ae858cea35c411ee1d546c4fd233",
-      "bytes": 47260
+      "export_sha256": "da2e3b8cf225830214ad223d58bd4d96ba005a9dae7374f134f36669157811d0",
+      "bytes": 47245
     },
     {
       "path": "scripts/vc_security.scasm",
       "origin": "project/sources/scripts-live/vc_security.scasm",
       "original_sha256": "0f4f91cdd4a219a756d6df706e9adb37f2c4d01854ae8e93a2c303aad0b79aaf",
-      "export_sha256": "0f4f91cdd4a219a756d6df706e9adb37f2c4d01854ae8e93a2c303aad0b79aaf",
-      "bytes": 41184
+      "export_sha256": "b95dac1285c0ca2095d3a769780160ca36beb41108e95dd72e9eb21de60da2a9",
+      "bytes": 41169
     },
     {
       "path": "scripts/vc_skimmer.scasm",
       "origin": "project/sources/scripts-live/vc_skimmer.scasm",
       "original_sha256": "6a63b5b94f3fe81007a7483f5d1b006000f57c3606082000d70c4c2beee8a8bd",
-      "export_sha256": "6a63b5b94f3fe81007a7483f5d1b006000f57c3606082000d70c4c2beee8a8bd",
-      "bytes": 8831
+      "export_sha256": "937760da8827a39b4c385dea01ad74b01b9efbd51e32f0b7e0fb142ccf563c02",
+      "bytes": 8816
     },
     {
       "path": "scripts/vc_sounds.scasm",
       "origin": "project/sources/scripts-live/vc_sounds.scasm",
       "original_sha256": "c2a4ab7ee0f185dddd54137b515ae3f3bc28e53fdaedf2ad864c744bdf7a1be2",
-      "export_sha256": "c2a4ab7ee0f185dddd54137b515ae3f3bc28e53fdaedf2ad864c744bdf7a1be2",
-      "bytes": 14555
+      "export_sha256": "1e0f75e25f8219d595291414ab2724e0909ca5edfa70720283582bd5624ea378",
+      "bytes": 14540
     },
     {
       "path": "scripts/vc_sparrows.scasm",
       "origin": "project/sources/scripts-live/vc_sparrows.scasm",
       "original_sha256": "951a84c4c34f9ee150aec53313e58c264299341d5bf594c35aa297868eeed16b",
-      "export_sha256": "951a84c4c34f9ee150aec53313e58c264299341d5bf594c35aa297868eeed16b",
-      "bytes": 23955
+      "export_sha256": "53db2657ee791ca98dd46c3a63b3116fafdb3be68e13608282f7a8332468a36d",
+      "bytes": 23940
     },
     {
       "path": "scripts/vc_stats.scasm",
       "origin": "project/sources/scripts-live/vc_stats.scasm",
       "original_sha256": "ffce96b1af5ccf9768139df2bb10c5dd987c616a5ba075ae581a39bd0f2add56",
-      "export_sha256": "ffce96b1af5ccf9768139df2bb10c5dd987c616a5ba075ae581a39bd0f2add56",
-      "bytes": 18551
+      "export_sha256": "f9c536d3d35bcc2c8b8a2f3d88332ba4ed0c482ad327a5306418cac22a085435",
+      "bytes": 18536
     },
     {
       "path": "scripts/vc_stunts.scasm",
       "origin": "project/sources/scripts-live/vc_stunts.scasm",
       "original_sha256": "e788b241527ec818f54e255524c2fc3edf0757b02e0f114e46a1c3bab42c5994",
-      "export_sha256": "e788b241527ec818f54e255524c2fc3edf0757b02e0f114e46a1c3bab42c5994",
-      "bytes": 31543
+      "export_sha256": "48c0ecbb1b21c696622fc9ae7de1be6b76a32eec4771a19f5fc3ac3eaffa7e57",
+      "bytes": 31528
     },
     {
       "path": "scripts/vc_tutorial.scasm",
       "origin": "project/sources/scripts-live/vc_tutorial.scasm",
       "original_sha256": "2b0d4e714994635710e8a2d638035af8812d9cdc0ccf5355d7c5171c03ce08a9",
-      "export_sha256": "2b0d4e714994635710e8a2d638035af8812d9cdc0ccf5355d7c5171c03ce08a9",
-      "bytes": 17785
+      "export_sha256": "d979a3fa3e5b6ebcb10d2fdf2a5895a90cab89f2113d384faa1b07cc2fd94a7c",
+      "bytes": 17770
     },
     {
       "path": "scripts/vigilante.scasm",
       "origin": "project/sources/scripts-live/vigilante.scasm",
       "original_sha256": "b3b4e89adbae3d3fb52e45f8882d7066ecc65d364db23dc6d2c06ab417b3c2d7",
-      "export_sha256": "b3b4e89adbae3d3fb52e45f8882d7066ecc65d364db23dc6d2c06ab417b3c2d7",
-      "bytes": 319780
+      "export_sha256": "c25d8b87b957b25c891c760da1f1b0ed2e98edf34de324e909e8237e893d95cc",
+      "bytes": 319765
     },
     {
       "path": "scripts/wanted_progression.scasm",
       "origin": "project/sources/scripts-live/wanted_progression.scasm",
-      "original_sha256": "934bdfee25ee8c2cb9cb2af9c36ffa628e0aafa54533af3f1b0a65fc76f3c0da",
-      "export_sha256": "934bdfee25ee8c2cb9cb2af9c36ffa628e0aafa54533af3f1b0a65fc76f3c0da",
-      "bytes": 13176
+      "original_sha256": "7d647d4097e62b1af262bbf920634615c160ffac9076711c55e09a35c5a2168b",
+      "export_sha256": "e6008e80bf30879a7e77a6a6af88f09fd0f95c8a7d2b9cbb9b642f078f36df27",
+      "bytes": 27228
     },
     {
       "path": "scripts/weap_sounds.scasm",
       "origin": "project/sources/scripts-live/weap_sounds.scasm",
       "original_sha256": "e4a5dda8e98c717e8d1bab4065b7c3717ddabc3077d7a8de8cb202f7f77a4630",
-      "export_sha256": "e4a5dda8e98c717e8d1bab4065b7c3717ddabc3077d7a8de8cb202f7f77a4630",
-      "bytes": 14870
+      "export_sha256": "68b10cb8068c4d4650ecf29a4cf529650b58d88ffc44b9f1c8710d0888a16844",
+      "bytes": 14855
     },
     {
       "path": "tools/build_native.py",
       "origin": "export-generated: tools/build_native.py",
       "original_sha256": null,
-      "export_sha256": "c5b3c92e62b1ecb751888176b3ee4047d1ca7f4760acf092e092017e604c2f37",
-      "bytes": 14804
+      "export_sha256": "7cd2dfa2066bda5512f1c005167f3a6be8e848accabba68d0a386fee51329047",
+      "bytes": 12886
     },
     {
       "path": "tools/build_scripts.py",
@@ -6205,8 +6876,8 @@
       "path": "tools/check_model_order.py",
       "origin": "steps/245-dancer-peds-after-objects/src/model_order2.py",
       "original_sha256": "bbdc65db4c1d59d549ea21604d0f479519b6cca710d83961e6f3266061951e94",
-      "export_sha256": "202c2a84366226caf56a9bc7d5d28d59ab482dcab2aec1e6bb358b291d37ba03",
-      "bytes": 9043
+      "export_sha256": "1a013e5036bdece5db3435fbfa59ed1b5cc043b530083bfbc93f2e845afe5600",
+      "bytes": 8701
     },
     {
       "path": "tools/check_script_contracts.py",
@@ -6263,63 +6934,6 @@
       "original_sha256": null,
       "export_sha256": "11b733563f903d419aa8595260d3a15942f66566d40b72687aa0a99c09e4b1c4",
       "bytes": 1447
-    },
-    {
-      "path": "native/vcfusion/README.md",
-      "origin": "project:2026-12-12 FusionFix camera-centering port",
-      "original_sha256": null,
-      "export_sha256": "facbc623d3403e1123c8faf85abdf235c1b0b3ddd8440d54b2aa2b17842efe68",
-      "bytes": 2038
-    },
-    {
-      "path": "native/vcfusion/vcfusion.cpp",
-      "origin": "project:2026-12-12 FusionFix camera-centering port",
-      "original_sha256": null,
-      "export_sha256": "9ecda4377cdd677c2f9f867ed450fb7fa89ebe85962a2e781e7009c9a0b82ff3",
-      "bytes": 11596
-    },
-    {
-      "path": "native/common/startup_log.h",
-      "origin": "project shared module header (consolidated 2026-12-12)",
-      "original_sha256": null,
-      "export_sha256": "b9a15cfcdc255838eda8f0b0a3afc309613ebd5526c640e8be40281fa0b1476a",
-      "bytes": 1371
-    },
-    {
-      "path": "native/common/profile_snapshot.h",
-      "origin": "project shared module header (consolidated 2026-12-12)",
-      "original_sha256": null,
-      "export_sha256": "714ca10e43ae1f8dd4b5eda5bbdfdefd278e8c1e6dcaa1a12b2a68c683837653",
-      "bytes": 4112
-    },
-    {
-      "path": "native/common/outfit_select.h",
-      "origin": "project shared module header (consolidated 2026-12-12)",
-      "original_sha256": null,
-      "export_sha256": "1f0f548207609ef644006d136a9200bf6031107f884d36384818dc00b393b8ee",
-      "bytes": 1910
-    },
-    {
-      "path": "native/common/known_scenes.h",
-      "origin": "project shared module header (consolidated 2026-12-12)",
-      "original_sha256": null,
-      "export_sha256": "1589c8473b7a50ac013f71ed7f5a7939a65627e8fa78457b20df7a2fcd6151ab",
-      "bytes": 2110
     }
-  ],
-  "export_adaptations": [
-    "Portable builders resolve inputs relative to this Source directory; game encryption material is read transiently from an owned executable and is not exported.",
-    "Mixed script builds require the current release resource baseline; preserve4200 noncanonical allocations and assemble96 covered scripts.",
-    "VCCore combines six component translation units behind the maintained dispatcher, linked in the project build order so outputs match the release bytes; optional legacy native outputs, including the superseded standalone VCMemory, remain available for development.",
-    "Eight loader/IDE/station-limit text files and a portable model-order checker capture the245 save-numbering correction. Binary audio/model/texture assets and the complete asset-authoring pipeline are outside this code export.",
-    "Checkpoint 252 adds VCCutscene (248), the GPL-3.0 FusionFix ed3ace loading-screen backport with its upstream source and license (251), VCAPC (252) and the exact-input Mjolnir quality-check patch (249).",
-    "Build 264 adds self-contained VCRender and paired DLSS-IV source with portable Zig0.15.2 builders; externally licensed SDK binaries and all compiled release/runtime assets remain excluded.",
-    "All 12 packaged INI/CFG/CONF defaults are copied from the frozen release; personal live settings are not exported. Existing 96 scripts, VCCore/ScriptHook and eight model/radio text files are unchanged since 254.",
-    "Build269 overlays the exact installed renderer source/protocol4 and portable builder preserving compiler flags/object order; review test includes are made relative. Existing scripts/legacy native sources and paired implementation inputs remain unchanged.",
-    "Build277 updates five assembly sources, the mixed-image inventory, Admiral handling, release metadata and source docs. All native files and public runtime defaults remain exact to269. Binary asset integrations are identified by release hashes, not regenerated by this source export.",
-    "Build279 adds the exact-input lossless destruction-animation repacker. Only project-root imports are replaced with pinned FourFury and the same extracted page decoder. The portable IMG wrapper reproduces the complete installed image exactly.96 script sources, native files and public defaults are unchanged from277. Binary game assets are not embedded.",
-    "2026-11-15 repository maintenance: clarify current279 source versus retained277/269/264 implementations; document native and renderer CI scopes. Three source documentation files changed. Gameplay/native/renderer source files are unchanged. A fresh Zig0.15.2 renderer build matches both shipped binaries, and both stand-ins compile. Update documentation checksums and validation metadata; no new playable release.",
-    "Build287 adds current282 native litter sources/pins, updates the native builder translation units/linker libraries, exports current96-script source and BloodDrops=0 defaults, and adapts litter conversion/WPFL scripts to explicit external inputs and new output directories. Fresh script/native/texture/WPFL builds reproduce shipped artifacts exactly."
-  ],
-  "generated_files": "Documentation, build/verification wrappers, model-order contract and metadata/checksums are curated for this export; all published files except SHA256SUMS itself are covered by the checksum manifest."
+  ]
 }

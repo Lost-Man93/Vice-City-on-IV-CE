@@ -2026,8 +2026,6 @@ L_001657:
     GetLocalPs
     pGet
     Jump @L_006282
-    Nop
-    Nop
 L_00173a:
     Push 84
     GetStaticPs
@@ -9152,11 +9150,6 @@ L_005fb9:
     GetLocalPs
     pSet
     Jump @L_00629f
-    Nop
-    Nop
-    Nop
-    Nop
-    Nop
 L_005fd1:
     Push 26
     GetLocalPs

@@ -79,25 +79,19 @@ static void readBudgetCfg() {
   g_bc.lowGapMiB = clampi((int) GetPrivateProfileIntW(L"Streaming", L"LowGapMiB", 200, path), 64, 1024);
 }
 
-static bool readable(uintptr_t a, size_t n, bool exec) {
-  MEMORY_BASIC_INFORMATION mi;
-  if (!VirtualQuery((void*) a, &mi, sizeof mi) || mi.State != MEM_COMMIT || (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return false;
-  if (exec && !(mi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY))) return false;
-  return a + n <= (uintptr_t) mi.BaseAddress + mi.RegionSize;
-}
 static uintptr_t callTarget(uintptr_t site) { int32_t rel; memcpy(&rel, (const void*) (site + 1), 4); return site + 5 + rel; }
 
 // 1 = installed, 0 = game code not there yet (retry later), negative = will never match
 static int patchSites(char* why, size_t whyLen) {
   const uintptr_t avail = kAvail + g_delta;
-  if (!readable(avail, sizeof kAvailHead, true) || memcmp((const void*) avail, kAvailHead, sizeof kAvailHead) != 0) {
+  if (!vc_img_readable(avail, sizeof kAvailHead) || memcmp((const void*) avail, kAvailHead, sizeof kAvailHead) != 0) {
     snprintf(why, whyLen, "routine at 0x%X not (yet) as in GTA IV 1.2.0.59", (unsigned) kAvail); return 0;
   }
   const uintptr_t wrap = (uintptr_t) &vcrAvailWrap;
   uintptr_t sites[13];
   for (int i = 0; i < 13; i++) sites[i] = kSites[i] + g_delta;
   for (uintptr_t s : sites) {
-    if (!readable(s, 5, true) || *(const uint8_t*) s != 0xE8) { snprintf(why, whyLen, "0x%X is not a call", (unsigned) s); return -1; }
+    if (!vc_img_readable(s, 5) || *(const uint8_t*) s != 0xE8) { snprintf(why, whyLen, "0x%X is not a call", (unsigned) s); return -1; }
     uintptr_t t = callTarget(s);
     if (t != avail && t != wrap) { snprintf(why, whyLen, "call at 0x%X goes to 0x%X (changed by another mod?)", (unsigned) s, (unsigned) t); return -2; }
     if (((s + 1) & 63) > 60) { snprintf(why, whyLen, "call at 0x%X spans a cache line", (unsigned) s); return -3; }

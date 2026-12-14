@@ -3,8 +3,6 @@
 No quality conversion, channel conversion, general allocator changes or install.
 The supported input hashes and native composite-channel containment are guarded.
 """
-from pathlib import Path
-import collections
 import hashlib
 import struct
 import sys

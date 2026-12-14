@@ -2693,7 +2693,6 @@ L_001a30:
     Call @L_00925e
 L_001a87:
     Jump @L_00020a
-    Return 0 0
 
 L_001a8f:
     Function 0 6

@@ -24,7 +24,7 @@ static void d5_apply_settings(void) {
     mx_master = C.haptics && C.enabled ? C.master * 0.01f : 0.f;
 }
 static void d5_load_settings(void) {
-#define CI(key, def, lo, hi) g_clampi(vc_profile_int("Controller", key, def, g_ini), lo, hi)
+#define CI(key, def, lo, hi) g_clampi(vc_profile_int("Controller", key, def), lo, hi)
     C.enabled = CI("Enabled", 1, 0, 1);            C.haptics = CI("Haptics", 1, 0, 1);
     C.master = CI("MasterIntensity", 54, 0, 150);  C.i_engine = CI("EngineIntensity", 52, 0, 150);
     C.i_impact = CI("ImpactIntensity", 50, 0, 150); C.i_weapon = CI("WeaponIntensity", 54, 0, 150);
@@ -46,57 +46,26 @@ static void d5_load_settings(void) {
 }
 
 /* ---- natives by name: the game's own native table ----------------------------------------------------------------
- * CE 1.2.0.59 looks a handler up by hash with 0x86FCE0 (stdcall fn(hash) -> handler; vcsh_loader.c init() checks its
- * bytes before anything here runs). Names -> CE hashes from the SC-CL table the project's ScriptHook.dll is built
- * from (native/scripthook/natives_table.h, 2,827 names, sorted). The table is filled while the engine starts; until
- * then (pointer at 0x86FCE0+3 still empty) nothing is looked up, so no name is cached as missing. */
-#include "../scripthook/natives_table.h"
-typedef struct { void *ret; UINT32 argc; void *args; UINT32 zero; } DNatCtx;
-typedef void (__cdecl *DNatFn)(DNatCtx *);
+ * vc_game.h does the lookup. Nothing is looked up until the engine has built the table, so no name is cached as missing. */
 #define DN_SLOTS 256
-static struct { const char *name; DNatFn fn; } dn_tab[DN_SLOTS];
-static uint32_t dn_hash_of(const char *name) {
-    int lo = 0, hi = (int)(sizeof k_natives / sizeof *k_natives) - 1;
-    while (lo <= hi) { int mid = (lo + hi) / 2, c = strcmp(k_natives[mid].n, name); if (!c) return k_natives[mid].id; if (c < 0) lo = mid + 1; else hi = mid - 1; }
-    return 0;
-}
-#ifndef DN_TEST                                  /* fixtures (local/ds5native-2026-12-02/fixtures) supply these three */
-#define DN_LOOKUP 0x86FCE0u
-static void *dn_lookup(uint32_t id) { return ((void *(__stdcall *)(uint32_t))VC_VA(DN_LOOKUP))(id); }
-static int dn_bind(void) { return readable(VC_VA(DN_LOOKUP + 3), 4) && **(uint32_t *const *)VC_VA(DN_LOOKUP + 3) != 0; }
-#endif
-static DNatFn dn_find(const char *name) {
+static struct { const char *name; VcNative fn; } dn_tab[DN_SLOTS];
+static VcNative dn_find(const char *name) {
     unsigned h = 2166136261u; for (const char *p = name; *p; p++) h = (h ^ (unsigned char)*p) * 16777619u;
     for (unsigned i = h & (DN_SLOTS - 1), n = 0; n < DN_SLOTS; i = (i + 1) & (DN_SLOTS - 1), n++) {
         if (dn_tab[i].name && !strcmp(dn_tab[i].name, name)) return dn_tab[i].fn;
         if (!dn_tab[i].name) {
-            uint32_t id = dn_hash_of(name);
-            DNatFn f = id ? (DNatFn)dn_lookup(id) : NULL;
+            uint32_t id = vc_native_id(name);
+            VcNative f = vc_native(id);
             if (!f) llog("controller: native %s %s", name, id ? "not in the game's table" : "unknown name");
             dn_tab[i].name = name; dn_tab[i].fn = f; return f;
         }
     }
     return NULL;
 }
-#ifndef DN_TEST
-/* the player exists (same validated chain as VCCutscene / ScriptHook.dll): natives that take the player are safe */
-static int x_player_ready(void) {
-    if (!readable(VC_VA(0x1036F14), 4) || !readable(VC_VA(0x18B6F1C), 4)) return 0;
-    uintptr_t pool = *(uintptr_t *)VC_VA(0x18B6F1C);
-    if (!pool || !readable(pool, 0x1c)) return 0;
-    int index = *(int32_t *)VC_VA(0x1036F14);
-    if (index < 0 || index > 31 || !readable(VC_VA(0x11A8808 + 4u * (unsigned)index), 4)) return 0;
-    uintptr_t info = *(uintptr_t *)VC_VA(0x11A8808 + 4u * (unsigned)index);
-    if (!info || !readable(info, 0x59c)) return 0;
-    uintptr_t ped = *(uintptr_t *)(info + 0x598);
-    return ped && readable(ped, 0x220);
-}
-#endif
 static int dn_has(const char *name) { return dn_find(name) != NULL; }
 static UINT32 dn(const char *name, int argc, UINT32 a0, UINT32 a1, UINT32 a2, UINT32 a3, UINT32 a4, UINT32 a5) {
-    DNatFn f = dn_find(name); if (!f) return 0;
-    UINT32 r = 0, args[8] = { a0, a1, a2, a3, a4, a5, 0, 0 };
-    DNatCtx c = { &r, (UINT32)argc, args, 0 }; f(&c); return r;
+    const UINT32 args[6] = { a0, a1, a2, a3, a4, a5 };
+    return vc_native_call(dn_find(name), (unsigned)argc, args);
 }
 #define P(x) ((UINT32)(uintptr_t)(x))
 #define N0(n) dn(n, 0, 0, 0, 0, 0, 0, 0)
@@ -115,7 +84,7 @@ static unsigned g_joaat(const char *s) {
 }
 static char *g_slurp(const char *path, unsigned *n) {
     HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); if (f == INVALID_HANDLE_VALUE) return NULL;
-    DWORD sz = GetFileSize(f, NULL), got = 0; char *b = (char *)HeapAlloc(GetProcessHeap(), 0, sz + 1);
+    DWORD sz = GetFileSize(f, NULL), got = 0; char *b = sz < (64u << 20) ? (char *)HeapAlloc(GetProcessHeap(), 0, sz + 1) : NULL;
     if (!b || !ReadFile(f, b, sz, &got, NULL)) { CloseHandle(f); if (b) HeapFree(GetProcessHeap(), 0, b); return NULL; }
     CloseHandle(f); b[got] = 0; if (n) *n = got; return b;
 }
@@ -595,7 +564,7 @@ static void d5_game_frame(void) {
     G.dt = g_last ? (float)(now - g_last) : 16.f; if (G.dt > 250.f) G.dt = 250.f; g_last = now; G.now = now; G.tick++;
     D5State st; memset(&st, 0, sizeof st);
     st.lb_on = (BYTE)C.lightbar; st.leds_on = (BYTE)C.player_leds; st.bright = (BYTE)C.brightness;
-    if (!C.enabled || !dn_bind() || !x_player_ready()) {
+    if (!C.enabled || !vc_natives_ready() || !vc_player_ped(vc_player_info(vc_player_index()))) {
         G.ped = 0; G.car_prev = 0; G.cls = NULL; mx_loop_stop(0); mx_loop_stop(1); mx_loop_stop(2); mx_loop_stop(3); d5_set(&st); return;
     }
     if (!g_logged_live) { g_logged_live = 1; llog("controller: gameplay model live (all haptics on; speaker: wanted music, siren, phone ring, caller lines, heartbeat)"); }

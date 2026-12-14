@@ -357,13 +357,14 @@ bool Destroy(State* s, bool bounded = false) {
   if (s->vk.lib) FreeLibrary(s->vk.lib);
   delete s; return true;
 }
+bool OnWine() { return GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr; }
 bool InitVulkan(State& s, IDirect3DDevice9* device) {
   if (FAILED(device->QueryInterface(__uuidof(ID3D9VkInteropDevice), (void**)&s.interop)) || !s.interop) return false;
   s.device = device;
   s.interop->GetVulkanHandles(&s.instance, &s.physical, &s.vkDevice);
   uint32_t index = 0; s.interop->GetSubmissionQueue(&s.queue, &index, &s.family);
   if (!s.vkDevice || !s.queue) return false;
-  const bool wine = GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr;
+  const bool wine = OnWine();
   const char* missing = nullptr;
   if (!FeedVkLoad(&s.vk, s.vkDevice, &missing, wine) || !FeedVkHasTimelineQueries(&s.vk)) return false;
   s.gipa = (PFN_vkGetInstanceProcAddr)GetProcAddress(s.vk.lib, "vkGetInstanceProcAddr");
@@ -533,7 +534,7 @@ bool Build(State& s, const VCBConfig& c, const VCBFrame& f, const Image& scene) 
   if (!ack.ok) return false;
   s.backend = (ack.flags & FEED_ACK_BACKEND_XESS) ? 2 : (ack.flags & FEED_ACK_BACKEND_FSR) ? 1 : 0;
   s.outputFormat = FeedVkFormat((DXGI_FORMAT)(ack.output_fmt ? ack.output_fmt : b.output_fmt));
-  const bool wine = GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr;
+  const bool wine = OnWine();
   VkExternalMemoryHandleTypeFlagBits type = wine ? VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32_BIT :
     VK_EXTERNAL_MEMORY_HANDLE_TYPE_D3D12_RESOURCE_BIT;
   for (unsigned i = 0; i < FEED_SLOTS; ++i) {
@@ -607,27 +608,38 @@ void Release(State& s, VkCommandBuffer cb, unsigned mask) {
   }
   FeedVkExternalTransferN(&s.vk, cb, images, n, s.family, true);
 }
-bool Begin(State& s) {
-  if (!Retired(s, Budget(s))) { s.poisoned = true; return false; }
-  if (s.reset(s.cb, 0) != VK_SUCCESS) return false;
+bool BeginCb(State& s, VkCommandBuffer cb) {
+  if (s.reset(cb, 0) != VK_SUCCESS) return false;
   VkCommandBufferBeginInfo b = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
   b.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-  return s.begin(s.cb, &b) == VK_SUCCESS;
+  return s.begin(cb, &b) == VK_SUCCESS;
+}
+// One submit with optional timeline wait and signals; only the vkQueueSubmit holds DXVK's queue lock.
+bool SubmitTimeline(State& s, VkCommandBuffer cb, VkSemaphore waitSem, uint64_t waitValue, VkSemaphore sig0, uint64_t v0, VkSemaphore sig1, uint64_t v1) {
+  VkSemaphore sigs[2]; uint64_t vals[2]; uint32_t ns = 0;
+  if (sig0) { sigs[ns] = sig0; vals[ns++] = v0; }
+  if (sig1) { sigs[ns] = sig1; vals[ns++] = v1; }
+  const VkPipelineStageFlags stage = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+  VkTimelineSemaphoreSubmitInfo tl = { VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
+  tl.waitSemaphoreValueCount = waitSem ? 1 : 0; tl.pWaitSemaphoreValues = &waitValue;
+  tl.signalSemaphoreValueCount = ns; tl.pSignalSemaphoreValues = vals;
+  VkSubmitInfo si = { VK_STRUCTURE_TYPE_SUBMIT_INFO }; si.pNext = &tl;
+  si.waitSemaphoreCount = waitSem ? 1 : 0; si.pWaitSemaphores = &waitSem; si.pWaitDstStageMask = &stage;
+  si.commandBufferCount = 1; si.pCommandBuffers = &cb; si.signalSemaphoreCount = ns; si.pSignalSemaphores = sigs;
+  s.interop->LockSubmissionQueue();
+  const VkResult r = s.queueSubmit(s.queue, 1, &si, VK_NULL_HANDLE);
+  s.interop->ReleaseSubmissionQueue();
+  return r == VK_SUCCESS;
+}
+// The slow path's own command buffer: begun when the last one has retired, submitted and waited for.
+bool Begin(State& s) {
+  if (!Retired(s, Budget(s))) { s.poisoned = true; return false; }
+  return BeginCb(s, s.cb);
 }
 bool SubmitAndWait(State& s) {
   if (s.end(s.cb) != VK_SUCCESS) return false;
   const uint64_t value = s.submitted + 1;
-  VkTimelineSemaphoreSubmitInfo timeline = { VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
-  timeline.signalSemaphoreValueCount = 1; timeline.pSignalSemaphoreValues = &value;
-  VkSubmitInfo submit = { VK_STRUCTURE_TYPE_SUBMIT_INFO }; submit.pNext = &timeline;
-  submit.commandBufferCount = 1; submit.pCommandBuffers = &s.cb;
-  submit.signalSemaphoreCount = 1; submit.pSignalSemaphores = &s.retired;
-  // Only the immediate queue submit is locked. No IPC, GPU wait or D3D9 call
-  // occurs while holding DXVK's submission queue lock.
-  s.interop->LockSubmissionQueue();
-  const VkResult result = s.queueSubmit(s.queue, 1, &submit, VK_NULL_HANDLE);
-  s.interop->ReleaseSubmissionQueue();
-  if (result != VK_SUCCESS) { s.poisoned = true; return false; }
+  if (!SubmitTimeline(s, s.cb, VK_NULL_HANDLE, 0, s.retired, value, VK_NULL_HANDLE, 0)) { s.poisoned = true; return false; }
   s.submitted = value;
   if (!Retired(s, Budget(s))) { s.poisoned = true; return false; }
   return true;
@@ -661,29 +673,6 @@ void CopyInAll(State& s, VkCommandBuffer cb, const Image& scene, const Image& de
     s.clear(cb, s.shared[FEED_MV], VK_IMAGE_LAYOUT_GENERAL, &zero, 1, &range);
   }
   Release(s, cb, kInputMask);
-}
-// One submit with optional timeline wait and signals; only the vkQueueSubmit holds DXVK's queue lock.
-bool SubmitTimeline(State& s, VkCommandBuffer cb, VkSemaphore waitSem, uint64_t waitValue, VkSemaphore sig0, uint64_t v0, VkSemaphore sig1, uint64_t v1) {
-  VkSemaphore sigs[2]; uint64_t vals[2]; uint32_t ns = 0;
-  if (sig0) { sigs[ns] = sig0; vals[ns++] = v0; }
-  if (sig1) { sigs[ns] = sig1; vals[ns++] = v1; }
-  const VkPipelineStageFlags stage = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
-  VkTimelineSemaphoreSubmitInfo tl = { VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO };
-  tl.waitSemaphoreValueCount = waitSem ? 1 : 0; tl.pWaitSemaphoreValues = &waitValue;
-  tl.signalSemaphoreValueCount = ns; tl.pSignalSemaphoreValues = vals;
-  VkSubmitInfo si = { VK_STRUCTURE_TYPE_SUBMIT_INFO }; si.pNext = &tl;
-  si.waitSemaphoreCount = waitSem ? 1 : 0; si.pWaitSemaphores = &waitSem; si.pWaitDstStageMask = &stage;
-  si.commandBufferCount = 1; si.pCommandBuffers = &cb; si.signalSemaphoreCount = ns; si.pSignalSemaphores = sigs;
-  s.interop->LockSubmissionQueue();
-  const VkResult r = s.queueSubmit(s.queue, 1, &si, VK_NULL_HANDLE);
-  s.interop->ReleaseSubmissionQueue();
-  return r == VK_SUCCESS;
-}
-bool BeginCb(State& s, VkCommandBuffer cb) {
-  if (s.reset(cb, 0) != VK_SUCCESS) return false;
-  VkCommandBufferBeginInfo b = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
-  b.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-  return s.begin(cb, &b) == VK_SUCCESS;
 }
 // DXVK can hold a D3D9 Clear of an image as a deferred clear and run it only when DXVK next
 // uses that image, which is after (and over) this service's out-of-band Vulkan copies. A
@@ -886,7 +875,7 @@ bool FgBuild(State& s, IDirect3DDevice9* device, const D3DSURFACE_DESC& d) {
     FgReleaseSet(s); return FgOff(s, "the helper's test signal on its fences did not arrive");
   }
   // 5. PRESENT, GEN and, when the set has one, HUDLESS, imported as the upscaler's set is
-  const bool wine = GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr;
+  const bool wine = OnWine();
   const VkExternalMemoryHandleTypeFlagBits type = (VkExternalMemoryHandleTypeFlagBits)s.shareType;
   g.hudless = false;
   for (int i = 0; i < 3; ++i) {
