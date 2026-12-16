@@ -7,9 +7,6 @@
 > [!IMPORTANT]
 > **Start a new game.** Saves from earlier builds do not work with this release.
 
-> [!NOTE]
-> The Pole Position dancers are nude. This mod is for adults.
-
 ## Which edition?
 
 Both have the same city, missions, vehicles, audio and scripts, and share saves. Only the way the picture is drawn differs.
