@@ -5011,7 +5011,7 @@ L_0041f1:
     Push 8
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
 L_00421c:
     Push 3
@@ -6506,7 +6506,7 @@ L_0051b0:
     Push 14
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
 L_0051db:
     Push 20
@@ -6964,7 +6964,7 @@ L_005620:
     Push 15
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
 L_00564b:
     PushString "ne_missbank\0"
@@ -8206,7 +8206,7 @@ L_0062fc:
     Push 15
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
 L_006327:
     Push 0
@@ -8541,7 +8541,7 @@ L_00663b:
     Push 15
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
 L_006666:
     Call @L_00fdf3
@@ -8893,7 +8893,7 @@ L_0069b3:
     Push 15
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
 L_0069de:
     Call @L_00fdf3
@@ -9245,7 +9245,7 @@ L_006d2b:
     Push 15
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
 L_006d56:
     Call @L_00fdf3
@@ -9931,6 +9931,13 @@ L_00731a:
     PushF 0.0
     PushF -384.8590087890625
     PushF 63.04899978637695
+    PushF 50.0
+    CallNative SWITCH_ROADS_OFF 6 0
+    PushF 330.0
+    PushF 1440.0
+    PushF 0.0
+    PushF 446.0
+    PushF 1556.0
     PushF 50.0
     CallNative SWITCH_ROADS_OFF 6 0
     Push 1064455782
@@ -14082,6 +14089,13 @@ L_00a713:
     pGet
     PushF 0.0
     CallNative SET_OBJECT_HEADING 2 0
+    PushF 330.0
+    PushF 1440.0
+    PushF 0.0
+    PushF 446.0
+    PushF 1556.0
+    PushF 50.0
+    CallNative SWITCH_ROADS_BACK_TO_ORIGINAL 6 0
     PushF 1.0
     Push 34
     GetStaticPs
@@ -15875,7 +15889,7 @@ L_00bbfd:
     Push 90
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CAR_BY_NAME 2 0
     Push 10
     CallNative WAIT 1 0

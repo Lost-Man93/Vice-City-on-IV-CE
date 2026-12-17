@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "origin": "published release of 2026-12-06 (Mod Releases/x86); the installed game has the same files",
+  "origin": "release build 2026.12.16 (64 bit and 32 bit share these files); the model order is unchanged since the release of 2026-12-06",
   "base_file_dependencies": [
     {
       "path": "common/data/gtxd.ide",

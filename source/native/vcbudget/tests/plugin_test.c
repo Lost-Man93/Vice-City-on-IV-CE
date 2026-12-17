@@ -33,4 +33,16 @@ int main(void){setvbuf(stdout,NULL,_IONBF,0);
  for(int i=0;i<13;i++){uintptr_t s=VC_VA(kSites[i]);setExtra(0);CHECK(call(s,1.0f,0)==0xFFFFFFF0ull);
   setExtra(256);CHECK(call(s,1.0f,0)==0xFFFFFFF0ull+(256ull<<20));CHECK(call(s,0.5f,0)==0xFFFFFFF0ull+(128ull<<20));
   setExtra(512);CHECK(call(s,1.0f,0)==0xFFFFFFF0ull+(512ull<<20));CHECK(call(s,1.0f,1)==0xFFFFFFF0ull);}
+ /* VCBudget 3: the reserve and the DXVK settings */
+ {uint64_t a0,g0,a1,g1;addressRoom(&a0,&g0);CHECK(takeReserve(256));CHECK(takeReserve(256));addressRoom(&a1,&g1);
+  printf("reserve: free %llu -> %llu MiB\n",(unsigned long long)(a0>>20),(unsigned long long)(a1>>20));
+  CHECK(a0-a1>=(250ull<<20)&&a0-a1<=(262ull<<20));MEMORY_BASIC_INFORMATION ri;CHECK(VirtualQuery(g_reserve,&ri,sizeof ri)&&ri.State==MEM_RESERVE);
+  dropReserve();CHECK(!g_reserve);addressRoom(&a1,&g1);CHECK(a1+(8ull<<20)>=a0);
+  wcscpy(g_iniPath,L"Z:\\nonexistent\\VCBudget.ini");char note[220];SetEnvironmentVariableA("DXVK_CONFIG",NULL);
+  CHECK(dxvkSettings(note,sizeof note));printf("%s\n",note);char e[600];GetEnvironmentVariableA("DXVK_CONFIG",e,sizeof e);
+  CHECK(strstr(e,"dxvk.numCompilerThreads = ")&&strstr(e,"dxvk.enableGraphicsPipelineLibrary = True"));
+  SetEnvironmentVariableA("DXVK_CONFIG","dxgi.syncInterval = 0;dxvk.numCompilerThreads = 8");CHECK(dxvkSettings(note,sizeof note));
+  GetEnvironmentVariableA("DXVK_CONFIG",e,sizeof e);printf("player's own kept: %s\n",e);
+  CHECK(strstr(e,"dxvk.numCompilerThreads = 8")&&!strstr(e,"dxvk.numCompilerThreads = 2")&&!strstr(e,"dxvk.numCompilerThreads = 3")&&!strstr(e,"dxvk.numCompilerThreads = 4")&&strstr(e,"Threads = 8; dxvk.enableGraphicsPipelineLibrary = True"));
+  SetEnvironmentVariableA("DXVK_CONFIG",NULL);}
  puts("plugin OK");return 0;}

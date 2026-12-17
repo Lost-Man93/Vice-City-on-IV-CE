@@ -1700,7 +1700,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 18
     GetLocalPs
@@ -1711,7 +1711,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 19
     GetLocalPs
@@ -1722,7 +1722,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 20
     GetLocalPs
@@ -1733,7 +1733,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 21
     GetLocalPs
@@ -1744,7 +1744,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 22
     GetLocalPs
@@ -1755,7 +1755,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 23
     GetLocalPs
@@ -1766,7 +1766,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 24
     GetLocalPs
@@ -1777,7 +1777,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 25
     GetLocalPs
@@ -1788,7 +1788,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 26
     GetLocalPs
@@ -1799,7 +1799,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 27
     GetLocalPs
@@ -1810,7 +1810,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 28
     GetLocalPs
@@ -1821,7 +1821,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 29
     GetLocalPs
@@ -1832,7 +1832,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 30
     GetLocalPs
@@ -1843,7 +1843,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 31
     GetLocalPs
@@ -1854,7 +1854,7 @@ L_000879:
     Push 59
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 17
     GetLocalPs
@@ -2368,7 +2368,7 @@ S225_create:
     Push 32
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 32
     GetLocalPs
@@ -2417,7 +2417,7 @@ S225_create:
     Push 34
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 34
     GetLocalPs
@@ -2465,7 +2465,7 @@ S225_create:
     Push 35
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 35
     GetLocalPs
@@ -2513,7 +2513,7 @@ S225_create:
     Push 36
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 36
     GetLocalPs
@@ -2570,7 +2570,7 @@ S225_create:
     Push 37
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 37
     GetLocalPs
@@ -2618,7 +2618,7 @@ S225_create:
     Push 38
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 38
     GetLocalPs
@@ -2666,7 +2666,7 @@ S225_create:
     Push 39
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 39
     GetLocalPs
@@ -2709,7 +2709,7 @@ S225_create:
     Push 40
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 40
     GetLocalPs
@@ -2761,7 +2761,7 @@ S225_create:
     Push 41
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 41
     GetLocalPs
@@ -7122,7 +7122,7 @@ L_004f8a:
     Push 59
     GetLocalPs
     pGet
-    PushString "cop_mloroom\0"
+    PushString "cop_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 18
     GetLocalPs
@@ -7133,7 +7133,7 @@ L_004f8a:
     Push 59
     GetLocalPs
     pGet
-    PushString "cop_mloroom\0"
+    PushString "cop_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 19
     GetLocalPs
@@ -7144,7 +7144,7 @@ L_004f8a:
     Push 59
     GetLocalPs
     pGet
-    PushString "cop_mloroom\0"
+    PushString "cop_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 20
     GetLocalPs
@@ -7155,7 +7155,7 @@ L_004f8a:
     Push 59
     GetLocalPs
     pGet
-    PushString "cop_mloroom\0"
+    PushString "cop_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 17
     GetLocalPs
@@ -8447,7 +8447,7 @@ L_005fb2:
     Push 59
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
 L_0060a7:
     Jump @L_0069ae
@@ -9203,7 +9203,7 @@ L_006684:
     Push 59
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 47
     GetLocalPs
@@ -20790,7 +20790,7 @@ LD_005d69:
     Push 34
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 10
     GetLocalPs
@@ -20887,7 +20887,7 @@ LD_005d69:
     Push 34
     GetLocalPs
     pGet
-    PushString "strip_mloroom\0"
+    PushString "strip_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
     Push 14
     Push 31

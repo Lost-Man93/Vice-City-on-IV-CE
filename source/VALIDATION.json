@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "date": "2026-12-14",
+  "date": "2026.12.16",
   "native_verification": {
     "compiler_version": "0.13.0",
     "target": "x86-windows-gnu",
@@ -8,14 +8,15 @@
     "opus": {
       "version": "1.6",
       "source_count": 137,
-      "sha256": "0f9bec0b1c5e17485aee2afeeb0cc86fdaa0fcfe385e5d83b9b8f741cde3bf03",
-      "bytes": 2991522
+      "sha256": "7e97eb6666e69f9403cc05b02fbe7780534e03843711bf2f8e6c26460741155f",
+      "bytes": 2974566,
+      "note": "libopus.a embeds the checkout path in assert strings, so its hash differs per folder; VCCore.asi does not."
     },
     "modules": {
       "vccore": {
         "file": "VCCore.asi",
         "bytes": 4535296,
-        "sha256": "e0b95f6ebbf46e944beedefe0bb0c9c1530db2a201426f3f9bca5539ec507489"
+        "sha256": "f04bb01e2ae3ea0ee35bb0eac743998cf5c71512ac4357d89eaa9379c1ab0f19"
       }
     },
     "fixtures": [
@@ -26,11 +27,11 @@
       },
       {
         "file": "vccore-fixture.exe",
-        "sha256": "732fc7ac2b7de4462ca94aeace701f96ce949df1bbb07196797f6b3e0916c815",
+        "sha256": "2bfce6a9885ef266f1bc1d33ee9406e0eb959c426ace7e16bf0783d5c48bc422",
         "status": "Built; run explicitly under Windows or Wine."
       }
     ],
-    "scope": "Two builds are identical and equal the installed VCCore.asi. Both fixtures pass in Wine."
+    "scope": "Build 2026.12.16: two builds are identical and equal the shipped VCCore.asi. The only change from the previous build is the 4-byte version text in the log banner. Both fixtures pass in Wine (2026-12-16)."
   },
   "renderer_verification": {
     "outputs": {
@@ -49,7 +50,7 @@
       "clang": "20.1.2",
       "zig_executable_sha256": "2858dc89dbbfdd08cceda1b841e7fd0a793a1a67b49f150bc3d0d1de44ed7f51"
     },
-    "scope": "Two builds are identical and equal the installed files. The release of 2026-12-06 has older binaries."
+    "scope": "Rebuilt twice for build 2026.12.16; both builds are identical and equal the shipped files."
   },
   "paired_dlssiv_sdk_inputs": {
     "crt/include/vcruntime.h": "a2fe9117dc2640e243f91fa94e1d05fc35083218c2a67a446db9e34cece779b5",
@@ -98,10 +99,11 @@
   "scripts": {
     "count": 96,
     "bytes": 5767168,
-    "canonical_projection_sha256": "25ac96dec5d21fcb611f1a6569d5cbdbb41d08fc65e8a419b12c8b508c3ffd09",
+    "canonical_projection_sha256": "1335d62e3d3b6ef96e888d3a43c463566e95df140ca56d9f3d297951697bbd2f",
     "unreachable_bytes_removed": 255122,
     "instructions_matched_old_to_new": 1750501,
-    "different": 0
+    "different": 0,
+    "note": "Build 2026.12.16: all 96 sources assemble to the shipped members byte for byte."
   },
   "model_order": {
     "models": 5426,
@@ -128,7 +130,8 @@
       "Owner: \"Blood stains are back\" after undo283 and headlights-only284."
     ],
     "untested": [
-      "The 2026-12-14 32-bit package, and wanted levels five and six",
+      "The 2026.12.16 changes (paths, pickups, interiors, office income, textures) have not all been played.",
+      "Wanted levels five and six",
       "Strict weapon attribution in some rampages",
       "Windows",
       "Steam Deck",
@@ -137,8 +140,14 @@
     ]
   },
   "vcbudget": {
-    "sha256": "852de66fb3031915aaf191783ca33992259f6b1027d5761a1a0e7beae195d5ba",
-    "bytes": 27648,
-    "scope": "Two builds are identical. Policy and plugin tests pass; not yet run in the game."
+    "version": 3,
+    "sha256": "bd104e86a90deddd9883dab58db8e953d084327b4e2b8b02c75001218e6e7cfb",
+    "bytes": 30208,
+    "scope": "Build 2026.12.16: two builds are identical. Budget and reserve policy tests pass; the plugin test passes under Wine (address measurement, reserve take/release, DXVK_CONFIG merge); the bundled DXVK 3.2.1 reports both DXVK settings as effective. Version 3 is not yet run in the game; version 2 was played in the 32-bit package on 2026-12-14 (Proton).",
+    "previous": {
+      "version": 2,
+      "sha256": "852de66fb3031915aaf191783ca33992259f6b1027d5761a1a0e7beae195d5ba",
+      "bytes": 27648
+    }
   }
 }

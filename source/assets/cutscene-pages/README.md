@@ -1,4 +1,4 @@
-# Build 279 destruction-animation pages
+# Destruction-animation pages (repaged in build 279)
 
 This hash-guarded builder reproduces the complete 279 script.img from the
 **original Build277** container. It writes a new folder; copy/install is a
@@ -6,7 +6,7 @@ separate decision. It needs Python 3.11+ and `fourfury==0.13.3` from the main
 requirements file. Run from the Source root:
 
 ```sh
-python assets/cutscene-pages/build.py --resources-from /path/to/277/release/update/common/data/cdimages/script.img --out ../VCANGCE-build/cutscene-pages
+python assets/cutscene-pages/build.py --resources-from /path/to/277/release/update/common/data/cdimages/script.img --out ../build/cutscene-pages
 ```
 
 Use the matching279 image with the normal script builder. This asset builder

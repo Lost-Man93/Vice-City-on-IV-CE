@@ -1,4 +1,13 @@
-/* VCBudget 2 - texture memory for the 32-bit edition of Advanced Vice City Next Gen.
+/* VCBudget 3 - memory helper for the 32-bit edition of Advanced Vice City Next Gen (build 2026.12.16).
+
+Version 3 adds two kinds of help next to the texture budget below, both aimed at the 32-bit address space,
+which is what runs out first in this edition (the 2026-12-14 play test fell to 491 MiB free while loading):
+- DXVK settings, set before DXVK starts, through DXVK's own DXVK_CONFIG variable: fewer shader-compiler
+  threads, and no second, optimised copy of every pipeline compiled in the background. Both cut the address
+  space DXVK and the driver use while a district loads. A DXVK_CONFIG the player set keeps its own keys.
+- An address-space reserve (guard_policy.h): one contiguous block reserved at start, released when space
+  runs low, so the game and driver get a large unbroken gap exactly then.
+
 
 GTA IV's quality table holds streaming near 1,070 MiB at High, which is too little for this city: parts
 of it unload in view. The 64-bit edition raises that limit from VCRender, because its graphics driver
@@ -20,6 +29,7 @@ finds GTAIV.exe 1.2.0.59 wherever Windows put it.
 #include <string.h>
 #include "../vccore/vc_image.h"
 #include "budget_policy.h"
+#include "guard_policy.h"
 
 float vcrBudgetExtra = 0.0f;
 uintptr_t vcrAvailTarget = 0x427E40;
@@ -58,6 +68,11 @@ static const uintptr_t kSites[13] = {
 
 static HMODULE g_module;
 static BudgetPolicy g_policy;
+static GuardPolicy g_guardPolicy;
+static GuardState g_guard;
+static void *g_reserve;      /* the reserved block, or NULL */
+static int g_reserveMiB;     /* its size from VCBudget.ini (Memory/ReserveMiB) */
+static char g_startNote[300]; /* what DllMain did, logged once the log exists */
 static wchar_t g_logPath[MAX_PATH];
 static wchar_t g_iniPath[MAX_PATH];
 
@@ -220,6 +235,42 @@ static int freeRamMiB(void) {
   return mib > 0x7FFFFFFF ? 0x7FFFFFFF : (int) mib;
 }
 
+/* Reserve the block from the top of the space, away from where the heaps grow. Nothing is committed. */
+static int takeReserve(int mib) {
+  if (g_reserve || mib <= 0) return g_reserve != NULL;
+  g_reserve = VirtualAlloc(NULL, (SIZE_T) mib << 20, MEM_RESERVE | MEM_TOP_DOWN, PAGE_NOACCESS);
+  return g_reserve != NULL;
+}
+
+static void dropReserve(void) {
+  if (g_reserve) VirtualFree(g_reserve, 0, MEM_RELEASE);
+  g_reserve = NULL;
+}
+
+/* "key = value" pairs for DXVK, added to DXVK_CONFIG only where the player has not set the key. */
+static int dxvkSettings(char *note, size_t noteLen) {
+  int threads = (int) GetPrivateProfileIntW(L"DXVK", L"CompilerThreads", 0, g_iniPath);
+  int optimised = (int) GetPrivateProfileIntW(L"DXVK", L"OptimizedPipelines", 0, g_iniPath);
+  if (threads < 0 && optimised) { snprintf(note, noteLen, "DXVK settings off in VCBudget.ini"); return 0; }
+  if (threads == 0) {   /* a third of the processor threads, 2 to 4 */
+    SYSTEM_INFO si; GetSystemInfo(&si);
+    threads = clampi((int) si.dwNumberOfProcessors / 3, 2, 4);
+  }
+  char have[1024] = "", add[256] = "";
+  DWORD n = GetEnvironmentVariableA("DXVK_CONFIG", have, sizeof have);
+  if (n >= sizeof have) { snprintf(note, noteLen, "DXVK_CONFIG is set and too long to extend; left alone"); return 0; }
+  if (threads > 0 && !strstr(have, "dxvk.numCompilerThreads"))
+    snprintf(add + strlen(add), sizeof add - strlen(add), "dxvk.numCompilerThreads = %d; ", threads);
+  if (!optimised && !strstr(have, "dxvk.enableGraphicsPipelineLibrary"))
+    snprintf(add + strlen(add), sizeof add - strlen(add), "dxvk.enableGraphicsPipelineLibrary = True; ");
+  if (!add[0]) { snprintf(note, noteLen, "DXVK_CONFIG already sets these keys; left alone"); return 0; }
+  char all[1400];
+  snprintf(all, sizeof all, "%s%s%s", have, (n && have[n - 1] != ';') ? "; " : "", add);
+  if (!SetEnvironmentVariableA("DXVK_CONFIG", all)) { snprintf(note, noteLen, "could not set DXVK_CONFIG"); return 0; }
+  snprintf(note, noteLen, "DXVK_CONFIG: %s", all);
+  return 1;
+}
+
 static void setExtra(int mib) { vcrBudgetExtra = (float) mib * 1048576.0f; }
 
 static DWORD WINAPI watchThread(void *unused) {
@@ -232,6 +283,18 @@ static DWORD WINAPI watchThread(void *unused) {
     Sleep(low < g_policy.growFree ? 1000 : 2000);
     uint64_t un = 0, gap = 0;
     addressRoom(&un, &gap);
+    int act = guard_next(&g_guardPolicy, &g_guard, (int) (un >> 20), (int) (gap >> 20));
+    if (act != GUARD_KEEP) {
+      int before = (int) (un >> 20), beforeGap = (int) (gap >> 20);
+      if (act == GUARD_RELEASE) { dropReserve(); g_guard.held = 0; }
+      else if (takeReserve(g_reserveMiB)) { g_guard.held = 1; g_guard.rearms++; }
+      addressRoom(&un, &gap);
+      char line[200];
+      snprintf(line, sizeof line, "[reserve] %s %d MiB: free %d -> %d MiB, largest gap %d -> %d MiB",
+               act == GUARD_RELEASE ? "released" : (g_guard.held ? "taken again" : "could not take"),
+               g_reserveMiB, before, (int) (un >> 20), beforeGap, (int) (gap >> 20));
+      logline(line);
+    }
     low = (int) (un >> 20);
     int extra = budget_next(&g_policy, &state, low, (int) (gap >> 20), freeRamMiB());
     setExtra(extra);
@@ -305,22 +368,21 @@ static int setting(const wchar_t *key, int standard, int lo, int hi) {
   return clampi((int) GetPrivateProfileIntW(L"Streaming", key, standard, g_iniPath), lo, hi);
 }
 
+/* The texture budget stays at the game's value; only the reserve (if held) keeps being watched. */
+static DWORD reserveOnly(const char *why) {
+  logline(why);
+  g_policy.max = g_policy.start = 0;
+  if (g_reserve) CloseHandle(CreateThread(NULL, 0, watchThread, NULL, 0, NULL));
+  return 0;
+}
+
 static DWORD WINAPI installThread(void *unused) {
   (void) unused;
+  if (g_startNote[0]) logline(g_startNote);
   if (vcrenderOwnsBudget()) {
+    dropReserve();
     logline("[budget] VCRender is enabled; it owns the texture budget");
     return 0;
-  }
-  if (!vc_img_ok()) {
-    char line[260];
-    snprintf(line, sizeof line, "[budget] not GTAIV.exe 1.2.0.59 (%s); texture budget unchanged", vc_img_status());
-    logline(line);
-    return 0;
-  }
-  {
-    char line[260];
-    snprintf(line, sizeof line, "[budget] %s", vc_img_status());
-    logline(line);
   }
   g_policy.step = 64;
   g_policy.growRam = 1024;
@@ -333,10 +395,17 @@ static DWORD WINAPI installThread(void *unused) {
   /* At least two steps between giving back and growing, or the two would chase each other. */
   g_policy.growFree = setting(L"GrowAddressMiB", 1100, g_policy.lowFree + 2 * g_policy.step, 4096);
   g_policy.growGap = setting(L"GrowGapMiB", 400, g_policy.lowGap + 2 * g_policy.step, 4096);
-  if (g_policy.max == 0) {
-    logline("[budget] MaxTextureMiB=0; the game's own texture budget applies");
-    return 0;
+  g_guardPolicy = guard_policy(g_reserve ? g_reserveMiB : 0, g_policy.lowFree, g_policy.lowGap,
+                               g_policy.growFree, g_policy.growGap);
+  g_guard.held = g_reserve != NULL;
+  char line[260];
+  if (!vc_img_ok()) {
+    snprintf(line, sizeof line, "[budget] not GTAIV.exe 1.2.0.59 (%s); texture budget unchanged", vc_img_status());
+    return reserveOnly(line);
   }
+  snprintf(line, sizeof line, "[budget] %s", vc_img_status());
+  logline(line);
+  if (g_policy.max == 0) return reserveOnly("[budget] MaxTextureMiB=0; the game's own texture budget applies");
   char why[160] = "";
   int r = 0;
   for (int try = 0; try < 120; try++) {
@@ -345,20 +414,17 @@ static DWORD WINAPI installThread(void *unused) {
     Sleep(500);
   }
   if (r != 1) {
-    char line[220];
     snprintf(line, sizeof line, "[budget] texture budget left at the game's own value: %s", why);
-    logline(line);
-    return 0;
+    return reserveOnly(line);
   }
   uint64_t un = 0, gap = 0;
   int linuxView = addressRoom(&un, &gap);
   if ((int) (un >> 20) < g_policy.lowFree || (int) (gap >> 20) < g_policy.lowGap) g_policy.start = 0;
   setExtra(g_policy.start);
-  char line[220];
   snprintf(line, sizeof line,
-           "[budget] VCBudget 2: extra %d MiB, up to %d (13 calls). Free %d MiB, largest gap %d MiB (%s)",
+           "[budget] VCBudget 3: extra %d MiB, up to %d (13 calls). Free %d MiB, largest gap %d MiB (%s); reserve %d MiB %s",
            g_policy.start, g_policy.max, (int) (un >> 20), (int) (gap >> 20),
-           linuxView ? "Windows and Linux view" : "Windows view");
+           linuxView ? "Windows and Linux view" : "Windows view", g_reserveMiB, g_reserve ? "held" : "off");
   logline(line);
   CloseHandle(CreateThread(NULL, 0, watchThread, NULL, 0, NULL));
   return 0;
@@ -376,6 +442,15 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
   _snwprintf(g_iniPath, MAX_PATH, L"%lsVCBudget.ini", path);
   _snwprintf(g_logPath, MAX_PATH, L"%lsVCBudget.log", path);
   DeleteFileW(g_logPath);
+  /* Both run here, before the game creates its Direct3D device: DXVK reads DXVK_CONFIG when it starts, and the
+     reserve has to be taken while the space is still in one piece. Neither commits memory. */
+  char dx[220] = "";
+  dxvkSettings(dx, sizeof dx);
+  g_reserveMiB = clampi((int) GetPrivateProfileIntW(L"Memory", L"ReserveMiB", 256, g_iniPath), 0, 512);
+  int held = takeReserve(g_reserveMiB);
+  snprintf(g_startNote, sizeof g_startNote, "[start] %s; reserve %d MiB %s", dx, g_reserveMiB,
+           g_reserveMiB ? (held ? "taken" : "could not be taken") : "off");
+  if (!held) g_reserveMiB = 0;
   CloseHandle(CreateThread(NULL, 0, installThread, NULL, 0, NULL));
   return TRUE;
 }

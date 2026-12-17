@@ -822,7 +822,7 @@ L_0007f6:
     Push 5
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
 L_000856:
     Push 3
@@ -4714,9 +4714,14 @@ L_0030df:
     Push 13
     GetLocalPs
     pGet
-    Push 12
+    ; health += amount paid (was: set to max health even when the price was capped at cash)
+    Push 8
     GetLocalPs
     pGet
+    Push 10
+    GetLocalPs
+    pGet
+    Add
     CallNative SET_CHAR_HEALTH 2 0
     Push 10
     GetLocalPs

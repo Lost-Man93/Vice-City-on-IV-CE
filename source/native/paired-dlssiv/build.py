@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the paired Build 264 DLSS-IV client/helper; requires separately acquired SDKs."""
+"""Build the paired DLSS-IV client/helper shipped in release 2026.12.16; requires separately acquired SDKs."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'source/dlssiv'
 # What the current package ships. The client carries the XeSS backend fix (2026-11-18) and the
 # reworded DXVK notice (2026-12-01); the helper carries the NGX PathListInfo search (2026-11-19).
-EXPECTED = {'dlssiv-client.dll': '0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc',
+EXPECTED = {'dlssiv-client.dll': 'b4f4c0b1f6ded6fae9832803c3695b97698d64c0f11f5407d846fe9e6d5ddf65',
             'dlssiv-helper-bridge.exe': '8aec4b7d191b0a09b1942fa8b822aea44d182c844b2d22c89c820c1bafc2c496'}
-# Superseded, kept so an older build can be recognised: client b71acebec3935229f23baee2bfa897b9624c4024
+# Superseded, kept so an older build can be recognised: client 0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc (2026-12-01), b71acebec3935229f23baee2bfa897b9624c4024
 # cb6460c4abaf31a78782f552 (before the XeSS fix), helper a3f500ff812dff919018512fba7967d7b233d3b7dce628
 # 7406129e17f4b48d7f (before PathListInfo: forced DLSS could not find nvngx_dlss.dll).
 

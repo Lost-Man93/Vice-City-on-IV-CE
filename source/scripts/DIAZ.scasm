@@ -81530,7 +81530,7 @@ L_03e260:
     Push 233
     GetLocalPs
     pGet
-    PushString "mansion_int\0"
+    PushString "man_mloroom\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 210
     GetLocalPs
@@ -81541,7 +81541,7 @@ L_03e260:
     Push 233
     GetLocalPs
     pGet
-    PushString "mansion_int\0"
+    PushString "man_mloroom\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 213
     GetLocalPs

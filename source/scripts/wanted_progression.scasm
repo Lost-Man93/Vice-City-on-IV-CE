@@ -1147,6 +1147,9 @@ VCWV_keep_player:
     GetLocalPs
     pGet
     JumpTrue @VCWV_keep_ret
+VCWV_keep_release:
+    ; Hand the car and driver back to the game. Wrecks and bodies stay where
+    ; they fell and the game removes them out of view, like its own police.
     Push 11
     GetLocalPs
     CallNative MARK_CAR_AS_NO_LONGER_NEEDED 1 0
@@ -1169,17 +1172,17 @@ VCWV_keep_not_taken:
     GetLocalPs
     pGet
     CallNative IS_CAR_DEAD 1 1
-    JumpTrue @VCWV_keep_drop
+    JumpTrue @VCWV_keep_release
     Push 10
     GetLocalPs
     pGet
     CallNative DOES_CHAR_EXIST 1 1
-    JumpFalse @VCWV_keep_drop
+    JumpFalse @VCWV_keep_release
     Push 10
     GetLocalPs
     pGet
     CallNative IS_CHAR_DEAD 1 1
-    JumpTrue @VCWV_keep_drop
+    JumpTrue @VCWV_keep_release
     Push 13
     GetLocalPs
     pGet
@@ -1226,7 +1229,42 @@ VCWV_keep_not_taken:
     pGet
     PushF 250.0
     fCmpGT
+    JumpTrue @VCWV_keep_drop
+    Push 7
+    GetLocalPs
+    pGet
+    JumpTrue @VCWV_keep_ret
+    Push 20
+    GetLocalPs
+    pGet
+    PushF 30.0
+    fCmpLT
     JumpFalse @VCWV_keep_ret
+    Push 1
+    GetLocalPs
+    pGet
+    Push 12
+    Add
+    GetStaticPs
+    pGet
+    JumpTrue @VCWV_keep_ret
+    Push 1
+    Push 1
+    GetLocalPs
+    pGet
+    Push 12
+    Add
+    GetStaticPs
+    pSet
+    ; TASK_COMBAT(Ped ped, Ped target): Scripting.h:330, natives32.h:1193
+    Push 10
+    GetLocalPs
+    pGet
+    Push 13
+    GetLocalPs
+    pGet
+    CallNative TASK_COMBAT 2 0
+    Return 8 0
 VCWV_keep_drop:
     Push 10
     GetLocalPs
@@ -1256,6 +1294,14 @@ VCWV_keep_clear:
     Push 1
     GetLocalPs
     pGet
+    GetStaticPs
+    pSet
+    Push 0
+    Push 1
+    GetLocalPs
+    pGet
+    Push 12
+    Add
     GetStaticPs
     pSet
     Push 4
@@ -1417,7 +1463,7 @@ VCWV_keep_driver:
     Push 11
     GetLocalPs
     pGet
-    Push 1
+    Push 3
     Push 3
     GetLocalPs
     pGet
@@ -1500,7 +1546,7 @@ VCWV_keep_armed:
     Push 10
     GetLocalPs
     pGet
-    Push 0
+    Push 1
     CallNative SET_CHAR_WILL_LEAVE_CAR_IN_COMBAT 2 0
     Push 7
     GetLocalPs
@@ -1547,7 +1593,7 @@ VCWV_keep_heli_task:
 VCWV_keep_ret:
     Return 8 0
 
-.data   ; statics + globals and any trailing bytes, verbatim. The zero tail keeps this member at 5588 bytes: VCCore pins the archive directory (vclitter_inputs.h)
+.data   ; statics + globals and any trailing bytes, verbatim. The zero tail keeps this member at 5416 bytes: VCCore pins the archive directory (vclitter_inputs.h)
     0000000000000000000000000000000000000000000000000000000000000000
     0000000000000000000000000000000000000000000000000000000000000000
     0000000000000000000000000000000000000000000000000000000000000000
@@ -1573,7 +1619,4 @@ VCWV_keep_ret:
     0000000000000000000000000000000000000000000000000000000000000000
     0000000000000000000000000000000000000000000000000000000000000000
     0000000000000000000000000000000000000000000000000000000000000000
-    0000000000000000000000000000000000000000000000000000000000000000
-    0000000000000000000000000000000000000000000000000000000000000000
-    0000000000000000000000000000000000000000000000000000000000000000
-    0000000000000000000000000000000000000000000000000000
+    0000000000000000

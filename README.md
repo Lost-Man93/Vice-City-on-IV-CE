@@ -2,10 +2,10 @@
 
 **Vice City, its city and its story, inside GTA IV: The Complete Edition.** No downgrade, no Games for Windows Live, no .NET, and your `GTAIV.exe` is never replaced.
 
-**Final release, build 2026-12-14.** Download it from [Releases](https://github.com/Lost-Man93/Vice-City-on-IV-CE/releases) or from [Nexus Mods](https://www.nexusmods.com/gta4/mods/1887).
+**Release build 2026.12.16.** Download it from [Releases](https://github.com/Lost-Man93/Vice-City-on-IV-CE/releases) or from [Nexus Mods](https://www.nexusmods.com/gta4/mods/1887).
 
 > [!IMPORTANT]
-> **Start a new game.** Saves from earlier builds do not work with this release.
+> **Start a new game.** Saves from builds before 2026.12.16 do not work with this release.
 
 ## Which edition?
 
@@ -17,9 +17,9 @@ Both have the same city, missions, vehicles, audio and scripts, and share saves.
 | Picture | Drawn by a separate 64-bit program (DXVK 3.2.1, Vulkan) | Drawn by the game itself (DXVK 3.2.1, Vulkan) |
 | Upscaling | DLSS, XeSS or FSR, chosen for your card | None |
 | Frame generation | Included, off by default | None |
-| Extra texture memory | 1,024 MiB | 256 to 512 MiB, adjusted as you play by VCBudget 2 |
+| Extra texture memory | 512 MiB | 256 to 512 MiB, adjusted as you play by VCBudget 3, plus a 256 MiB reserve |
 | Files | 359 | 333 |
-| Download | `AVCNG64BIT-FINAL-2026-12-14.zip`, 8.6 GB | `AVCNG32BIT-FINAL-2026-12-14.zip`, 8.4 GB |
+| Download | `Advanced-Vice-City-Next-Gen-64bit-2026.12.16.zip`, 8.6 GB | `Advanced-Vice-City-Next-Gen-32bit-2026.12.16.zip`, 8.4 GB |
 
 **If you are not sure, take 64 bit.** GTA IV itself stays a 32-bit program in both.
 
@@ -55,11 +55,21 @@ GitHub's automatic *Source code* downloads are not the mod.
 
 ## New in this release
 
-- All 96 game scripts cleaned: 255 KB of code that could never run is gone.
+- Traffic now uses the airport roads, the boat channels join up, and a dead-end road stub is connected. Two road points that floated above Ocean Beach and the stadium are back on the ground.
+- Traffic stays off the InterGlobal Studios lot until its gates open, traffic comes back after Trojan Voodoo, and a leftover map blip after a Kaufman Cabs mission is gone.
+- Pickups inside the police station, bank, mall and strip club appear in their rooms again, and two health pickups no longer sit inside a wall and a step.
+- Hospital and bank interiors have their own lighting.
+- A new game loads the city around the starting point before you take control, and the intro now ends on the Vice City logo instead of an empty frame.
+- Businesses pay only through the cash pickup at each property; they no longer pay twice. Food counters heal by the amount you pay.
+- 17 pedestrian models no longer show a placeholder checker texture.
+- Weapon, vehicle and hotel textures compressed: less video memory for the same look. Distant palms and trees end at 600 m, also to save memory.
+- Handling data fixed for seven vehicles, and a duplicate car-colour row removed.
+- Fixed the wanted-level police: Vice Squad Cheetahs and the other police units now get out and fight, and no longer vanish when shot.
 - Fixed the crash when the wanted level rose.
-- Tidied VCCore and the renderer. VCCore is 120 KB smaller.
-- DXVK 3.2.1 in both editions.
-- 32 bit: VCBudget 2. It now raises and lowers texture memory in steps, measures free memory correctly on current Wine, and no longer drops a large part of the city at once when memory gets tight.
+- All 96 game scripts cleaned: code that could never run is gone.
+- VCCore 1.9 and DXVK 3.2.1 in both editions.
+- 64 bit: the extra texture memory is now 512 MiB, which keeps the game's memory steady on long drives.
+- 32 bit: VCBudget 3. Besides moving texture memory up and down, it keeps a large block of the game's memory in reserve for the moment it runs low, and tells DXVK to use less memory while compiling shaders. No .exe files.
 
 ## Source
 
@@ -73,8 +83,8 @@ python3 -I source/tools/verify_source.py
 
 | File | Bytes | SHA-256 |
 |---|---|---|
-| `AVCNG64BIT-FINAL-2026-12-14.zip` | 8,615,696,965 | `34175ad56eadfac8ee9c76ceb2266f184a1a1f001dbb9f9ee43205ed74ded091` |
-| `AVCNG32BIT-FINAL-2026-12-14.zip` | 8,404,725,394 | `2eb4dfd61d7c52889e5630497c073056de406cfae22d70afbf2c144a5180c033` |
+| `Advanced-Vice-City-Next-Gen-64bit-2026.12.16.zip` | 8,615,697,448 | `8591519fcfb39e3f2222c8c9f92549fe3fe719117580995060d6ef818ab1d0e5` |
+| `Advanced-Vice-City-Next-Gen-32bit-2026.12.16.zip` | 8,404,729,489 | `ff90146ad9d09ed17ea4d27c292d609a8eb5a2540ebbcb192e0bce404739481c` |
 
 ## Credits
 

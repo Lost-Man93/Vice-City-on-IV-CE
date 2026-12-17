@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "release": "2026-12-06",
+  "release": "2026.12.16",
   "scope": "Public defaults of the 64-bit edition.",
   "files": [
     {
@@ -30,8 +30,8 @@
     },
     {
       "path": "plugins/VCRender.ini",
-      "bytes": 3464,
-      "sha256": "1ec08868c38c2b7ca40eb97134929dd7186ffd4336d91e23ba609369c7fdb9e3"
+      "bytes": 3463,
+      "sha256": "49c58915d264940100a97d3d6552451983707cdcaaead0e82e1f14bd48e7a78d"
     },
     {
       "path": "plugins/global.ini",

@@ -73247,6 +73247,8 @@ L_038eb3:
 L_038eef:
     Jump @L_038462
 L_038ef4:
+    PushF 1.0
+    CallNative SET_CAR_DENSITY_MULTIPLIER 1 0
     Push 53
     GetStaticPs
     pGet

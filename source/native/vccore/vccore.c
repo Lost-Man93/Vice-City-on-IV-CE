@@ -52,7 +52,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         *slash = 0;
         snprintf(log, sizeof log, "%s\\VCCore.log", dir);
         DeleteFileA(log);
-        note(log, "VCCore 1.8 (2026-12-12): Project Thunder + VCAudioHeap + VCCutscene + VCMusic + VCScriptHook + native loading handoff + VCAPC + CPU fixes + rain droplets + FusionFix camera centering\n");
+        note(log, "VCCore 1.9 (2026.12.16): Project Thunder + VCAudioHeap + VCCutscene + VCMusic + VCScriptHook + native loading handoff + VCAPC + CPU fixes + rain droplets + FusionFix camera centering\n");
         snprintf(line, sizeof line, "image: %s\n", vc_img_status());
         note(log, line);
         unsigned standalone_count = 0;

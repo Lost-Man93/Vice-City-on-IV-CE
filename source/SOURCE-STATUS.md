@@ -1,31 +1,34 @@
 # Source status
 
-As of **14 December 2026**.
+As of **16 December 2026**. This is the source of **Advanced Vice City Next Gen, release build 2026.12.16** (64 bit and
+32 bit).
 
 | Part | State |
 |---|---|
-| Scripts | The 96 sources assemble to the installed scripts byte for byte. Code that nothing could reach (255,122 bytes) was removed on 14 December; all 1,750,501 remaining instructions correspond one to one with the scripts before it. `wanted_progression` also carries the 14 December crash fix. |
-| `VCCore.asi` | Builds to the installed file exactly. Its litter module accepts only the installed script archive (see [native/README.md](native/README.md)). |
-| `VCRender.asi`, `VCRenderHost.exe` | Build to the installed files exactly. |
-| `config/` | The text files of the 6 December 2026 release. |
-| `VCBudget.asi` | Version 2, builds to the released file exactly. |
-| Paired DLSS-IV | Unchanged since the 6 December release; not rebuilt on 14 December. |
+| Scripts | The 96 sources assemble to the shipped scripts byte for byte. Build 2026.12.16 adds the path, pickup, interior-room, office-income, food, studio-gate, Trojan Voodoo, Kaufman and new-game loading fixes. |
+| `VCCore.asi` | Builds to the shipped file exactly (`f04bb01e…`); two builds are identical and both fixtures pass in Wine. Its litter module accepts only the shipped script archive and data files (see [native/README.md](native/README.md)). |
+| `VCRender.asi`, `VCRenderHost.exe` | Rebuilt for this build; they equal the shipped files exactly. |
+| Paired DLSS-IV (`dlssiv-client.dll`, `dlssiv-helper-bridge.exe`) | The shipped files are the ones this source built on 2026-12-08. Not rebuilt for this build (it needs the separately acquired Microsoft SDK); see [native/paired-dlssiv/REPRODUCIBILITY.json](native/paired-dlssiv/REPRODUCIBILITY.json). |
+| `VCBudget.asi` | Version 3, builds to the shipped 32-bit file exactly. |
+| `config/` | The text files build 2026.12.16 ships, and its model-order baseline. |
 
-This is the source of the final release, build 2026-12-14 (64 bit and 32 bit).
+## Executables
+
+The 64-bit download contains two `.exe` files, both built from this source: `plugins/VCRender/VCRenderHost.exe`
+(`native/vcrender`) and `plugins/VCRender/dlssiv-helper-bridge.exe` (`native/paired-dlssiv`). Neither imports a network
+library. The 32-bit download contains no `.exe` file at all: every file it runs is a 32-bit library loaded by the game.
 
 ## What was tested
 
 Without the game, in an isolated Wine prefix:
 
-- VCCore: the dispatcher fixture (23 cases), the audio-heap fixture, and attaching the C modules to the real
-  `GTAIV.exe` image at a relocated address. The rain, thunder and camera modules are built but not exercised there.
-- Renderer, old build against new build: five Direct3D 9 fixtures give identical results, and the upscaler fixture passes
-  42 of 42 checks on both.
+- VCCore: the dispatcher fixture (23 cases) and the audio-heap fixture, including attaching to a relocated image.
+- Renderer: two fresh builds equal the shipped binaries.
+- VCBudget 3: budget and reserve decisions; the plugin code against a stand-in for the engine routine, the address-space
+  measurement, the reserve, and the DXVK settings, which the bundled DXVK reports as its effective configuration.
 
-- VCBudget: its step decisions, and the plugin code against a stand-in for the engine routine.
-
-In the game: the 64-bit edition was played on Linux (Proton) on 14 December, with new games, saving, loading after a restart,
-and wanted levels up to four stars. It was not run on Windows or Steam Deck, and the 32-bit package was not run in the game.
+In the game: the 64-bit edition was played on Linux (Proton) through 16 December. Not everything changed in this build has
+been played, and neither edition was run on Windows or Steam Deck. VCBudget 3 has not been run in the game.
 
 ## Not in this source
 

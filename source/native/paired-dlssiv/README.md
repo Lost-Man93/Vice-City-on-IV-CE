@@ -1,4 +1,4 @@
-# Paired DLSS-IV client/helper — Builds 264–269
+# Paired DLSS-IV client/helper — release build 2026.12.16
 
 This is the project-modified **DLSS-IV 1.1 / build ID `60f29688-vcbridge1`** source used by VCRender: `dlssiv-client.dll` (x86) and `dlssiv-helper-bridge.exe` (x64). It is distinct from the original root `DLSS-IV.asi`, which VCRender's loader configuration suppresses. Keep this pair matched.
 
@@ -45,12 +45,12 @@ Outputs default to `build/`; use `--output` to keep all artifacts elsewhere. Exp
 
 | Output | Bytes | SHA256 |
 |---|---:|---|
-| dlssiv-client.dll | 1191936 | 0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc |
+| dlssiv-client.dll | 1193472 | b4f4c0b1f6ded6fae9832803c3695b97698d64c0f11f5407d846fe9e6d5ddf65 |
 | dlssiv-helper-bridge.exe | 332288 | 8aec4b7d191b0a09b1942fa8b822aea44d182c844b2d22c89c820c1bafc2c496 |
 
-These are the current export identities; `build.py` `EXPECTED` holds the same
-pair. The Build 264 originals were `b71acebe…` (client) and `a3f500ff…`
-(helper) before the XeSS fix and the NGX folder notice.
+These are the binaries shipped in release build 2026.12.16; `build.py` `EXPECTED` holds the same
+pair. Earlier client identities: `0e48fb92…` (2026-12-01, before the frame-generation folder layout),
+`b71acebe…` (before the XeSS fix); earlier helper: `a3f500ff…` (before the NGX folder notice).
 
 The portable builder keeps the original compile/link order, build ID, static CRT options and frame-generation-library identity constants. `build/build.json` records fresh output hashes and whether they match the release. This builds the client/helper, not the separate AMD/NVIDIA/Intel runtime libraries, the optional frame-generation library or the playable package. Merely finding a backend in the helper source does not establish that it works in game through VCRender.
 
@@ -58,6 +58,5 @@ The portable builder keeps the original compile/link order, build ID, static CRT
 
 The original Apache-2.0 `LICENSE` and `NOTICE` are preserved in `source/dlssiv`. Its transport directories retain the MIT DLSS5-Feeder/NIGos notices; AMD, DXVK, Khronos, LatencyFleX and other referenced notices remain with their respective source dependencies. NVIDIA/Intel SDK files fetched for compilation retain their own licence texts. Do not add downloaded SDK content or build outputs to the public source snapshot.
 
-The Build 269 release retains the exact paired implementation and binaries from
-Build 264. Its fresh Build 264 reproduction is retained evidence; Build 269
-publication checks source and runtime parity without relabeling it as a new build.
+Release build 2026.12.16 ships this source's client and helper unchanged since 2026-12-08, when a fresh build of it
+reproduced both shipped files. `REPRODUCIBILITY.json` has the record.

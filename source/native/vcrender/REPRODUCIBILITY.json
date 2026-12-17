@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "date": "2026-12-14",
+  "date": "2026.12.16",
   "toolchain": {
     "host": "Linux x86_64",
     "zig": "0.15.2",
@@ -17,5 +17,5 @@
       "sha256": "630bbb5867da72c710ccf6469b857f0ce60d5ec01907a9acc5787ae370231df6"
     }
   },
-  "scope": "Two builds are identical and equal the installed files. The release of 2026-12-06 has older binaries."
+  "scope": "Rebuilt twice for build 2026.12.16; both builds are identical and equal the shipped files."
 }

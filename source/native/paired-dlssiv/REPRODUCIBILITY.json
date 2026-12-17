@@ -6,13 +6,13 @@
     {
       "file": "dlssiv-client.dll",
       "relative_runtime_path": "plugins/VCRender/dlssiv-client.dll",
-      "bytes": 1191936,
-      "rebuilt_sha256": "0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc",
-      "release_sha256": "0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc",
+      "bytes": 1193472,
+      "rebuilt_sha256": "b4f4c0b1f6ded6fae9832803c3695b97698d64c0f11f5407d846fe9e6d5ddf65",
+      "release_sha256": "b4f4c0b1f6ded6fae9832803c3695b97698d64c0f11f5407d846fe9e6d5ddf65",
       "matches_release": true,
       "compiler_version": "Zig 0.15.2 / Clang 20.1.2",
       "scope": "fresh cross-build from exported source; no game install",
-      "history": "b71acebec3935229f23baee2bfa897b9624c4024cb6460c4abaf31a78782f552 Build 264 source; bd9b6e54486bc81732782b2b0cd1f6a5b1e1b4cbf1becf70b4231481107c2c6b 2026-11-18 XeSS backend accepted (folded into this export 2026-12-01); 0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc 2026-12-01 DXVK version notice reworded so a newer DXVK is not reported as wrong"
+      "history": "b71acebec3935229f23baee2bfa897b9624c4024cb6460c4abaf31a78782f552 Build 264 source; bd9b6e54486bc81732782b2b0cd1f6a5b1e1b4cbf1becf70b4231481107c2c6b 2026-11-18 XeSS backend accepted (folded into this export 2026-12-01); 0e48fb922cb5b301ded31d4995b810d7e2322e382c40852491d743b8f2ded2bc 2026-12-01 DXVK version notice reworded so a newer DXVK is not reported as wrong; b4f4c0b1f6ded6fae9832803c3695b97698d64c0f11f5407d846fe9e6d5ddf65 2026-12-04/08 frame-generation layout (vendor libraries in plugins/VCRender/DLSSIV); reproduced from this source on 2026-12-08 (local/fast-upscale-2026-12-08/build-repro/paired.log) and shipped in every release since 2026-12-06"
     },
     {
       "file": "dlssiv-helper-bridge.exe",
@@ -43,7 +43,7 @@
     "intel_xess_sdk": "3.0.2"
   },
   "scope": "All four project renderer/upscaler binaries rebuilt byte-identically from the exported source. Vendor DXVK/AMD/NVIDIA/Intel runtime DLLs and game assets are not rebuilt. SDKs are excluded and separately acquired using retained hash pins/licence notices. Gameplay regression evidence is retained separately; this is a source-build verification.",
-  "retained_for_checkpoint": 269,
   "carry_forward_scope": "Fresh exact264 source build retained; all implementation inputs and both current269 runtime outputs rechecked byte-identical. No new paired compile claimed.",
-  "rechecked": "2026-12-01: fresh build of this export reproduces both shipped binaries byte for byte."
+  "rechecked": "2026.12.16: the shipped client and helper match these records; every text string in the shipped client is in this source. Not rebuilt on this date (the Microsoft SDK splat is not on the build machine).",
+  "release": "2026.12.16"
 }

@@ -78,17 +78,11 @@ L_00000b:
     Call @L_000289
     PushString "ambstreams\0"
     Call @L_000289
-    PushString "weap_sounds\0"
-    Call @L_000289
     PushString "side_quests\0"
     Call @L_000289
     PushString "cheats\0"
     Call @L_000289
-    PushString "vc_sounds\0"
-    Call @L_000289
     PushString "vc_jump\0"
-    Call @L_000289
-    PushString "range_bootstrap\0\0\0\0"
     Call @L_000289
     Push 100
     CallNative WAIT 1 0

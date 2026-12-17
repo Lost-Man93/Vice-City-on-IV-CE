@@ -1,4 +1,4 @@
-# VCBudget 2
+# VCBudget 3
 
 32-bit edition only. GTA IV's own limit on texture memory is too low for this city. The 64-bit edition raises it from
 VCRender; here the graphics driver shares the game's 32-bit address space, so `VCBudget.asi` measures that space and moves
@@ -14,6 +14,28 @@ such as VCRender, already owns those calls, it leaves them alone.
 
 It starts at +256 MiB. All limits are in `VCBudget.ini`. The decisions are in `budget_policy.h`, which has no Windows calls.
 
+## Version 3 (release build 2026.12.16): two more kinds of help
+
+The 32-bit edition has no separate 64-bit program, so DXVK and the graphics driver use the game's own 4 GiB. In
+the 2026-12-14 play test free space fell to 491 MiB while a district loaded, and the extra texture memory went to 0.
+Version 3 spends less of that space and keeps a large piece of it whole:
+
+- **DXVK settings.** Before DXVK starts, the plugin adds to DXVK's `DXVK_CONFIG` variable
+  ([DXVK README](https://github.com/doitsujin/dxvk#configuration)):
+  `dxvk.numCompilerThreads` (a third of the processor threads, 2 to 4, instead of all of them) and
+  `dxvk.enableGraphicsPipelineLibrary = True` (no second, optimised copy of each pipeline compiled in the
+  background). Option meanings: [dxvk.conf](https://github.com/doitsujin/dxvk/blob/master/dxvk.conf). A key the
+  player already set in `DXVK_CONFIG` is kept. The bundled DXVK 3.2.1 logs both as its effective configuration
+  when they are set this way (checked under Wine with `DXVK_LOG_LEVEL=info`).
+- **Address-space reserve.** At start it reserves one block (`ReserveMiB`, 256) from the top of the space. Nothing is
+  committed, so it uses no memory, but small allocations cannot split it. When free space or the largest gap falls
+  under `LowAddressMiB`/`LowGapMiB`, the block is released, so the game and the driver get one large unbroken gap
+  just then. It is taken again only when free space is at least `GrowAddressMiB` plus its size, at most three times.
+  The decisions are in `guard_policy.h`.
+
+`[Memory]` and `[DXVK]` in `VCBudget.ini` turn each part off. VCBudget does nothing if VCRender (the 64-bit edition)
+is enabled.
+
 Free space is what `VirtualQuery` calls free, less what Linux has mapped there. Wine does not see the host graphics
 driver's mappings, and Wine 11 holds its free space as no-access reservations, so neither view is enough alone.
 
@@ -24,8 +46,9 @@ zig cc -target x86-windows-gnu -shared -O2 -s -o VCBudget.asi vcbudget.c ../vcco
 ```
 
 The linker writes the time in two places. With both set to 0, two builds are identical:
-`852de66fb3031915aaf191783ca33992259f6b1027d5761a1a0e7beae195d5ba`, 27,648 bytes.
+`bd104e86a90deddd9883dab58db8e953d084327b4e2b8b02c75001218e6e7cfb`, 30,208 bytes (version 3; version 2 was
+`852de66f…`, 27,648 bytes).
 
-Tests: `tests/policy_test.c` is a normal program (build with `-UNDEBUG`). `tests/plugin_test.c` runs the plugin code
+Tests: `tests/policy_test.c` (budget and reserve decisions) is a normal program (build with `-UNDEBUG`). `tests/plugin_test.c` runs the plugin code
 against a stand-in for the engine routine; build it with `-DVC_IMAGE_TESTING` and `../../vccore/vc_image.c`, set the
 large-address-aware flag, and start it under Wine with `tests/run.py`.

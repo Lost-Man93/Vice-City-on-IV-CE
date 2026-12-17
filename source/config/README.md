@@ -1,6 +1,6 @@
 # Configuration
 
-`game/` holds the text files the 6 December 2026 release ships, at the paths they have in the game folder.
+`game/` holds the text files release build 2026.12.16 ships (64 bit; the 32-bit package has the same files minus the renderer's), at the paths they have in the game folder.
 
 - `manifest.json`: identity of the model, vehicle, ped, handling and radio files, and the IDE load order.
 - `runtime-defaults.json`: identity of the settings files. These are the public defaults, not anyone's live settings.

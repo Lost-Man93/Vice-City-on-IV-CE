@@ -35905,7 +35905,7 @@ L_01b809:
     Push 174
     GetLocalPs
     pGet
-    PushString "cop_mloroom\0"
+    PushString "cop_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 1069950328
     Push 2
@@ -35937,7 +35937,7 @@ L_01b809:
     Push 174
     GetLocalPs
     pGet
-    PushString "cop_int\0"
+    PushString "cop_rm\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 9
     GetLocalPs
@@ -35948,7 +35948,7 @@ L_01b809:
     Push 174
     GetLocalPs
     pGet
-    PushString "cop_int\0"
+    PushString "cop_rm\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     PushF 813.281005859375
     PushF 27.673200607299805
@@ -69701,7 +69701,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_mloroom\0"
+    PushString "bank_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 143
     GetLocalPs
@@ -69712,7 +69712,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_mloroom\0"
+    PushString "bank_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 144
     GetLocalPs
@@ -69723,7 +69723,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_mloroom\0"
+    PushString "bank_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 145
     GetLocalPs
@@ -69734,7 +69734,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_mloroom\0"
+    PushString "bank_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 146
     GetLocalPs
@@ -69745,7 +69745,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_mloroom\0"
+    PushString "bank_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 147
     GetLocalPs
@@ -69756,7 +69756,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_mloroom\0"
+    PushString "bank_rm\0\0\0\0\0\0"
     CallNative ADD_OBJECT_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 127
     GetLocalPs
@@ -71004,7 +71004,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_int\0"
+    PushString "bank_rm\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 148
     GetLocalPs
@@ -71015,7 +71015,7 @@ L_0347b7:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_int\0"
+    PushString "bank_rm\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     PushString "ne_missbank\0"
     CallNative REQUEST_ANIMS 1 0
@@ -80326,7 +80326,7 @@ L_03d331:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_int\0"
+    PushString "bank_rm\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Push 148
     GetLocalPs
@@ -80337,7 +80337,7 @@ L_03d331:
     Push 177
     GetLocalPs
     pGet
-    PushString "bank_int\0"
+    PushString "bank_rm\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Jump @L_03dc9b
 L_03d916:
@@ -88872,418 +88872,8 @@ L_04476b:
     GetLocalPs
     pGet
     CmpEQ
-    JumpFalse @L_0447a4
+    JumpFalse @L_044ca0
     Jump @L_044ca0
-L_0447a4:
-    CallNative TIMERC 0 1
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 288
-    CmpGT
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_0447dd
-    Jump @L_044852
-L_0447dd:
-    Push 124
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 9999
-    CmpLE
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044816
-    Jump @L_044846
-L_044816:
-    Push 124
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 1
-    Add
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 124
-    GetStaticPs
-    pSet
-L_044846:
-    Push 0
-    CallNative SETTIMERC 1 0
-L_044852:
-    Push 10
-    GetGlobalPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 6
-    CmpEQ
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_04488b
-    Jump @L_0448a3
-L_04488b:
-    Push 0
-    Push 124
-    GetStaticPs
-    pSet
-    Push 0
-    Push 10
-    GetGlobalPs
-    pSet
-L_0448a3:
-    Call @L_000030
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    PushF 904.3560180664062
-    PushF 476.7950134277344
-    PushF 9.562999725341797
-    PushF 898.3560180664062
-    PushF 483.7950134277344
-    PushF 13.562999725341797
-    Push 0
-    CallNative IS_CHAR_IN_AREA_3D 8 1
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpNE
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044912
-    Jump @L_044bf1
-L_044912:
-    Push 4
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpEQ
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_04494b
-    Jump @L_044964
-L_04494b:
-    Push 3
-    GetLocalPs
-    CallNative GET_SCRIPT_RENDERTARGET_RENDER_ID 1 0
-    Push 1
-    Push 4
-    GetStaticPs
-    pSet
-L_044964:
-    Push 3
-    GetLocalPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    CallNative SET_TEXT_RENDER_ID 1 0
-    Push 0
-    PushF 0.5
-    PushF 0.5
-    PushF 1.0
-    PushF 1.0
-    PushF 0.0
-    Push 0
-    Push 0
-    Push 0
-    Push 255
-    CallNative DRAW_SPRITE 10 0
-    PushF 4.0
-    PushF 14.5
-    CallNative SET_TEXT_SCALE 2 0
-    Push 45
-    Push 45
-    Push 45
-    Push 255
-    Push 0
-    CallNative SET_TEXT_DROPSHADOW 5 0
-    Push 51
-    Push 184
-    Push 18
-    Push 255
-    CallNative SET_TEXT_COLOUR 4 0
-    Push 1
-    CallNative SET_TEXT_FONT 1 0
-    Push 124
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    PushF 0.004999999888241291
-    PushF 0.004999999888241291
-    PushString "CASH\0"
-    Push 177
-    GetLocalPs
-    pGet
-    CallNative DISPLAY_TEXT_WITH_NUMBER 4 0
-    Call @L_000030
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    PushF 902.760986328125
-    PushF 479.1650085449219
-    PushF 900.3729858398438
-    PushF 481.5509948730469
-    Push 0
-    CallNative IS_CHAR_IN_AREA_2D 6 1
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpNE
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044aa3
-    Jump @L_044bec
-L_044aa3:
-    Push 5
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpEQ
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044adc
-    Jump @L_044afc
-L_044adc:
-    PushString "NEGETMONEY\0"
-    CallNative PRINT_HELP_FOREVER 1 0
-    Push 1
-    Push 5
-    GetStaticPs
-    pSet
-L_044afc:
-    Push 2
-    Push 181
-    CallNative IS_CONTROL_PRESSED 2 1
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpEQ
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044b6e
-    CallNative IS_USING_CONTROLLER 0 1
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpEQ
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044bb1
-L_044b6e:
-    Push 0
-    Push 16
-    CallNative IS_BUTTON_PRESSED 2 1
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 0
-    CmpNE
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044bb1
-    Jump @L_044bec
-L_044bb1:
-    Push 124
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Call @L_044ca8
-    Push 178
-    GetLocalPs
-    pSet
-    Push 178
-    GetLocalPs
-    pGet
-    Push 177
-    GetLocalPs
-    pGet
-    CallNative ADD_SCORE 2 0
-    Push 0
-    Push 124
-    GetStaticPs
-    pSet
-L_044bec:
-    Jump @L_044ca0
-L_044bf1:
-    Push 4
-    GetStaticPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    Push 1
-    CmpEQ
-    Push 177
-    GetLocalPs
-    pSet
-    Push 0
-    Push 177
-    GetLocalPs
-    pGet
-    CmpEQ
-    JumpFalse @L_044c2a
-    Jump @L_044ca0
-L_044c2a:
-    CallNative CLEAR_HELP 0 0
-    Push 100
-    CallNative WAIT 1 0
-    Push 3
-    GetLocalPs
-    pGet
-    Push 177
-    GetLocalPs
-    pSet
-    Push 177
-    GetLocalPs
-    pGet
-    CallNative SET_TEXT_RENDER_ID 1 0
-    PushF 0.5
-    PushF 0.5
-    PushF 1.0
-    PushF 1.0
-    Push 35
-    Push 35
-    Push 35
-    Push 255
-    CallNative DRAW_RECT 8 0
-    Push 0
-    Push 4
-    GetStaticPs
-    pSet
-    Push 0
-    Push 5
-    GetStaticPs
-    pSet
 L_044ca0:
     Jump @L_01adf0
 

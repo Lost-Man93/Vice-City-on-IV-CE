@@ -1528,7 +1528,7 @@ L_0014b3:
     Push 10
     GetStaticPs
     pGet
-    PushString "cop_mloroom\0"
+    PushString "cop_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Return 4 0
 
@@ -1550,7 +1550,7 @@ L_0014f7:
     Push 17
     GetStaticPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Return 4 0
 
@@ -1572,7 +1572,7 @@ L_00153c:
     Push 18
     GetStaticPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
     Return 4 0
 L_001581:

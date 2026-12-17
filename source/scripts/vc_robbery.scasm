@@ -2306,7 +2306,7 @@ L_001801:
     Push 4
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative SET_ROOM_FOR_CHAR_BY_NAME 2 0
 L_00182c:
     Push 3
@@ -2677,7 +2677,7 @@ L_001b8c:
     Push 9
     GetLocalPs
     pGet
-    PushString "mall_mloroom\0"
+    PushString "mall_rm\0\0\0\0\0\0"
     CallNative ADD_PICKUP_TO_INTERIOR_ROOM_BY_NAME 2 0
 L_001bec:
     Push 5

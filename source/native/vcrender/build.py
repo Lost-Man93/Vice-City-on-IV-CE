@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-build the Build 269 VCRender client/host with Zig 0.15.2; never install."""
+"""Cross-build the VCRender client/host of release build 2026.12.16 with Zig 0.15.2; never install."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -27,7 +27,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zig', default=os.environ.get('ZIG', 'zig'))
     parser.add_argument('--output', type=Path, default=ROOT / 'build')
-    parser.add_argument('--check-release', action='store_true', help='Fail unless both binaries match VCANGCE-269.zip')
+    parser.add_argument('--check-release', action='store_true', help='Fail unless both binaries match the shipped release build 2026.12.16')
     parser.add_argument('--tests', action='store_true', help='Also compile allocator/diagnostic stand-in executables')
     args = parser.parse_args()
     zig = shutil.which(args.zig)

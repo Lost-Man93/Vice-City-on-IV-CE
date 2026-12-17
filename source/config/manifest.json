@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "release": "2026-12-06",
+  "release": "2026.12.16",
   "files": [
     {
       "path": "update/common/data/default.dat",
@@ -34,8 +34,8 @@
     },
     {
       "path": "update/pc/data/maps/vc_world/vc_models.ide",
-      "bytes": 713816,
-      "sha256": "3efced36ff84bfbd9a4691702a1d7d940c96db3f2e7126cc61a0572f89880124"
+      "bytes": 713346,
+      "sha256": "159e2c6e798e72e40f2f0b050c78094346e41d4e1ebdf31884570ccd2f186a6e"
     },
     {
       "path": "update/pc/audio/Config/stationslimit.txt",
@@ -44,8 +44,8 @@
     },
     {
       "path": "update/common/data/handling.dat",
-      "bytes": 51655,
-      "sha256": "25335e3a74331ef934705290b568969d0342f9ac7e2fad830b27be2a047a6651"
+      "bytes": 51641,
+      "sha256": "d8fc9f7b11faf1bf5af33dabcf81c8d50a7ae7296a3d3f5b3e40125939c8253c"
     }
   ],
   "loaded_ides": [

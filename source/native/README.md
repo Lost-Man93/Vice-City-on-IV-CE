@@ -60,7 +60,7 @@ not NodixTech's full vendor source or binary. After installing
 `tools/requirements-patches.txt`, supply the original GTA IV DualSense 1.4 ASI:
 
 ```sh
-python3 -I tools/patch_dualsense.py --input /path/to/original/GTA_IV_DualSense.asi --output ../VCANGCE-build/GTA_IV_DualSense.asi
+python3 -I tools/patch_dualsense.py --input /path/to/original/GTA_IV_DualSense.asi --output ../build/GTA_IV_DualSense.asi
 ```
 
 The wrapper refuses an existing output, preserves the input, applies patches
@@ -74,5 +74,5 @@ that switches off GTA IV's native graphics-quality budget check, and keeps both
 CPU fixes. Standard-library Python only:
 
 ```sh
-python3 -I native/mjolnir-patch/patch_mjolnir.py /path/to/original/Mjolnir_IV.asi ../VCANGCE-build/Mjolnir_IV.asi
+python3 -I native/mjolnir-patch/patch_mjolnir.py /path/to/original/Mjolnir_IV.asi ../build/Mjolnir_IV.asi
 ```

@@ -503,9 +503,9 @@ L_0004a9:
     Push 363
     Push 2
     CallNative SET_INT_STAT 2 0
-    PushF -694.656982421875
-    PushF -781.2960205078125
-    PushF 11.205499649047852
+    PushF 556.1300048828125
+    PushF -309.67999267578125
+    PushF 5.409999847412109
     CallNative LOAD_SCENE 3 0
     Call @L_001e3a
     Push 11
